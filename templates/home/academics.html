@@ -1,0 +1,1361 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}শিক্ষা বিভাগ | সলুয়া মাদ্রাসা{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+
+<style>
+    /* =========================================
+       01. GLOBAL STYLE
+    ========================================= */
+
+    .academic-page {
+        --ac-blue: #1e3a8a;
+        --ac-dark: #172554;
+        --ac-gold: #fbbf24;
+        --ac-text: #475569;
+        --ac-border: #e2e8f0;
+
+        background: #f8fafc;
+        color: #1e293b;
+        font-family: "Noto Sans Bengali", sans-serif;
+        line-height: 1.9;
+    }
+
+    .ac-wrap {
+        max-width: 1180px;
+        margin: auto;
+        padding: 0 24px;
+    }
+
+    .ac-section {
+        padding: 45px 0;
+    }
+
+    .ac-section-white {
+        background: #ffffff;
+    }
+
+    .ac-heading {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .ac-heading h2 {
+        color: var(--ac-dark);
+        font-size: clamp(23px, 4vw, 32px);
+        font-weight: 800;
+    }
+
+    .ac-heading p {
+        color: var(--ac-text);
+        font-size: 15px;
+        margin-top: 8px;
+    }
+
+    .ac-heading-line {
+        width: 65px;
+        height: 4px;
+        background: var(--ac-gold);
+        border-radius: 10px;
+        margin: 14px auto;
+    }
+
+    /* =========================================
+       02. PAGE HEADER
+    ========================================= */
+
+    .ac-header {
+        background: linear-gradient(
+            135deg, #172554, #1e40af
+        );
+        color: white;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .ac-header i {
+        color: var(--ac-gold);
+        font-size: 40px;
+        margin-bottom: 15px;
+    }
+
+    .ac-header h1 {
+        font-size: clamp(30px, 5vw, 44px);
+        font-weight: 800;
+    }
+
+    .ac-header p {
+        color: #dbeafe;
+        margin-top: 10px;
+    }
+
+    .ac-breadcrumb {
+        margin-top: 18px;
+        font-size: 14px;
+        color: #dbeafe;
+    }
+
+    .ac-breadcrumb a {
+        color: var(--ac-gold);
+    }
+
+    /* =========================================
+       03. INTRODUCTION
+    ========================================= */
+
+    .ac-intro {
+        background: white;
+        padding: 30px;
+        border: 1px solid var(--ac-border);
+        border-left: 5px solid var(--ac-gold);
+        border-radius: 14px;
+        color: var(--ac-text);
+        font-size: 16px;
+        text-align: justify;
+    }
+
+    /* =========================================
+       04. EDUCATION PROGRAMMES
+    ========================================= */
+
+    .ac-programme-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .ac-programme {
+        background: white;
+        border: 1px solid var(--ac-border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px #0f172a08;
+    }
+
+    .ac-programme-header {
+        padding: 28px;
+        background: var(--ac-blue);
+        color: white;
+    }
+
+    .ac-programme-header i {
+        font-size: 32px;
+        color: var(--ac-gold);
+        margin-bottom: 12px;
+    }
+
+    .ac-programme-header h3 {
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .ac-programme-header p {
+        color: #dbeafe;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .ac-coaching-header {
+        background: linear-gradient(
+            135deg, #78350f, #b45309
+        );
+    }
+
+    .ac-new-label {
+        display: inline-block;
+        background: #fef3c7;
+        color: #78350f;
+        padding: 3px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .ac-programme-body {
+        padding: 26px;
+    }
+
+    .ac-programme-body p {
+        color: var(--ac-text);
+        font-size: 15px;
+    }
+
+    .ac-subject-list {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+
+    .ac-subject-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 15px;
+    }
+
+    .ac-subject-list i {
+        color: #15803d;
+        margin-top: 7px;
+    }
+
+    /* =========================================
+       05. COACHING FEES
+    ========================================= */
+
+    .ac-fee-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 24px;
+    }
+
+    .ac-fee-card {
+        padding: 20px 10px;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .ac-fee-card span {
+        display: block;
+        color: #92400e;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .ac-fee-card strong {
+        display: block;
+        color: var(--ac-dark);
+        font-size: 30px;
+        font-weight: 800;
+        margin: 5px 0;
+    }
+
+    /* =========================================
+       06. TABLE DESIGN
+    ========================================= */
+
+    .ac-table-wrap {
+        overflow-x: auto;
+        background: white;
+        border: 1px solid var(--ac-border);
+        border-radius: 14px;
+    }
+
+    .ac-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 480px;
+    }
+
+    .ac-table th {
+        background: var(--ac-blue);
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 15px;
+    }
+
+    .ac-table td {
+        padding: 14px;
+        text-align: center;
+        border-bottom: 1px solid var(--ac-border);
+        font-size: 15px;
+    }
+
+    .ac-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .ac-table tbody tr:hover {
+        background: #eff6ff;
+    }
+
+    .ac-table .ac-tiffin {
+        background: #fef3c7 !important;
+        color: #92400e;
+        font-weight: 700;
+    }
+
+    /* =========================================
+       07. CLASS TIMING
+    ========================================= */
+
+    .ac-timing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .ac-timing-card {
+        background: white;
+        border: 1px solid var(--ac-border);
+        border-radius: 14px;
+        padding: 22px 12px;
+        text-align: center;
+    }
+
+    .ac-timing-card i {
+        display: block;
+        font-size: 26px;
+        color: var(--ac-blue);
+        margin-bottom: 10px;
+    }
+
+    .ac-timing-card strong {
+        display: block;
+        font-size: 24px;
+        color: var(--ac-dark);
+        font-weight: 800;
+    }
+
+    .ac-timing-card span {
+        color: var(--ac-text);
+        font-size: 14px;
+    }
+
+    /* =========================================
+       08. SYLLABUS & DOWNLOAD
+    ========================================= */
+
+    .ac-resource-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .ac-resource {
+        background: white;
+        border: 1px solid var(--ac-border);
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+    }
+
+    .ac-resource-icon {
+        font-size: 42px;
+        color: var(--ac-blue);
+        margin-bottom: 15px;
+    }
+
+    .ac-resource h3 {
+        color: var(--ac-dark);
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .ac-resource p {
+        color: var(--ac-text);
+        font-size: 14px;
+        margin: 10px 0 20px;
+    }
+
+    .ac-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .ac-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 20px;
+        background: var(--ac-blue);
+        color: white;
+        border: 1px solid var(--ac-blue);
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .ac-btn:hover {
+        background: var(--ac-dark);
+        color: white;
+    }
+
+    .ac-btn-outline {
+        background: white;
+        color: var(--ac-blue);
+    }
+
+    /* =========================================
+       09. ROUTINE IMAGE
+    ========================================= */
+
+    .ac-routine-button {
+        display: block;
+        width: 100%;
+        background: white;
+        padding: 12px;
+        border: 1px solid var(--ac-border);
+        border-radius: 15px;
+        cursor: zoom-in;
+    }
+
+    .ac-routine-image {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+    }
+
+    .ac-routine-caption {
+        text-align: center;
+        color: var(--ac-text);
+        font-size: 14px;
+        margin-top: 14px;
+    }
+
+    /* =========================================
+       10. FULLSCREEN IMAGE VIEWER
+    ========================================= */
+
+    .ac-lightbox {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 96vw;
+        max-width: none;
+        max-height: 96vh;
+        max-height: 96dvh;
+        padding: 14px;
+        border: none;
+        background: transparent;
+        color: white;
+        overflow: auto;
+    }
+
+    .ac-lightbox[open] {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ac-lightbox::backdrop {
+        background: rgba(0, 0, 0, 0.94);
+    }
+
+    .ac-lightbox-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        gap: 12px;
+    }
+
+    .ac-lightbox-close {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        background: #ffffff25;
+        border: none;
+        border-radius: 50%;
+        color: white;
+        font-size: 22px;
+        cursor: pointer;
+    }
+
+    .ac-lightbox-image {
+        display: block;
+        max-width: 100%;
+        max-height: 84vh;
+        max-height: 84dvh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    }
+
+    body.ac-preview-open {
+        overflow: hidden;
+    }
+
+    /* =========================================
+       11. ADMISSION INFORMATION
+    ========================================= */
+
+    .ac-admission {
+        background: linear-gradient(
+            135deg, #172554, #1e40af
+        );
+        color: white;
+        padding: 38px 24px;
+        border-radius: 18px;
+        text-align: center;
+    }
+
+    .ac-admission h2 {
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .ac-admission p {
+        color: #dbeafe;
+        margin: 15px auto 22px;
+        max-width: 700px;
+    }
+
+    .ac-btn-gold {
+        background: var(--ac-gold);
+        border-color: var(--ac-gold);
+        color: var(--ac-dark);
+    }
+
+    .ac-btn-gold:hover {
+        background: #f59e0b;
+        color: var(--ac-dark);
+    }
+
+    /* =========================================
+       12. RESPONSIVE DESIGN
+    ========================================= */
+
+    @media (max-width: 768px) {
+        .ac-programme-grid,
+        .ac-resource-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ac-wrap {
+            padding: 0 16px;
+        }
+
+        .ac-section {
+            padding: 32px 0;
+        }
+
+        .ac-intro {
+            padding: 22px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .ac-header {
+            padding: 35px 16px;
+        }
+
+        .ac-programme-body {
+            padding: 20px;
+        }
+
+        .ac-timing-grid {
+            gap: 8px;
+        }
+
+        .ac-timing-card {
+            padding: 16px 6px;
+        }
+
+        .ac-timing-card strong {
+            font-size: 18px;
+        }
+
+        .ac-timing-card span {
+            font-size: 12px;
+        }
+
+        .ac-resource {
+            padding: 22px 16px;
+        }
+
+        .ac-actions .ac-btn {
+            flex: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ac-btn {
+            transition: none;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="academic-page" lang="bn">
+
+    <!-- =====================================
+         01. PAGE HEADER
+    ====================================== -->
+
+    <section class="ac-header">
+
+        <i class="fas fa-graduation-cap"></i>
+
+        <h1>আমাদের শিক্ষা বিভাগ</h1>
+
+        <p>
+            ধর্মীয় শিক্ষা, আধুনিক জ্ঞান ও নৈতিকতার সমন্বয়
+        </p>
+
+        <div class="ac-breadcrumb">
+
+            <a href="{% url 'blogs' %}">
+                প্রচ্ছদ
+            </a>
+
+            / শিক্ষা বিভাগ
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         02. INTRODUCTION
+    ====================================== -->
+
+    <section class="ac-section">
+
+        <div class="ac-wrap">
+
+            <div class="ac-heading">
+
+                <h2>আমাদের শিক্ষা ব্যবস্থা</h2>
+
+                <div class="ac-heading-line"></div>
+
+            </div>
+
+            <div class="ac-intro">
+
+                <p>
+                    সলুয়া মাদ্রাসা দারুল কুরআন ধর্মীয় ও
+                    আধুনিক শিক্ষার সমন্বয়ে শিক্ষার্থীদের
+                    জ্ঞান, নৈতিকতা ও চারিত্রিক বিকাশের
+                    লক্ষ্যে পাঠদান করে।
+                </p>
+
+                <p style="margin-top: 14px;">
+                    শিক্ষার্থীদের সাধারণ শিক্ষার ভিত্তি
+                    আরও মজবুত করার উদ্দেশ্যে মাদ্রাসা
+                    শিক্ষা বিভাগের পাশাপাশি প্রথম থেকে
+                    চতুর্থ শ্রেণি পর্যন্ত নতুন স্কুল
+                    কোচিং বিভাগ চালু করা হয়েছে।
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         03. EDUCATION PROGRAMMES
+    ====================================== -->
+
+    <section class="ac-section ac-section-white">
+
+        <div class="ac-wrap">
+
+            <div class="ac-heading">
+
+                <h2>আমাদের শিক্ষা কার্যক্রম</h2>
+
+                <div class="ac-heading-line"></div>
+
+            </div>
+
+            <div class="ac-programme-grid">
+
+                <!-- MADRASAH EDUCATION -->
+
+                <article class="ac-programme">
+
+                    <div class="ac-programme-header">
+
+                        <i class="fas fa-book-open"></i>
+
+                        <h3>মাদ্রাসা শিক্ষা বিভাগ</h3>
+
+                        <p>
+                            আদনা থেকে খামেসা
+                            (চতুর্থ থেকে নবম শ্রেণি)
+                        </p>
+
+                    </div>
+
+                    <div class="ac-programme-body">
+
+                        <p>
+                            মাদ্রাসার নির্ধারিত পাঠ্যক্রম
+                            অনুসারে ইসলামি ও সাধারণ
+                            শিক্ষার পাঠদান করা হয়।
+                        </p>
+
+                        <ul class="ac-subject-list">
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                পবিত্র কুরআন শিক্ষা
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                হাদীস ও ফিকহ
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                আরবি ভাষা ও সাহিত্য
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                আকাইদ ও ইসলামি শিক্ষা
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                বাংলা, ইংরেজি ও গণিত
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                শ্রেণিভিত্তিক অন্যান্য বিষয়
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </article>
+
+                <!-- SCHOOL COACHING -->
+
+                <article class="ac-programme">
+
+                    <div class="ac-programme-header
+                                ac-coaching-header">
+
+                        <span class="ac-new-label">
+                            নব সংযোজিত
+                        </span>
+
+                        <div>
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+
+                        <h3>স্কুল কোচিং বিভাগ</h3>
+
+                        <p>প্রথম থেকে চতুর্থ শ্রেণি</p>
+
+                    </div>
+
+                    <div class="ac-programme-body">
+
+                        <p>
+                            বিদ্যালয়ের নির্ধারিত
+                            পাঠ্যসূচি অনুযায়ী সমস্ত
+                            বিষয়ের পাঠদান করা হয়।
+                        </p>
+
+                        <ul class="ac-subject-list">
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                বাংলা
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                ইংরেজি
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                গণিত
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                পরিবেশ শিক্ষা
+                            </li>
+
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                স্কুলের পাঠ্যসূচি অনুযায়ী
+                                অন্যান্য সমস্ত বিষয়
+                            </li>
+
+                        </ul>
+
+                        <!-- COACHING FEES -->
+
+                        <div class="ac-fee-grid">
+
+                            <div class="ac-fee-card">
+
+                                <span>ভর্তি ফি</span>
+
+                                <strong>₹৫০০</strong>
+
+                                <span>এককালীন</span>
+
+                            </div>
+
+                            <div class="ac-fee-card">
+
+                                <span>মাসিক বেতন</span>
+
+                                <strong>₹২০০</strong>
+
+                                <span>প্রতি মাসে</span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         04. MADRASAH CLASS LIST
+    ====================================== -->
+
+    <section class="ac-section">
+
+        <div class="ac-wrap">
+
+            <div class="ac-heading">
+
+                <h2>মাদ্রাসার শ্রেণি বিন্যাস</h2>
+
+                <p>আদনা থেকে খামেসা পর্যন্ত</p>
+
+                <div class="ac-heading-line"></div>
+
+            </div>
+
+            <div class="ac-table-wrap">
+
+                <table class="ac-table">
+
+                    <thead>
+                        <tr>
+                            <th>ক্রমিক নং</th>
+                            <th>শ্রেণি</th>
+                            <th>মাদ্রাসার শ্রেণি</th>
+                            <th>আরবি নাম</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>০১</td>
+                            <td>চতুর্থ</td>
+                            <td>আদনা</td>
+                            <td lang="ar" dir="rtl">أدنى</td>
+                        </tr>
+
+                        <tr>
+                            <td>০২</td>
+                            <td>পঞ্চম</td>
+                            <td>উলা</td>
+                            <td lang="ar" dir="rtl">أولى</td>
+                        </tr>
+
+                        <tr>
+                            <td>০৩</td>
+                            <td>ষষ্ঠ</td>
+                            <td>সানিয়া</td>
+                            <td lang="ar" dir="rtl">ثانية</td>
+                        </tr>
+
+                        <tr>
+                            <td>০৪</td>
+                            <td>সপ্তম</td>
+                            <td>সালেসা</td>
+                            <td lang="ar" dir="rtl">ثالثة</td>
+                        </tr>
+
+                        <tr>
+                            <td>০৫</td>
+                            <td>অষ্টম</td>
+                            <td>রাবেয়া</td>
+                            <td lang="ar" dir="rtl">رابعة</td>
+                        </tr>
+
+                        <tr>
+                            <td>০৬</td>
+                            <td>নবম</td>
+                            <td>খামেসা</td>
+                            <td lang="ar" dir="rtl">خامسة</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         05. DAILY CLASS TIMING
+    ====================================== -->
+
+    <section class="ac-section ac-section-white">
+
+        <div class="ac-wrap">
+
+            <div class="ac-heading">
+
+                <h2>মাদ্রাসার দৈনিক সময়সূচি</h2>
+
+                <p>শিক্ষাবর্ষ: ২০২৬–২০২৭</p>
+
+                <div class="ac-heading-line"></div>
+
+            </div>
+
+            <div class="ac-timing-grid">
+
+                <div class="ac-timing-card">
+
+                    <i class="fas fa-clock"></i>
+
+                    <strong>৬:০০</strong>
+
+                    <span>ক্লাস শুরু (সকাল)</span>
+
+                </div>
+
+                <div class="ac-timing-card">
+
+                    <i class="fas fa-book"></i>
+
+                    <strong>৭টি</strong>
+
+                    <span>মোট পিরিয়ড</span>
+
+                </div>
+
+                <div class="ac-timing-card">
+
+                    <i class="fas fa-bell"></i>
+
+                    <strong>১০:১০</strong>
+
+                    <span>ক্লাস শেষ (সকাল)</span>
+
+                </div>
+
+            </div>
+
+            <div class="ac-table-wrap">
+
+                <table class="ac-table">
+
+                    <thead>
+                        <tr>
+                            <th>পিরিয়ড</th>
+                            <th>সময় (সকাল)</th>
+                            <th>সময়কাল</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>প্রথম</td>
+                            <td>৬:০০ – ৬:৪০</td>
+                            <td>৪০ মিনিট</td>
+                        </tr>
+
+                        <tr>
+                            <td>দ্বিতীয়</td>
+                            <td>৬:৪০ – ৭:১০</td>
+                            <td>৩০ মিনিট</td>
+                        </tr>
+
+                        <tr>
+                            <td>তৃতীয়</td>
+                            <td>৭:১০ – ৭:৪০</td>
+                            <td>৩০ মিনিট</td>
+                        </tr>
+
+                        <tr>
+                            <td>চতুর্থ</td>
+                            <td>৭:৪০ – ৮:১০</td>
+                            <td>৩০ মিনিট</td>
+                        </tr>
+
+                        <tr>
+                            <td>পঞ্চম</td>
+                            <td>৮:১০ – ৮:৪০</td>
+                            <td>৩০ মিনিট</td>
+                        </tr>
+
+                        <tr class="ac-tiffin">
+                            <td>টিফিন বিরতি</td>
+                            <td>৮:৪০ – ৯:১০</td>
+                            <td>৩০ মিনিট</td>
+                        </tr>
+
+                        <tr>
+                            <td>ষষ্ঠ</td>
+                            <td>৯:১০ – ৯:৪০</td>
+                            <td>৩০ মিনিট</td>
+                        </tr>
+
+                        <tr>
+                            <td>সপ্তম</td>
+                            <td>৯:৪০ – ১০:১০</td>
+                            <td>৩০ মিনিট</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         06. STAFF CLASS ROUTINE
+    ====================================== -->
+
+    <section class="ac-section">
+
+        <div class="ac-wrap">
+
+            <div class="ac-heading">
+
+                <h2>শিক্ষকদের ক্লাস রুটিন</h2>
+
+                <p>শিক্ষাবর্ষ: ২০২৬–২০২৭</p>
+
+                <div class="ac-heading-line"></div>
+
+            </div>
+
+            <button type="button"
+                    class="ac-routine-button"
+                    id="acRoutineButton"
+                    aria-label="ক্লাস রুটিন বড় করে দেখুন">
+
+                <img
+                    src="{% static 'academics/routine-2026-2027.jpg' %}"
+                    alt="মাদ্রাসার শিক্ষকদের ক্লাস রুটিন"
+                    class="ac-routine-image"
+                    id="acRoutineImage"
+                    loading="lazy">
+
+            </button>
+
+            <p class="ac-routine-caption">
+
+                <i class="fas fa-search-plus"></i>
+
+                রুটিনটি বড় করে দেখতে ছবিতে ক্লিক করুন।
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         07. ACADEMIC RESOURCES
+    ====================================== -->
+
+    <section class="ac-section ac-section-white">
+
+        <div class="ac-wrap">
+
+            <div class="ac-heading">
+
+                <h2>পাঠ্যসূচি ও রুটিন</h2>
+
+                <p>প্রয়োজনীয় শিক্ষাসংক্রান্ত নথি</p>
+
+                <div class="ac-heading-line"></div>
+
+            </div>
+
+            <div class="ac-resource-grid">
+
+                <!-- SYLLABUS PDF -->
+
+                <article class="ac-resource">
+
+                    <i class="fas fa-file-pdf
+                              ac-resource-icon"
+                       style="color: #b91c1c;"></i>
+
+                    <h3>মাদ্রাসার সম্পূর্ণ পাঠ্যসূচি</h3>
+
+                    <p>
+                        শ্রেণিভিত্তিক বিষয় ও নির্ধারিত
+                        পাঠ্যক্রমের পিডিএফ।
+                    </p>
+
+                    <div class="ac-actions">
+
+                        <a href="{% static 'academics/syllabus.pdf' %}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="ac-btn">
+
+                            <i class="fas fa-eye"></i>
+
+                            দেখুন
+
+                        </a>
+
+                        <a href="{% static 'academics/syllabus.pdf' %}"
+                           download
+                           class="ac-btn ac-btn-outline">
+
+                            <i class="fas fa-download"></i>
+
+                            ডাউনলোড
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+                <!-- ROUTINE DOWNLOAD -->
+
+                <article class="ac-resource">
+
+                    <i class="fas fa-calendar-alt
+                              ac-resource-icon"></i>
+
+                    <h3>শিক্ষকদের ক্লাস রুটিন</h3>
+
+                    <p>
+                        ২০২৬–২০২৭ শিক্ষাবর্ষের
+                        ক্লাস সময়সূচি।
+                    </p>
+
+                    <div class="ac-actions">
+
+                        <button type="button"
+                                id="acViewRoutine"
+                                class="ac-btn">
+
+                            <i class="fas fa-eye"></i>
+
+                            দেখুন
+
+                        </button>
+
+                        <a href="{% static 'academics/routine-2026-2027.jpg' %}"
+                           download
+                           class="ac-btn ac-btn-outline">
+
+                            <i class="fas fa-download"></i>
+
+                            ডাউনলোড
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         08. ADMISSION INFORMATION
+    ====================================== -->
+
+    <section class="ac-section">
+
+        <div class="ac-wrap">
+
+            <div class="ac-admission">
+
+                <i class="fas fa-user-graduate"
+                   style="font-size: 36px;
+                          color: #fbbf24;
+                          margin-bottom: 15px;"></i>
+
+                <h2>ভর্তি সংক্রান্ত তথ্য</h2>
+
+                <p>
+                    মাদ্রাসা শিক্ষা বিভাগ ও স্কুল কোচিং
+                    বিভাগে ভর্তি সংক্রান্ত বিস্তারিত
+                    তথ্যের জন্য মাদ্রাসার কার্যালয়ে
+                    যোগাযোগ করুন।
+                </p>
+
+                <a href="{% url 'contact' %}"
+                   class="ac-btn ac-btn-gold">
+
+                    <i class="fas fa-phone-alt"></i>
+
+                    যোগাযোগ করুন
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         09. FULLSCREEN ROUTINE VIEWER
+    ====================================== -->
+
+    <dialog class="ac-lightbox"
+            id="acLightbox"
+            aria-labelledby="acLightboxTitle">
+
+        <div class="ac-lightbox-bar">
+
+            <strong id="acLightboxTitle">
+                শিক্ষকদের ক্লাস রুটিন
+            </strong>
+
+            <button type="button"
+                    class="ac-lightbox-close"
+                    id="acLightboxClose"
+                    aria-label="বন্ধ করুন">
+
+                <i class="fas fa-times"></i>
+
+            </button>
+
+        </div>
+
+        <img class="ac-lightbox-image"
+             id="acLightboxImage"
+             alt="সম্পূর্ণ ক্লাস রুটিন">
+
+    </dialog>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+
+<script>
+    /* =========================================
+       FULLSCREEN ROUTINE PREVIEW
+    ========================================= */
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const dialog = document.getElementById("acLightbox");
+
+        const preview = document.getElementById("acLightboxImage");
+
+        const routineImage = document.getElementById("acRoutineImage");
+
+        const routineButton = document.getElementById("acRoutineButton");
+
+        const viewButton = document.getElementById("acViewRoutine");
+
+        const closeButton = document.getElementById("acLightboxClose");
+
+        let previousFocus = null;
+
+        if (!dialog || !preview || !routineImage) {
+            return;
+        }
+
+        function openRoutine() {
+
+            if (dialog.open) {
+                return;
+            }
+
+            const imageUrl =
+                routineImage.currentSrc || routineImage.src;
+
+            if (typeof dialog.showModal !== "function") {
+                window.location.href = imageUrl;
+                return;
+            }
+
+            previousFocus = document.activeElement;
+
+            preview.src = imageUrl;
+
+            dialog.showModal();
+
+            document.body.classList.add("ac-preview-open");
+
+            closeButton.focus();
+
+        }
+
+        function closeRoutine() {
+
+            if (dialog.open) {
+                dialog.close();
+            }
+
+        }
+
+        routineButton.addEventListener("click", openRoutine);
+
+        viewButton.addEventListener("click", openRoutine);
+
+        closeButton.addEventListener("click", closeRoutine);
+
+        dialog.addEventListener("click", function (event) {
+
+            if (event.target === dialog) {
+                closeRoutine();
+            }
+
+        });
+
+        dialog.addEventListener("close", function () {
+
+            document.body.classList.remove("ac-preview-open");
+
+            preview.removeAttribute("src");
+
+            if (previousFocus) {
+                previousFocus.focus();
+            }
+
+        });
+
+    });
+</script>
+
+{% endblock %}

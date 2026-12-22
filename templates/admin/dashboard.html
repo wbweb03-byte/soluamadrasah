@@ -1,284 +1,1485 @@
 
-
 {% extends "admin/base.html" %}
-    {%block title%} EduAdmin | Dashboard {%endblock%}
-    <!-- Tailwind CSS v3 -->
-   {%block content%}
-   {% load static %}
-    <style>
-        /* subtle smooth hover – pure CSS, no JS */
-        .card-upgrade {
-            transition: all 0.25s ease;
+{% load static %}
+
+{% block title %}
+    EduAdmin | Dashboard
+{% endblock %}
+
+{% block content %}
+
+<!-- ======================================================
+     DASHBOARD CSS
+======================================================= -->
+
+{% comment %} <link rel="stylesheet" href="{% static 'admin/css/dashboard.css' %}"> {% endcomment %}
+
+<style>
+
+/* ======================================================
+   EDUADMIN - SCHOOL MANAGEMENT DASHBOARD
+======================================================= */
+
+
+/* ======================================================
+   01. GLOBAL VARIABLES & DASHBOARD CONTAINER
+======================================================= */
+
+.edu-dashboard {
+
+    /* Light Mode Colors */
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --ink: #17253b;
+    --muted: #607089;
+    --line: #dce4ee;
+    --accent: #2458c6;
+
+    /* Container Layout */
+    box-sizing: border-box;
+    max-width: 1500px;
+    margin: auto;
+    padding: clamp(16px, 3vw, 40px);
+
+    /* Appearance */
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 18px;
+
+    /* Typography */
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+}
+
+
+/* Global Box Sizing */
+
+.edu-dashboard * {
+    box-sizing: border-box;
+}
+
+
+/* Hidden Elements */
+
+.edu-dashboard [hidden] {
+    display: none !important;
+}
+
+
+/* ======================================================
+   02. DARK MODE VARIABLES
+======================================================= */
+
+.edu-dashboard.edu-dark {
+
+    --bg: #101827;
+    --surface: #1b2639;
+    --ink: #f1f5fb;
+    --muted: #aab9ce;
+    --line: #35445b;
+    --accent: #a5c2ff;
+}
+
+
+/* ======================================================
+   03. DASHBOARD HEADER / HERO SECTION
+======================================================= */
+
+.edu-hero {
+
+    /* Layout */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+
+    /* Background */
+    background: linear-gradient(
+        120deg,
+        #17366b,
+        #2458a6
+    );
+
+    /* Appearance */
+    color: #ffffff;
+    padding: clamp(20px, 4vw, 40px);
+    border-radius: 20px;
+}
+
+
+/* Dashboard Subtitle */
+
+.edu-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #c7dbff;
+}
+
+
+/* Dashboard Main Heading */
+
+.edu-hero h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    margin: 8px 0;
+}
+
+
+/* Welcome Message */
+
+.edu-hero p {
+    margin: 0;
+    color: #e1ebff;
+}
+
+
+/* ======================================================
+   04. SHARED FLEX LAYOUT
+======================================================= */
+
+.edu-actions,
+.edu-account,
+.edu-filters {
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+/* ======================================================
+   05. GLOBAL BUTTON STYLES
+======================================================= */
+
+.edu-dashboard button {
+
+    /* Typography */
+    font: inherit;
+    font-weight: 600;
+
+    /* Appearance */
+    background: var(--surface);
+    color: var(--ink);
+
+    /* Border */
+    border: 1px solid var(--line);
+    border-radius: 10px;
+
+    /* Spacing */
+    padding: 9px 15px;
+
+    /* Interaction */
+    cursor: pointer;
+}
+
+
+/* Header Action Buttons */
+
+.edu-actions button {
+    background: #ffffff20;
+    border-color: #ffffff60;
+    color: #ffffff;
+}
+
+
+/* ======================================================
+   06. ACCOUNT MANAGEMENT LINKS
+======================================================= */
+
+.edu-account a {
+    color: var(--accent);
+    padding: 10px 0;
+}
+
+
+/* ======================================================
+   07. DASHBOARD TOOLBAR
+======================================================= */
+
+.edu-toolbar {
+
+    /* Layout */
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    /* Spacing */
+    margin: 28px 0 16px;
+}
+
+
+/* Toolbar Heading */
+
+.edu-toolbar h2 {
+    font-size: 23px;
+    font-weight: 750;
+    margin: 0;
+}
+
+
+/* Module Counter */
+
+.edu-toolbar p {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 3px 0;
+}
+
+
+/* ======================================================
+   08. LIVE SEARCH INPUT
+======================================================= */
+
+.edu-search {
+
+    display: grid;
+    gap: 5px;
+
+    width: min(100%, 320px);
+
+    font-size: 13px;
+    color: var(--muted);
+}
+
+
+/* Search Input Field */
+
+.edu-search input {
+
+    /* Layout */
+    width: 100%;
+    padding: 11px 14px;
+
+    /* Appearance */
+    background: var(--surface);
+    color: var(--ink);
+
+    /* Border */
+    border: 1px solid var(--line);
+    border-radius: 10px;
+
+    /* Typography */
+    font: inherit;
+}
+
+
+/* ======================================================
+   09. CATEGORY FILTER BUTTONS
+======================================================= */
+
+.edu-filters {
+    margin-bottom: 22px;
+}
+
+
+/* Active Filter Button */
+
+.edu-filters button[aria-pressed="true"] {
+
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+}
+
+
+/* ======================================================
+   10. MANAGEMENT MODULE GRID
+======================================================= */
+
+.edu-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 230px), 1fr)
+    );
+
+    gap: 16px;
+}
+
+
+/* ======================================================
+   11. MANAGEMENT MODULE CARD
+======================================================= */
+
+.edu-card {
+
+    /* Default Card Color */
+    --tone: #2563eb;
+
+    /* Position */
+    position: relative;
+
+    /* Layout */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    /* Dimensions */
+    min-height: 205px;
+    padding: 20px;
+
+    /* Appearance */
+    background: var(--surface);
+    color: var(--ink);
+
+    /* Border */
+    border: 1px solid var(--line);
+    border-radius: 15px;
+
+    /* Link Reset */
+    text-decoration: none;
+
+    /* Overflow */
+    overflow: hidden;
+
+    /* Animation */
+    transition:
+        transform 0.2s,
+        box-shadow 0.2s;
+}
+
+
+/* Card Top Accent Border */
+
+.edu-card::before {
+
+    content: "";
+
+    position: absolute;
+    inset: 0 0 auto;
+
+    height: 4px;
+
+    background: var(--tone);
+}
+
+
+/* ======================================================
+   12. MODULE CARD COLOR VARIATIONS
+======================================================= */
+
+
+/* Tone 0 - Blue
+   Default color inherited from .edu-card
+*/
+
+
+/* Tone 1 - Green */
+
+.edu-card.tone-1 {
+    --tone: #059669;
+}
+
+
+/* Tone 2 - Purple */
+
+.edu-card.tone-2 {
+    --tone: #9333ea;
+}
+
+
+/* Tone 3 - Orange */
+
+.edu-card.tone-3 {
+    --tone: #d97706;
+}
+
+
+/* Tone 4 - Cyan */
+
+.edu-card.tone-4 {
+    --tone: #0891b2;
+}
+
+
+/* ======================================================
+   13. MODULE CARD HOVER EFFECT
+======================================================= */
+
+.edu-card:is(a):hover {
+
+    transform: translateY(-4px);
+
+    box-shadow: 0 12px 25px #0002;
+
+    color: var(--ink);
+}
+
+
+/* ======================================================
+   14. MODULE CARD ICON
+======================================================= */
+
+.edu-icon {
+
+    /* Layout */
+    display: grid;
+    place-items: center;
+
+    /* Dimensions */
+    width: 45px;
+    height: 45px;
+
+    /* Appearance */
+    background: var(--tone);
+    color: #ffffff;
+
+    /* Border */
+    border-radius: 12px;
+
+    /* Icon Size */
+    font-size: 20px;
+}
+
+
+/* ======================================================
+   15. MODULE CATEGORY LABEL
+======================================================= */
+
+.edu-category {
+
+    font-size: 11px;
+    color: var(--muted);
+
+    margin-top: 12px;
+
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+
+/* ======================================================
+   16. MODULE CARD TYPOGRAPHY
+======================================================= */
+
+
+/* Card Title */
+
+.edu-card h3 {
+
+    font-size: 19px;
+    font-weight: 750;
+
+    margin: 3px 0;
+}
+
+
+/* Card Description */
+
+.edu-card p {
+
+    font-size: 14px;
+    color: var(--muted);
+
+    margin: 0 0 16px;
+}
+
+
+/* ======================================================
+   17. MODULE OPEN LINK
+======================================================= */
+
+.edu-link {
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: var(--accent);
+
+    margin-top: auto;
+}
+
+
+/* Disabled Module Link */
+
+.edu-card[aria-disabled="true"] .edu-link {
+    color: var(--muted);
+}
+
+
+/* ======================================================
+   18. KEYBOARD ACCESSIBILITY
+======================================================= */
+
+.edu-dashboard :focus-visible {
+
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+
+/* ======================================================
+   19. EMPTY SEARCH RESULT
+======================================================= */
+
+#edu-empty {
+
+    text-align: center;
+
+    padding: 30px;
+
+    color: var(--muted);
+}
+
+
+/* ======================================================
+   20. REDUCED MOTION SUPPORT
+======================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .edu-card {
+        transition: none;
+    }
+
+    .edu-card:is(a):hover {
+        transform: none;
+    }
+}
+
+
+/* ======================================================
+   END OF DASHBOARD CSS
+======================================================= */
+
+</style>
+
+
+<!-- ======================================================
+     MAIN DASHBOARD
+======================================================= -->
+
+<section class="edu-dashboard" id="edu-dashboard">
+
+    <!-- ==================================================
+         01. DASHBOARD HEADER
+    =================================================== -->
+
+    <header class="edu-hero">
+
+        <!-- Welcome Message -->
+
+        <div>
+
+            <span class="edu-kicker">
+                SCHOOL MANAGEMENT / ADMINISTRATION
+            </span>
+
+            <h1>Dashboard</h1>
+
+            <p>
+                Welcome,
+                {{ request.user.get_full_name|default:request.user.username|default:"Administrator" }}.
+                Manage your institution in one place.
+            </p>
+
+        </div>
+
+
+        <!-- Header Actions -->
+
+        <div class="edu-actions">
+
+            <!-- Theme Toggle -->
+
+            <button type="button"
+                    id="edu-theme"
+                    aria-pressed="false">
+
+                Dark mode
+
+            </button>
+
+
+            <!-- Logout -->
+
+            <form method="POST" action="{% url 'logout' %}">
+
+                {% csrf_token %}
+
+                <button type="submit">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==================================================
+         02. ACCOUNT MANAGEMENT
+    =================================================== -->
+
+    {% url 'create_account' as create_account_url %}
+    {% url 'change_password' as change_password_url %}
+
+    <div class="edu-account">
+
+        {% if create_account_url %}
+
+            <a href="{{ create_account_url }}">
+                Create login account
+            </a>
+
+        {% endif %}
+
+
+        {% if change_password_url %}
+
+            <a href="{{ change_password_url }}">
+                Change password
+            </a>
+
+        {% endif %}
+
+        <a href="{% url 'tc_list' %}">
+        
+            <span>Transfer Certificate</span>
+
+        </a>
+
+    </div>
+
+
+    <!-- ==================================================
+         03. DASHBOARD TOOLBAR
+    =================================================== -->
+
+    <div class="edu-toolbar">
+
+        <div>
+
+            <h2>Management modules</h2>
+
+            <p id="edu-count" aria-live="polite">
+                Browse available modules
+            </p>
+
+        </div>
+
+
+        <!-- Live Search -->
+
+        <label class="edu-search">
+
+            Search modules
+
+            <input type="search"
+                   id="edu-search"
+                   placeholder="Search students, routine..."
+                   autocomplete="off">
+
+        </label>
+
+    </div>
+
+
+    <!-- ==================================================
+         04. CATEGORY FILTER BUTTONS
+    =================================================== -->
+
+    <div class="edu-filters"
+         role="group"
+         aria-label="Filter modules">
+
+        <button type="button"
+                data-filter="All"
+                aria-pressed="true">
+
+            All
+
+        </button>
+
+
+        <button type="button"
+                data-filter="Academic"
+                aria-pressed="false">
+
+            Academic
+
+        </button>
+
+
+        <button type="button"
+                data-filter="Website"
+                aria-pressed="false">
+
+            Website
+
+        </button>
+
+
+        <button type="button"
+                data-filter="Administration"
+                aria-pressed="false">
+
+            Administration
+
+        </button>
+
+    </div>
+
+
+    <!-- ==================================================
+         05. MANAGEMENT MODULE GRID
+    =================================================== -->
+
+    <div class="edu-grid">
+
+
+        <!-- ==============================================
+             CATEGORY A: ACADEMIC MANAGEMENT
+        =============================================== -->
+
+
+        <!-- 01. Student Management -->
+
+        <a href="{% url 'student_list' %}"
+           class="edu-card tone-0"
+           data-category="Academic">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-user-graduate"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Student</h3>
+
+            <p>
+                Manage profiles, enrollments and records
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 02. Teacher Management -->
+
+        <a href="{% url 'teacher_list' %}"
+           class="edu-card tone-1"
+           data-category="Academic">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-chalkboard-user"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Teacher</h3>
+
+            <p>
+                Manage teaching staff
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 03. Class Management -->
+
+        <a href="{% url 'class_add' %}"
+           class="edu-card tone-2"
+           data-category="Academic">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-school"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Classes</h3>
+
+            <p>
+                Create and view classes
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 04. Routine Management -->
+
+        <a href="{% url 'routine_list' %}"
+           class="edu-card tone-3"
+           data-category="Academic">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-calendar-alt"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Routine</h3>
+
+            <p>
+                Manage class schedules
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 05. Subject Management -->
+
+        <article class="edu-card tone-4"
+                 data-category="Academic"
+                 aria-disabled="true">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-book-open"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Subjects</h3>
+
+            <p>
+                Manage curriculum
+            </p>
+
+            <span class="edu-link">
+                Not configured
+            </span>
+
+        </article>
+
+
+        <!-- 06. Syllabus Management -->
+
+        <article class="edu-card tone-0"
+                 data-category="Academic"
+                 aria-disabled="true">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-layer-group"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Syllabus</h3>
+
+            <p>
+                Manage course outlines
+            </p>
+
+            <span class="edu-link">
+                Not configured
+            </span>
+
+        </article>
+
+
+        <!-- 07. Attendance Management -->
+
+        <article class="edu-card tone-1"
+                 data-category="Academic"
+                 aria-disabled="true">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-calendar-check"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Attendance</h3>
+
+            <p>
+                Track daily attendance
+            </p>
+
+            <span class="edu-link">
+                Not configured
+            </span>
+
+        </article>
+
+
+        <!-- 08. Marksheet Management -->
+
+        <a href="{% url 'student_admit' %}"
+           class="edu-card tone-2"
+           data-category="Academic">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-file-alt"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Marksheet</h3>
+
+            <p>
+                Select a student to enter marks
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 09. Student Information Download -->
+
+        <a href="{% url 'student_admit' %}"
+           class="edu-card tone-3"
+           data-category="Academic">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-id-card"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Info Download</h3>
+
+            <p>
+                Student registration and admit cards
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 10. Bulk Student ID Cards -->
+
+        <a href="{% url 'bulk_student_id_cards' %}"
+           class="edu-card tone-4"
+           data-category="Academic">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-address-card"></i>
+            </span>
+
+            <span class="edu-category">Academic</span>
+
+            <h3>Bulk ID Cards</h3>
+
+            <p>
+                Print class-wise ID cards
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+
+        <!-- ==============================================
+             CATEGORY B: WEBSITE MANAGEMENT
+        =============================================== -->
+
+
+        <!-- 11. Blog Management -->
+
+        <a href="{% url 'blog_list' %}"
+           class="edu-card tone-0"
+           data-category="Website">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-blog"></i>
+            </span>
+
+            <span class="edu-category">Website</span>
+
+            <h3>Blog</h3>
+
+            <p>
+                Manage articles and posts
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 12. Notice Management -->
+
+        <a href="{% url 'notice_list' %}"
+           class="edu-card tone-1"
+           data-category="Website">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-bullhorn"></i>
+            </span>
+
+            <span class="edu-category">Website</span>
+
+            <h3>Notice</h3>
+
+            <p>
+                Publish notices and circulars
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 13. Gallery Management -->
+
+        <a href="{% url 'image_list' %}"
+           class="edu-card tone-2"
+           data-category="Website">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-images"></i>
+            </span>
+
+            <span class="edu-category">Website</span>
+
+            <h3>Gallery</h3>
+
+            <p>
+                Manage photo albums
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 14. About Madrasah -->
+
+        <a href="{% url 'about_list' %}"
+           class="edu-card tone-3"
+           data-category="Website">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-mosque"></i>
+            </span>
+
+            <span class="edu-category">Website</span>
+
+            <h3>About Madrasah</h3>
+
+            <p>
+                Update institution information
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 15. Principal Message -->
+
+        <a href="{% url 'principal_message' %}"
+           class="edu-card tone-4"
+           data-category="Website">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-comment"></i>
+            </span>
+
+            <span class="edu-category">Website</span>
+
+            <h3>Principal Message</h3>
+
+            <p>
+                Update principal and admission messages
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+
+        <!-- ==============================================
+             CATEGORY C: ADMINISTRATION MANAGEMENT
+        =============================================== -->
+
+
+        <!-- 16. Authority Management -->
+
+        <a href="{% url 'authority_list' %}"
+           class="edu-card tone-0"
+           data-category="Administration">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-gavel"></i>
+            </span>
+
+            <span class="edu-category">Administration</span>
+
+            <h3>Authority</h3>
+
+            <p>
+                Manage governing body
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 17. Document Management -->
+
+        <a href="{% url 'document_list' %}"
+           class="edu-card tone-1"
+           data-category="Administration">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-folder-open"></i>
+            </span>
+
+            <span class="edu-category">Administration</span>
+
+            <h3>Documents</h3>
+
+            <p>
+                Manage institutional documents
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+        <!-- 18. Library Management -->
+
+        <a href="{% url 'library_list' %}"
+           class="edu-card tone-2"
+           data-category="Administration">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-book"></i>
+            </span>
+
+            <span class="edu-category">Administration</span>
+
+            <h3>Library</h3>
+
+            <p>
+                Manage book inventory
+            </p>
+
+            <span class="edu-link">
+                Open module →
+            </span>
+
+        </a>
+
+
+             <!-- 19. Fees Management -->
+                <article class="edu-card tone-3"
+                        data-category="Administration">
+
+                    <span class="edu-icon" aria-hidden="true">
+                        <i class="fas fa-coins"></i>
+                    </span>
+
+                    <span class="edu-category">Administration</span>
+
+                    <h3>Fees</h3>
+
+                    <p>
+                        Manage payments, monthly fees and dues
+                    </p>
+
+                    <a href="{% url 'fees_dashboard' %}"
+                    class="edu-link">
+                        Manage Fees
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+
+                </article>
+
+
+        <!-- 20. Account Management -->
+
+        {% if create_account_url %}
+
+            <a href="{{ create_account_url }}"
+               class="edu-card tone-4"
+               data-category="Administration">
+
+                <span class="edu-icon" aria-hidden="true">
+                    <i class="fas fa-user-circle"></i>
+                </span>
+
+                <span class="edu-category">
+                    Administration
+                </span>
+
+                <h3>Account</h3>
+
+                <p>
+                    Manage login accounts
+                </p>
+
+                <span class="edu-link">
+                    Open module →
+                </span>
+
+            </a>
+
+        {% else %}
+
+            <article class="edu-card tone-4"
+                     data-category="Administration"
+                     aria-disabled="true">
+
+                <span class="edu-icon" aria-hidden="true">
+                    <i class="fas fa-user-circle"></i>
+                </span>
+
+                <span class="edu-category">
+                    Administration
+                </span>
+
+                <h3>Account</h3>
+
+                <p>
+                    Manage login accounts
+                </p>
+
+                <span class="edu-link">
+                    Not configured
+                </span>
+
+            </article>
+
+        {% endif %}
+
+
+        <!-- 21. System Settings -->
+
+        <article class="edu-card tone-0"
+                 data-category="Administration"
+                 aria-disabled="true">
+
+            <span class="edu-icon" aria-hidden="true">
+                <i class="fas fa-cog"></i>
+            </span>
+
+            <span class="edu-category">Administration</span>
+
+            <h3>Setting</h3>
+
+            <p>
+                System preferences
+            </p>
+
+            <span class="edu-link">
+                Not configured
+            </span>
+
+        </article>
+
+
+    </div>
+
+    <!-- End Management Module Grid -->
+
+
+    <!-- ==================================================
+         06. EMPTY SEARCH RESULT
+    =================================================== -->
+
+    <p id="edu-empty" hidden>
+
+        No matching modules. Try another search.
+
+    </p>
+
+
+</section>
+
+<!-- End Main Dashboard -->
+
+
+<!-- ======================================================
+     DASHBOARD JAVASCRIPT
+======================================================= -->
+
+<script>(() => {
+    "use strict";
+
+    const root = document.getElementById("edu-dashboard");
+
+    if (!root) return;
+
+    const search = root.querySelector("#edu-search");
+    const cards = [...root.querySelectorAll(".edu-card")];
+    const filters = [...root.querySelectorAll("[data-filter]")];
+    const theme = root.querySelector("#edu-theme");
+
+    let category = "All";
+
+    // ==========================================
+    // 1. Live Search & Category Filter
+    // ==========================================
+
+    function update() {
+
+        const q = search.value.trim().toLowerCase();
+
+        let count = 0;
+
+        cards.forEach(card => {
+
+            const matchesCategory =
+                category === "All" ||
+                card.dataset.category === category;
+
+            const matchesSearch =
+                card.textContent.toLowerCase().includes(q);
+
+            card.hidden = !(matchesCategory && matchesSearch);
+
+            if (!card.hidden) {
+                count++;
+            }
+
+        });
+
+        root.querySelector("#edu-count").textContent =
+            `${count} of ${cards.length} modules`;
+
+        root.querySelector("#edu-empty").hidden =
+            count !== 0;
+    }
+
+    // ==========================================
+    // 2. Search Event
+    // ==========================================
+
+    search.addEventListener("input", update);
+
+    // ==========================================
+    // 3. Category Filter Buttons
+    // ==========================================
+
+    filters.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            category = button.dataset.filter;
+
+            filters.forEach(b => {
+
+                b.setAttribute(
+                    "aria-pressed",
+                    String(b === button)
+                );
+
+            });
+
+            update();
+
+        });
+
+    });
+
+    // ==========================================
+    // 4. Dark & Light Mode
+    // ==========================================
+
+    function setTheme(dark) {
+
+        root.classList.toggle("edu-dark", dark);
+
+        theme.setAttribute(
+            "aria-pressed",
+            String(dark)
+        );
+
+        theme.textContent = dark
+            ? "Light mode"
+            : "Dark mode";
+
+    }
+
+    // ==========================================
+    // 5. Load Saved Theme
+    // ==========================================
+
+    let dark = false;
+
+    try {
+
+        dark = localStorage.getItem(
+            "edu-dashboard-theme"
+        ) === "dark";
+
+    } catch (e) {
+        // Local storage unavailable
+    }
+
+    setTheme(dark);
+
+    // ==========================================
+    // 6. Theme Toggle & Save Preference
+    // ==========================================
+
+    theme.addEventListener("click", () => {
+
+        dark = !dark;
+
+        setTheme(dark);
+
+        try {
+
+            localStorage.setItem(
+                "edu-dashboard-theme",
+                dark ? "dark" : "light"
+            );
+
+        } catch (e) {
+            // Local storage unavailable
         }
-        .card-upgrade:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 25px 30px -12px rgba(0, 0, 0, 0.15);
-        }
-    </style>
-</head>
-<body class="bg-gradient-to-br from-gray-50 to-gray-100 font-sans antialiased">
 
+    });
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
-        <!-- Dashboard title & greeting -->
-        <div class="mb-8 text-center sm:text-left">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800">Dashboard</h1>
-            <p class="text-gray-500 mt-1">Manage everything — upgraded cards, now with Authority module</p>
-        </div>
+    // ==========================================
+    // 7. Initialize Dashboard
+    // ==========================================
 
-        <!-- Responsive grid: 1 (mobile) → 2 (sm) → 3 (md) → 4 (lg) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-fr">
-            
-            <!-- 1. Student (upgraded card) -->
-            <a href="{% url 'student_list' %}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 to-cyan-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-user-graduate text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Student</h3>
-                    <p class="text-sm text-gray-500 mt-1 leading-relaxed">Manage profiles, enrollments, and academic records</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
+    update();
 
-            <!-- 2. Teacher -->
-            <a href="{%url 'teacher_list'%}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-chalkboard-user text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Teacher</h3>
-                    <p class="text-sm text-gray-500 mt-1">Staff details, assignments, payroll & performance</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
+})();</script>
 
-            <!-- 3. Blog -->
-            <a href="{% url 'blog_list' %}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-amber-500 to-orange-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-blog text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Blog</h3>
-                    <p class="text-sm text-gray-500 mt-1">Create, edit posts, announcements & articles</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
-
-            <!-- 4. Notice -->
-            <a href="{% url 'notice_list' %}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-rose-500 to-pink-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-bullhorn text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Notice</h3>
-                    <p class="text-sm text-gray-500 mt-1">Circulars, alerts, holidays & important dates</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
-
-            <!-- 5. Attendance -->
-            <a href="#" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-purple-500 to-violet-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-calendar-check text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Attendance</h3>
-                    <p class="text-sm text-gray-500 mt-1">Track student & staff daily presence</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
-
-            <!-- 6. ID Card -->
-            <a href="{% url "student_admit"%}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-500 to-sky-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-id-card text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Info Download</h3>
-                    <p class="text-sm text-gray-500 mt-1">Generate, print & manage digital ID cards</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
-
-            <!-- 7. Marksheet -->
-            <a href="#" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-indigo-500 to-blue-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-file-alt text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Marksheet</h3>
-                    <p class="text-sm text-gray-500 mt-1">Results, grade cards, and transcripts</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
-
-            <!-- 8. Subjects -->
-            <a href="#" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-sky-500 to-indigo-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-book-open text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Subjects</h3>
-                    <p class="text-sm text-gray-500 mt-1">Curriculum, syllabi & lesson plans</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
-
-            <!-- 9. Setting -->
-            <a href="#" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-gray-500 to-slate-400"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-gray-600 to-slate-700 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-cog text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Setting</h3>
-                    <p class="text-sm text-gray-500 mt-1">System config, roles, preferences & security</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
-
-            <!-- 10. AUTHORITY (new card) -->
-            <a href="{% url 'authority_list' %}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-fuchsia-500 to-pink-500"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-gavel text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Authority</h3>
-                    <p class="text-sm text-gray-500 mt-1">Manage board members, permissions & governing body</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">Access →</div>
-                </div>
-            </a>
-                
-            <a href="#" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-sky-500 to-indigo-500"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-500 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-user-circle text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Account</h3>
-                    <p class="text-sm text-gray-500 mt-1">Manage user profiles, roles & access permissions</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">
-                        Access <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                    </div>
-                </div>
-            </a>
-
-            <a href="#" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-layer-group text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Syllabus</h3>
-                    <p class="text-sm text-gray-500 mt-1">Design curriculum, assign subjects & course outlines</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">
-                        Access <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                    </div>
-                </div>
-            </a>
-
-
-           
-
-
-                <a href="#" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-rose-500 to-pink-500"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-coins text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Fees</h3>
-                    <p class="text-sm text-gray-500 mt-1">Track payments, generate invoices & fee structures</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">
-                        Access <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                    </div>
-                </div>
-            </a>
-
-
-             <a href="{% url 'routine_list' %}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-500 to-blue-500"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-500 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-calendar-alt text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Routine</h3>
-                    <p class="text-sm text-gray-500 mt-1">Create class schedules, exam timetables & events</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">
-                        Access <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                    </div>
-                </div>
-            </a>
-
-            <a href="{% url 'about_list' %}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-fuchsia-500 to-pink-500"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-mosque text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">About Madrasah</h3>
-                    <p class="text-sm text-gray-500 mt-1">Update institution details, history & mission vision</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">
-                        Access <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                    </div>
-                </div>
-            </a>
-
-             <a href="{% url "image_list"%}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-purple-500 to-violet-500"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-500 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-images text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Gallery</h3>
-                    <p class="text-sm text-gray-500 mt-1">Upload, organize & manage madrasah photo albums</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">
-                        Access <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                    </div>
-                </div>
-            </a>
-
-            <a href="{% url 'library_list' %}" class="card-upgrade group relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-gray-100 flex flex-col transition-all duration-300 hover:-translate-y-1">
-                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
-                <div class="p-5 flex flex-col items-start flex-1">
-                    <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 text-white flex items-center justify-center shadow-md mb-4">
-                        <i class="fas fa-book-open text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-gray-800">Library</h3>
-                    <p class="text-sm text-gray-500 mt-1">Manage book inventory, borrowers & digital resources</p>
-                    <div class="mt-4 text-indigo-600 font-medium text-sm flex items-center group-hover:translate-x-1 transition-transform">
-                        Access <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                    </div>
-                </div>
-            </a>
-            
-
-
-        </div>
-
-        <!-- optional summary stats (kept for context, no JS) -->
-        <div class="mt-14 bg-white/60 backdrop-blur-sm rounded-2xl shadow-sm p-6 border border-gray-200">
-            <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2"><i class="fas fa-chart-simple text-indigo-500"></i> Quick overview</h2>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-5 text-center">
-                <div><span class="block text-2xl font-black text-indigo-600">1,284</span><span class="text-xs text-gray-500">Students</span></div>
-                <div><span class="block text-2xl font-black text-emerald-600">86</span><span class="text-xs text-gray-500">Teachers</span></div>
-                <div><span class="block text-2xl font-black text-amber-600">12</span><span class="text-xs text-gray-500">Authorities</span></div>
-                <div><span class="block text-2xl font-black text-purple-600">93%</span><span class="text-xs text-gray-500">Attendance</span></div>
-            </div>
-        </div>
-    </main>
-
-    
-
-</body>
 {% endblock %}

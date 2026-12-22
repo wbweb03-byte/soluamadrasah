@@ -1,0 +1,1974 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Application Details{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* ==========================================
+       01. GLOBAL STYLE
+    ========================================== */
+
+    .adt-page {
+        --adt-blue: #2563eb;
+        --adt-dark: #172554;
+        --adt-border: #e2e8f0;
+        --adt-muted: #64748b;
+
+        width: 100%;
+        padding: 24px;
+        color: #1e293b;
+        font-family: inherit;
+        line-height: 1.6;
+    }
+
+    .adt-page * {
+        box-sizing: border-box;
+    }
+
+    /* ==========================================
+       02. PAGE HEADER
+    ========================================== */
+
+    .adt-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .adt-header h1 {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--adt-dark);
+        margin: 0;
+    }
+
+    .adt-header p {
+        color: var(--adt-muted);
+        font-size: 13px;
+        margin: 5px 0 0;
+    }
+
+    .adt-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .adt-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 17px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: var(--adt-blue);
+        color: white;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .adt-btn:hover {
+        filter: brightness(0.92);
+    }
+
+    .adt-btn-outline {
+        background: white;
+        color: #475569;
+        border-color: var(--adt-border);
+    }
+
+    .adt-btn-green {
+        background: #15803d;
+        color: white;
+    }
+
+    .adt-btn-red {
+        background: #dc2626;
+        color: white;
+    }
+
+    .adt-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* ==========================================
+       03. APPLICATION PROFILE
+    ========================================== */
+
+    .adt-profile {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 26px;
+        background: linear-gradient(
+            135deg, #172554, #1e40af
+        );
+        color: white;
+        border-radius: 14px;
+        margin-bottom: 24px;
+    }
+
+    .adt-profile-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .adt-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+        background: #ffffff20;
+        border: 2px solid #ffffff40;
+        border-radius: 50%;
+        color: #fbbf24;
+        font-size: 30px;
+        font-weight: 800;
+    }
+
+    .adt-profile h2 {
+        font-size: 25px;
+        font-weight: 800;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .adt-profile p {
+        color: #dbeafe;
+        font-size: 13px;
+        margin: 5px 0;
+    }
+
+    .adt-profile-session {
+        display: inline-block;
+        background: #ffffff15;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    /* ==========================================
+       04. STATUS BADGES
+    ========================================== */
+
+    .adt-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 14px;
+        border-radius: 25px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .adt-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .adt-approved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .adt-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* ==========================================
+       05. MAIN LAYOUT
+    ========================================== */
+
+    .adt-layout {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr) 330px;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .adt-main,
+    .adt-sidebar {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .adt-card {
+        background: white;
+        border: 1px solid var(--adt-border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px #0f172a05;
+    }
+
+    .adt-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--adt-border);
+    }
+
+    .adt-card-header i {
+        color: var(--adt-blue);
+    }
+
+    .adt-card-header h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--adt-dark);
+        margin: 0;
+    }
+
+    .adt-card-body {
+        padding: 20px;
+    }
+
+    /* ==========================================
+       06. INFORMATION GRID
+    ========================================== */
+
+    .adt-info-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .adt-info-item {
+        min-width: 0;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .adt-info-label {
+        display: block;
+        color: var(--adt-muted);
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+
+    .adt-info-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+        overflow-wrap: anywhere;
+    }
+
+    .adt-full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* ==========================================
+       07. APPLICATION REFERENCE
+    ========================================== */
+
+    .adt-reference {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 16px;
+    }
+
+    .adt-reference-number {
+        font-family: monospace;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--adt-dark);
+        overflow-wrap: anywhere;
+        margin: 7px 0 12px;
+        user-select: all;
+    }
+
+    .adt-reference .adt-btn {
+        width: 100%;
+    }
+
+    .adt-summary-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 12px;
+    }
+
+    .adt-summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .adt-summary-row span {
+        color: var(--adt-muted);
+    }
+
+    .adt-summary-row strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==========================================
+       08. REVIEW FORM
+    ========================================== */
+
+    .adt-review-note {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+    .adt-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 7px;
+    }
+
+    .adt-textarea {
+        width: 100%;
+        min-height: 120px;
+        resize: vertical;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 13px;
+        font-family: inherit;
+        outline: none;
+        color: #1e293b;
+        background: white;
+    }
+
+    .adt-textarea:focus {
+        border-color: var(--adt-blue);
+        box-shadow: 0 0 0 3px #2563eb15;
+    }
+
+    .adt-field-help {
+        font-size: 11px;
+        color: var(--adt-muted);
+        margin: 5px 0 14px;
+    }
+
+    .adt-review-buttons {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .adt-review-buttons .adt-btn {
+        width: 100%;
+    }
+
+    .adt-error {
+        color: #b91c1c;
+        font-size: 12px;
+        margin: 8px 0;
+    }
+
+    /* ==========================================
+       09. REVIEWED APPLICATION
+    ========================================== */
+
+    .adt-reviewed {
+        text-align: center;
+        padding: 18px 5px;
+    }
+
+    .adt-reviewed-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        font-size: 26px;
+    }
+
+    .adt-reviewed h3 {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--adt-dark);
+        margin: 8px 0;
+    }
+
+    .adt-reviewed p {
+        font-size: 12px;
+        color: var(--adt-muted);
+    }
+
+    .adt-remarks {
+        padding: 13px;
+        background: #f8fafc;
+        border: 1px solid var(--adt-border);
+        border-radius: 8px;
+        font-size: 13px;
+        color: #334155;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .adt-linked-note {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        margin-top: 15px;
+    }
+
+    /* ==========================================
+       10. DJANGO MESSAGES
+    ========================================== */
+
+    .adt-message {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 13px 17px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        font-size: 13px;
+    }
+
+    .adt-message.success {
+        background: #dcfce7;
+        border-color: #bbf7d0;
+        color: #166534;
+    }
+
+    .adt-message.error {
+        background: #fee2e2;
+        border-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .adt-message.warning {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #92400e;
+    }
+
+    /* ==========================================
+       11. CONFIRMATION MODAL
+    ========================================== */
+
+    .adt-dialog {
+        width: min(440px, calc(100% - 30px));
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 0;
+        border: none;
+        border-radius: 16px;
+        background: white;
+        color: #1e293b;
+        box-shadow: 0 20px 60px #00000030;
+    }
+
+    .adt-dialog::backdrop {
+        background: #0f172a99;
+        backdrop-filter: blur(3px);
+    }
+
+    .adt-dialog-body {
+        padding: 28px;
+        text-align: center;
+    }
+
+    .adt-dialog-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        margin: 0 auto 18px;
+        font-size: 30px;
+    }
+
+    .adt-dialog h3 {
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--adt-dark);
+        margin: 0;
+    }
+
+    .adt-dialog p {
+        font-size: 13px;
+        color: #64748b;
+        margin: 12px 0 20px;
+    }
+
+    .adt-dialog-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    /* ==========================================
+       12. RESPONSIVE DESIGN
+    ========================================== */
+
+    @media (max-width: 1050px) {
+
+        .adt-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .adt-sidebar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: start;
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .adt-page {
+            padding: 12px;
+        }
+
+        .adt-header h1 {
+            font-size: 21px;
+        }
+
+        .adt-header-actions {
+            width: 100%;
+        }
+
+        .adt-actions .adt-btn {
+            flex: 1;
+        }
+
+        .adt-profile {
+            padding: 18px;
+        }
+
+        .adt-profile h2 {
+            font-size: 20px;
+        }
+
+        .adt-avatar {
+            width: 55px;
+            height: 55px;
+            font-size: 23px;
+        }
+
+        .adt-info-grid,
+        .adt-sidebar {
+            grid-template-columns: 1fr;
+        }
+
+        .adt-card-body,
+        .adt-card-header {
+            padding: 16px;
+        }
+
+        .adt-dialog-body {
+            padding: 20px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .adt-page * {
+            transition: none !important;
+        }
+
+    }
+
+    .adt-conversion-actions {
+        padding: 0 20px 20px;
+    }
+    .adt-conversion-actions .adt-btn { width: 100%; }
+    .adt-conversion-actions .adt-review-note { margin: 0; }
+</style>
+
+
+<div class="adt-page">
+
+    <!-- ======================================
+         01. PAGE HEADER
+    ======================================= -->
+
+    <header class="adt-header">
+
+        <div>
+
+            <h1>Application Details</h1>
+
+            <p>
+                Review and verify student admission information.
+            </p>
+
+        </div>
+
+        <div class="adt-actions adt-header-actions">
+
+            <a href="{% url 'admission_dashboard' %}"
+               class="adt-btn adt-btn-outline">
+
+                <i class="fas fa-arrow-left"></i>
+
+                Back to Applications
+
+            </a>
+
+            <a href="{% url 'admission_admin_print' application.application_no %}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="adt-btn">
+
+                <i class="fas fa-print"></i>
+
+                Print Application
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- DJANGO MESSAGES -->
+
+    {% for message in messages %}
+
+        <div class="adt-message {{ message.tags }}"
+             role="status">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+
+    <!-- ======================================
+         02. STUDENT PROFILE
+    ======================================= -->
+
+    <section class="adt-profile">
+
+        <div class="adt-profile-left">
+
+            <div class="adt-avatar">
+
+                {{ application.full_name|slice:":1"|upper }}
+
+            </div>
+
+            <div>
+
+                <h2>{{ application.full_name }}</h2>
+
+                <p>
+
+                    {% if application.programme == "madrasah" %}
+
+                        Madrasah Education
+
+                    {% else %}
+
+                        School Coaching
+
+                    {% endif %}
+
+                    | Class {{ application.admission_class }}
+                    {% if application.programme == "madrasah" %}
+    {% if application.admission_class == "5" %} — Adna
+    {% elif application.admission_class == "6" %} — Ula
+    {% elif application.admission_class == "7" %} — Sania
+    {% elif application.admission_class == "8" %} — Salesha
+    {% elif application.admission_class == "9" %} — Rabea
+    {% elif application.admission_class == "10" %} — Khamesa
+    {% else %} — Class verification required
+    {% endif %}
+{% endif %}
+
+                </p>
+
+                <span class="adt-profile-session">
+
+                    <i class="fas fa-calendar-alt"></i>
+
+                    Session: {{ application.session }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        {% if application.status == "pending" %}
+
+            <span class="adt-status adt-pending">
+
+                <i class="fas fa-clock"></i>
+
+                Pending Verification
+
+            </span>
+
+        {% elif application.status == "approved" %}
+
+            <span class="adt-status adt-approved">
+
+                <i class="fas fa-check-circle"></i>
+
+                Approved
+
+            </span>
+
+        {% elif application.status == "rejected" %}
+
+            <span class="adt-status adt-rejected">
+
+                <i class="fas fa-times-circle"></i>
+
+                Rejected
+
+            </span>
+
+        {% endif %}
+
+    </section>
+
+
+    {% if application.programme == "madrasah" and not application.student_id %}
+        <div class="adt-review-note">
+            <i class="fas fa-exclamation-triangle"></i>
+            Current class mapping: V (Adna) to X (Khamesa).
+            For applications submitted under the previous class scheme, verify the intended class against the original application before conversion.
+        </div>
+    {% endif %}
+
+    <div class="adt-layout">
+
+        <main class="adt-main">
+
+            <!-- ==================================
+                 03. ADMISSION INFORMATION
+            =================================== -->
+
+            <section class="adt-card">
+
+                <div class="adt-card-header">
+
+                    <i class="fas fa-graduation-cap"></i>
+
+                    <h3>Admission Information</h3>
+
+                </div>
+
+                <div class="adt-card-body">
+
+                    <div class="adt-info-grid">
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Programme
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {% if application.programme == "madrasah" %}
+
+                                    Madrasah Education
+
+                                {% else %}
+
+                                    School Coaching
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Admission Class
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                Class {{ application.admission_class }}
+
+                                {% if application.programme == "madrasah" %}
+    {% if application.admission_class == "5" %} — Adna
+    {% elif application.admission_class == "6" %} — Ula
+    {% elif application.admission_class == "7" %} — Sania
+    {% elif application.admission_class == "8" %} — Salesha
+    {% elif application.admission_class == "9" %} — Rabea
+    {% elif application.admission_class == "10" %} — Khamesa
+    {% else %} — Class verification required
+    {% endif %}
+{% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Academic Session
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.session }}
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Application Date
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.created_at|date:"d M Y" }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 04. PERSONAL INFORMATION
+            =================================== -->
+
+            <section class="adt-card">
+
+                <div class="adt-card-header">
+
+                    <i class="fas fa-user"></i>
+
+                    <h3>Personal Information</h3>
+
+                </div>
+
+                <div class="adt-card-body">
+
+                    <div class="adt-info-grid">
+
+                        <div class="adt-info-item adt-full-width">
+
+                            <span class="adt-info-label">
+
+                                Full Name
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.full_name }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Date of Birth
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.date_of_birth|date:"d M Y" }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Gender
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.gender|title }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 05. GUARDIAN INFORMATION
+            =================================== -->
+
+            <section class="adt-card">
+
+                <div class="adt-card-header">
+
+                    <i class="fas fa-users"></i>
+
+                    <h3>Guardian Information</h3>
+
+                </div>
+
+                <div class="adt-card-body">
+
+                    <div class="adt-info-grid">
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Father's Name
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.father_name }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Mother's Name
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.mother_name }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item adt-full-width">
+
+                            <span class="adt-info-label">
+
+                                Contact Number
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                <i class="fas fa-phone-alt"></i>
+
+                                {{ application.contact }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 06. ADDRESS INFORMATION
+            =================================== -->
+
+            <section class="adt-card">
+
+                <div class="adt-card-header">
+
+                    <i class="fas fa-map-marker-alt"></i>
+
+                    <h3>Address Information</h3>
+
+                </div>
+
+                <div class="adt-card-body">
+
+                    <div class="adt-info-grid">
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">Village</span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.village }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">Post Office</span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.post_office }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">Police Station</span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.police_station }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">District</span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.district }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">State</span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.state }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">PIN Code</span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.pin }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 07. PREVIOUS EDUCATION
+            =================================== -->
+
+            <section class="adt-card">
+
+                <div class="adt-card-header">
+
+                    <i class="fas fa-school"></i>
+
+                    <h3>Previous Education</h3>
+
+                </div>
+
+                <div class="adt-card-body">
+
+                    <div class="adt-info-grid">
+
+                        <div class="adt-info-item adt-full-width">
+
+                            <span class="adt-info-label">
+
+                                Previous School / Madrasah
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.previous_school|default:"Not Provided" }}
+
+                            </div>
+
+                        </div>
+
+                        <div class="adt-info-item">
+
+                            <span class="adt-info-label">
+
+                                Previous Class
+
+                            </span>
+
+                            <div class="adt-info-value">
+
+                                {{ application.previous_class|default:"Not Provided" }}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- ======================================
+             08. RIGHT SIDEBAR
+        ======================================= -->
+
+        <aside class="adt-sidebar">
+
+            <!-- APPLICATION SUMMARY -->
+
+            <section class="adt-card">
+
+                <div class="adt-card-header">
+
+                    <i class="fas fa-file-alt"></i>
+
+                    <h3>Application Summary</h3>
+
+                </div>
+
+                <div class="adt-card-body">
+
+                    <div class="adt-reference">
+
+                        <span class="adt-info-label">
+
+                            Application Number
+
+                        </span>
+
+                        <div class="adt-reference-number"
+                             id="adtApplicationNumber">
+
+                            {{ application.application_no }}
+
+                        </div>
+
+                        <button type="button"
+                                class="adt-btn adt-btn-outline"
+                                id="adtCopyButton">
+
+                            <i class="fas fa-copy"></i>
+
+                            Copy Number
+
+                        </button>
+
+                        <p id="adtCopyMessage"
+                           class="adt-field-help"
+                           role="status"></p>
+
+                    </div>
+
+
+                    <div class="adt-summary-row">
+
+                        <span>Current Status</span>
+
+                        <strong>
+
+                            {{ application.get_status_display }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="adt-summary-row">
+
+                        <span>Applied On</span>
+
+                        <strong>
+
+                            {{ application.created_at|date:"d M Y, h:i A" }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="adt-summary-row">
+
+                        <span>Last Updated</span>
+
+                        <strong>
+
+                            {{ application.updated_at|date:"d M Y, h:i A" }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="adt-summary-row">
+
+                        <span>Reviewed On</span>
+
+                        <strong>
+
+                            {{ application.reviewed_at|date:"d M Y, h:i A"|default:"Not Reviewed" }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="adt-summary-row">
+
+                        <span>Student Record</span>
+
+                        <strong>
+
+                            {% if application.student_id %}
+
+                                Converted
+
+                            {% else %}
+
+                                {% if application.status == "approved" %}Awaiting Conversion{% else %}Not Created{% endif %}
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 09. APPLICATION REVIEW
+            =================================== -->
+
+            <section class="adt-card">
+
+                <div class="adt-card-header">
+
+                    <i class="fas fa-user-check"></i>
+
+                    <h3>Application Review</h3>
+
+                </div>
+
+                <div class="adt-card-body">
+
+                    {% if application.status == "pending" and not application.student_id %}
+
+                        <div class="adt-review-note">
+
+                            <i class="fas fa-exclamation-triangle"></i>
+
+                            Verify all student information before
+                            approving or rejecting this application.
+
+                        </div>
+
+
+                        <form method="POST"
+                              action="{% url 'admission_status_update' application.application_no %}"
+                              id="adtReviewForm">
+
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="action"
+                                   id="adtReviewAction"
+                                   value="">
+
+                            <label for="adtRemarks"
+                                   class="adt-label">
+
+                                Admin Remarks
+
+                            </label>
+
+                            <textarea name="remarks"
+                                      id="adtRemarks"
+                                      class="adt-textarea"
+                                      maxlength="2000"
+                                      placeholder="Enter verification notes or rejection reason...">{{ application.admin_remarks }}</textarea>
+
+                            <p class="adt-field-help">
+
+                                Optional for approval.
+                                Required for rejection.
+
+                            </p>
+
+                            <p class="adt-error"
+                               id="adtReviewError"
+                               role="alert"
+                               hidden></p>
+
+
+                            <div class="adt-review-buttons">
+
+                                <button type="button"
+                                        class="adt-btn adt-btn-green"
+                                        id="adtApproveButton">
+
+                                    <i class="fas fa-check-circle"></i>
+
+                                    Approve Application
+
+                                </button>
+
+                                <button type="button"
+                                        class="adt-btn adt-btn-red"
+                                        id="adtRejectButton">
+
+                                    <i class="fas fa-times-circle"></i>
+
+                                    Reject Application
+
+                                </button>
+
+                            </div>
+
+                            <noscript>
+
+                                <p class="adt-error">
+
+                                    Enable JavaScript to review
+                                    this application.
+
+                                </p>
+
+                            </noscript>
+
+                        </form>
+
+
+                    {% else %}
+
+
+                        <div class="adt-reviewed">
+
+                            {% if application.status == "approved" %}
+
+                                <div class="adt-reviewed-icon adt-approved">
+
+                                    <i class="fas fa-check-circle"></i>
+
+                                </div>
+
+                                <h3>Application Approved</h3>
+
+                                <p>
+
+                                    This application has been
+                                    verified and approved.
+
+                                </p>
+
+                            {% elif application.status == "rejected" %}
+
+                                <div class="adt-reviewed-icon adt-rejected">
+
+                                    <i class="fas fa-times-circle"></i>
+
+                                </div>
+
+                                <h3>Application Rejected</h3>
+
+                                <p>
+
+                                    This application has been rejected.
+
+                                </p>
+
+                            {% else %}
+
+                                <h3>Review Unavailable</h3>
+
+                                <p>
+
+                                    This application is linked
+                                    to an existing student.
+
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <label class="adt-label">
+
+                            Admin Remarks
+
+                        </label>
+
+                        <div class="adt-remarks">{{ application.admin_remarks|default:"No remarks provided." }}</div>
+
+
+                        {% if application.student_id %}
+
+                            <div class="adt-linked-note">
+
+                                <i class="fas fa-link"></i>
+
+                                This application has been converted to a student record.
+                                Current student status: {{ application.student.get_status_display }}.
+
+                            </div>
+
+                        {% elif application.status == "approved" %}
+
+                            <div class="adt-review-note"
+                                 style="margin-top:15px; margin-bottom:0;">
+
+                                Application approved.
+
+                                No student record has been created yet. Convert this application to a Draft Student before final registration.
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+                {% if application.status == "approved" %}
+                    <div class="adt-conversion-actions">
+                        {% if application.student_id %}
+                            <a href="{% url 'student_details' application.student_id %}" class="adt-btn adt-btn-green">
+                                <i class="fas fa-user-check"></i> View Student Profile
+                            </a>
+                        {% elif application.programme == "madrasah" and application.admission_class != "5" and application.admission_class != "6" and application.admission_class != "7" and application.admission_class != "8" and application.admission_class != "9" and application.admission_class != "10" %}
+                            <p class="adt-review-note">Invalid Madrasah class. Verify the application before conversion.</p>
+                        {% elif application.programme == "coaching" and application.admission_class != "1" and application.admission_class != "2" and application.admission_class != "3" and application.admission_class != "4" %}
+                            <p class="adt-review-note">Invalid Coaching class. Verify the application before conversion.</p>
+                        {% else %}
+                            <a href="{% url 'admission_convert_student' application.application_no %}" class="adt-btn">
+                                <i class="fas fa-user-plus"></i> Convert to Draft Student
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </section>
+
+        </aside>
+
+    </div>
+
+
+    <!-- ======================================
+         10. CONFIRMATION DIALOG
+    ======================================= -->
+
+    <dialog class="adt-dialog"
+            id="adtConfirmDialog"
+            aria-labelledby="adtConfirmTitle"
+            aria-describedby="adtConfirmText">
+
+        <div class="adt-dialog-body">
+
+            <div class="adt-dialog-icon"
+                 id="adtConfirmIcon">
+
+                <i class="fas fa-question-circle"></i>
+
+            </div>
+
+            <h3 id="adtConfirmTitle">
+
+                Confirm Action
+
+            </h3>
+
+            <p id="adtConfirmText"></p>
+
+            <div class="adt-dialog-actions">
+
+                <button type="button"
+                        class="adt-btn adt-btn-outline"
+                        id="adtCancelButton"
+                        autofocus>
+
+                    Cancel
+
+                </button>
+
+                <button type="button"
+                        class="adt-btn"
+                        id="adtConfirmButton">
+
+                    Confirm
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </dialog>
+
+</div>
+
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+        /* ======================================
+           01. COPY APPLICATION NUMBER
+        ====================================== */
+
+        const copyButton = document.getElementById(
+            "adtCopyButton"
+        );
+
+        const applicationNumber = document.getElementById(
+            "adtApplicationNumber"
+        );
+
+        const copyMessage = document.getElementById(
+            "adtCopyMessage"
+        );
+
+        copyButton.addEventListener(
+            "click",
+            async function () {
+
+                const number =
+                    applicationNumber.textContent.trim();
+
+                try {
+
+                    await navigator.clipboard.writeText(
+                        number
+                    );
+
+                    copyMessage.textContent =
+                        "Application number copied.";
+
+                } catch (error) {
+
+                    const range = document.createRange();
+
+                    range.selectNodeContents(
+                        applicationNumber
+                    );
+
+                    const selection = window.getSelection();
+
+                    selection.removeAllRanges();
+
+                    selection.addRange(range);
+
+                    copyMessage.textContent =
+                        "Number selected. Please copy it manually.";
+
+                }
+
+            }
+        );
+
+
+        /* ======================================
+           02. REVIEW FORM ELEMENTS
+        ====================================== */
+
+        const form = document.getElementById(
+            "adtReviewForm"
+        );
+
+        if (!form) {
+            return;
+        }
+
+        const remarks = document.getElementById(
+            "adtRemarks"
+        );
+
+        const actionInput = document.getElementById(
+            "adtReviewAction"
+        );
+
+        const errorMessage = document.getElementById(
+            "adtReviewError"
+        );
+
+        const approveButton = document.getElementById(
+            "adtApproveButton"
+        );
+
+        const rejectButton = document.getElementById(
+            "adtRejectButton"
+        );
+
+        const dialog = document.getElementById(
+            "adtConfirmDialog"
+        );
+
+        const confirmTitle = document.getElementById(
+            "adtConfirmTitle"
+        );
+
+        const confirmText = document.getElementById(
+            "adtConfirmText"
+        );
+
+        const confirmIcon = document.getElementById(
+            "adtConfirmIcon"
+        );
+
+        const confirmButton = document.getElementById(
+            "adtConfirmButton"
+        );
+
+        const cancelButton = document.getElementById(
+            "adtCancelButton"
+        );
+
+        let selectedAction = "";
+
+        let submitting = false;
+
+
+        /* ======================================
+           03. VALIDATION
+        ====================================== */
+
+        function validateAction(action) {
+
+            errorMessage.hidden = true;
+
+            remarks.required = action === "reject";
+
+            if (
+                action === "reject"
+                && !remarks.value.trim()
+            ) {
+
+                errorMessage.textContent =
+                    "Please enter a rejection reason.";
+
+                errorMessage.hidden = false;
+
+                remarks.focus();
+
+                return false;
+
+            }
+
+            return form.reportValidity();
+
+        }
+
+
+        /* ======================================
+           04. OPEN CONFIRMATION
+        ====================================== */
+
+        function openConfirmation(action) {
+
+            if (!validateAction(action)) {
+                return;
+            }
+
+            selectedAction = action;
+
+            if (action === "approve") {
+
+                confirmTitle.textContent =
+                    "Approve Application?";
+
+                confirmText.textContent =
+                    "The application will be marked as approved. " +
+                    "No student record is created automatically. Conversion and final registration are separate steps.";
+
+                confirmIcon.className =
+                    "adt-dialog-icon adt-approved";
+
+                confirmIcon.innerHTML =
+                    '<i class="fas fa-check-circle"></i>';
+
+                confirmButton.className =
+                    "adt-btn adt-btn-green";
+
+                confirmButton.textContent =
+                    "Yes, Approve";
+
+            } else {
+
+                confirmTitle.textContent =
+                    "Reject Application?";
+
+                confirmText.textContent =
+                    "The application will be marked as rejected. " +
+                    "The rejection reason will be saved. " +
+                    "This action cannot be reversed from this page.";
+
+                confirmIcon.className =
+                    "adt-dialog-icon adt-rejected";
+
+                confirmIcon.innerHTML =
+                    '<i class="fas fa-times-circle"></i>';
+
+                confirmButton.className =
+                    "adt-btn adt-btn-red";
+
+                confirmButton.textContent =
+                    "Yes, Reject";
+
+            }
+
+            if (typeof dialog.showModal === "function") {
+
+                dialog.showModal();
+
+            } else {
+
+                if (window.confirm(confirmText.textContent)) {
+
+                    submitReview();
+
+                }
+
+            }
+
+        }
+
+
+        /* ======================================
+           05. SUBMIT REVIEW
+        ====================================== */
+
+        function submitReview() {
+
+            if (submitting) {
+                return;
+            }
+
+            if (
+                !["approve", "reject"].includes(
+                    selectedAction
+                )
+            ) {
+                return;
+            }
+
+            if (!validateAction(selectedAction)) {
+                return;
+            }
+
+            actionInput.value = selectedAction;
+
+            if (dialog.open) {
+                dialog.close();
+            }
+
+            form.requestSubmit();
+
+        }
+
+
+        form.addEventListener(
+            "submit",
+            function (event) {
+
+                if (
+                    submitting
+                    || !["approve", "reject"].includes(
+                        actionInput.value
+                    )
+                ) {
+
+                    event.preventDefault();
+
+                    return;
+
+                }
+
+                submitting = true;
+
+                approveButton.disabled = true;
+
+                rejectButton.disabled = true;
+
+                confirmButton.disabled = true;
+
+                const activeButton =
+                    actionInput.value === "approve"
+                    ? approveButton
+                    : rejectButton;
+
+                activeButton.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            }
+        );
+
+
+        /* ======================================
+           06. BUTTON EVENTS
+        ====================================== */
+
+        approveButton.addEventListener(
+            "click",
+            function () {
+
+                openConfirmation("approve");
+
+            }
+        );
+
+        rejectButton.addEventListener(
+            "click",
+            function () {
+
+                openConfirmation("reject");
+
+            }
+        );
+
+        confirmButton.addEventListener(
+            "click",
+            submitReview
+        );
+
+        cancelButton.addEventListener(
+            "click",
+            function () {
+
+                dialog.close();
+
+            }
+        );
+
+        remarks.addEventListener(
+            "input",
+            function () {
+
+                errorMessage.hidden = true;
+
+            }
+        );
+
+
+        /* ======================================
+           07. RESTORE BROWSER BACK STATE
+        ====================================== */
+
+        window.addEventListener(
+            "pageshow",
+            function () {
+
+                submitting = false;
+
+                selectedAction = "";
+
+                actionInput.value = "";
+
+                remarks.required = false;
+
+                approveButton.disabled = false;
+
+                rejectButton.disabled = false;
+
+                confirmButton.disabled = false;
+
+                approveButton.innerHTML =
+                    '<i class="fas fa-check-circle"></i> Approve Application';
+
+                rejectButton.innerHTML =
+                    '<i class="fas fa-times-circle"></i> Reject Application';
+
+            }
+        );
+
+    });
+
+</script>
+
+{% endblock %}

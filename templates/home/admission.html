@@ -1,0 +1,1928 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}অনলাইন ভর্তি | সলুয়া মাদ্রাসা{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+
+<style>
+    /* ==========================================
+       01. GLOBAL STYLE
+    ========================================== */
+
+    .admission-page {
+        --ad-blue: #1e3a8a;
+        --ad-dark: #172554;
+        --ad-gold: #fbbf24;
+        --ad-border: #e2e8f0;
+        --ad-muted: #64748b;
+
+        background: #f8fafc;
+        color: #1e293b;
+        font-family: "Noto Sans Bengali", sans-serif;
+        line-height: 1.8;
+        min-height: 70vh;
+    }
+
+    .admission-page * {
+        box-sizing: border-box;
+    }
+
+    .ad-wrap {
+        max-width: 1100px;
+        margin: auto;
+        padding: 0 20px;
+    }
+
+    .admission-page [hidden] {
+        display: none !important;
+    }
+
+    /* ==========================================
+       02. PAGE HEADER
+    ========================================== */
+
+    .ad-header {
+        background: linear-gradient(
+            135deg, #172554, #1e40af
+        );
+        padding: 48px 20px;
+        color: white;
+        text-align: center;
+    }
+
+    .ad-header-icon {
+        font-size: 42px;
+        color: var(--ad-gold);
+        margin-bottom: 12px;
+    }
+
+    .ad-header h1 {
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .ad-header p {
+        color: #dbeafe;
+        margin: 8px 0;
+    }
+
+    .ad-session {
+        display: inline-block;
+        background: #ffffff18;
+        border: 1px solid #ffffff30;
+        border-radius: 30px;
+        padding: 6px 18px;
+        margin-top: 12px;
+        font-size: 14px;
+    }
+
+    .ad-breadcrumb {
+        margin-top: 18px;
+        font-size: 13px;
+        color: #dbeafe;
+    }
+
+    .ad-breadcrumb a {
+        color: var(--ad-gold);
+        text-decoration: none;
+    }
+
+    /* ==========================================
+       03. MAIN LAYOUT
+    ========================================== */
+
+    .ad-main {
+        padding: 35px 0 50px;
+    }
+
+    .ad-layout {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .ad-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .ad-card {
+        background: white;
+        border: 1px solid var(--ad-border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px #0f172a06;
+    }
+
+    .ad-card-title {
+        padding: 15px 20px;
+        background: var(--ad-blue);
+        color: white;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .ad-card-title i {
+        color: var(--ad-gold);
+        margin-right: 7px;
+    }
+
+    .ad-card-body {
+        padding: 20px;
+    }
+
+    /* ==========================================
+       04. ADMISSION STATUS
+    ========================================== */
+
+    .ad-programme-status {
+        padding: 15px 0;
+        border-bottom: 1px solid var(--ad-border);
+    }
+
+    .ad-programme-status:first-child {
+        padding-top: 0;
+    }
+
+    .ad-programme-status:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .ad-programme-status h3 {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ad-dark);
+    }
+
+    .ad-programme-status p {
+        font-size: 13px;
+        color: var(--ad-muted);
+        margin: 4px 0 10px;
+    }
+
+    .ad-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 20px;
+        padding: 4px 12px;
+    }
+
+    .ad-status-open {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .ad-status-closed {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* ==========================================
+       05. COACHING FEES
+    ========================================== */
+
+    .ad-fee-card {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .ad-fee-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .ad-fee-card span {
+        display: block;
+        font-size: 13px;
+        color: #92400e;
+    }
+
+    .ad-fee-card strong {
+        display: block;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--ad-dark);
+    }
+
+    .ad-fee-note {
+        color: var(--ad-muted);
+        font-size: 12px;
+        margin-top: 12px;
+        text-align: center;
+    }
+
+    /* ==========================================
+       06. INSTRUCTIONS
+    ========================================== */
+
+    .ad-instructions {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .ad-instructions li {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        font-size: 13px;
+        margin-bottom: 12px;
+        color: #475569;
+    }
+
+    .ad-instructions li:last-child {
+        margin-bottom: 0;
+    }
+
+    .ad-instructions i {
+        color: #15803d;
+        margin-top: 6px;
+    }
+
+    .ad-extra-instructions {
+        background: #eff6ff;
+        padding: 14px;
+        border-radius: 8px;
+        margin-top: 15px;
+        font-size: 13px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==========================================
+       07. FORM HEADER
+    ========================================== */
+
+    .ad-form-header {
+        padding: 25px;
+        border-bottom: 1px solid var(--ad-border);
+    }
+
+    .ad-form-header h2 {
+        font-size: 23px;
+        font-weight: 800;
+        color: var(--ad-dark);
+        margin: 0;
+    }
+
+    .ad-form-header p {
+        color: var(--ad-muted);
+        font-size: 13px;
+        margin-top: 5px;
+    }
+
+    .ad-required {
+        color: #dc2626;
+    }
+
+    .ad-form-body {
+        padding: 25px;
+    }
+
+    /* ==========================================
+       08. FORM SECTIONS
+    ========================================== */
+
+    .ad-form-section {
+        margin-bottom: 28px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid var(--ad-border);
+    }
+
+    .ad-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .ad-section-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        background: #eff6ff;
+        color: var(--ad-blue);
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .ad-section-heading h3 {
+        font-size: 17px;
+        color: var(--ad-dark);
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .ad-form-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            2, minmax(0, 1fr)
+        );
+        gap: 18px;
+    }
+
+    .ad-full-width {
+        grid-column: 1 / -1;
+    }
+
+    .ad-field {
+        min-width: 0;
+    }
+
+    .ad-field label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    .ad-field-help {
+        display: block;
+        font-size: 12px;
+        color: var(--ad-muted);
+        margin-top: 5px;
+    }
+
+    /* ==========================================
+       09. INPUT DESIGN
+    ========================================== */
+
+    .admission-page .admission-input {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #1e293b;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .admission-page .admission-input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px #2563eb18;
+    }
+
+    .admission-page .admission-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .admission-page .admission-input:disabled {
+        background: #f1f5f9;
+        cursor: not-allowed;
+    }
+
+    .admission-page select.admission-input {
+        cursor: pointer;
+    }
+
+    .ad-field-error .admission-input {
+        border-color: #dc2626;
+    }
+
+    .admission-page .errorlist {
+        list-style: none;
+        margin: 5px 0 0;
+        padding: 0;
+        color: #b91c1c;
+        font-size: 12px;
+    }
+
+    /* ==========================================
+       10. ALERTS
+    ========================================== */
+
+    .ad-alert {
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        font-size: 14px;
+    }
+
+    .ad-alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+    }
+
+    .ad-alert-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+    }
+
+    .ad-alert-warning {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+    }
+
+    .ad-selected-programme {
+        margin-top: 16px;
+        margin-bottom: 0;
+    }
+
+    /* ==========================================
+       11. DECLARATION
+    ========================================== */
+
+    .ad-declaration {
+        background: #f8fafc;
+        border: 1px solid var(--ad-border);
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 20px;
+    }
+
+    .ad-declaration h3 {
+        color: var(--ad-dark);
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .ad-declaration label {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 13px;
+        cursor: pointer;
+        color: #475569;
+    }
+
+    .ad-declaration input {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        margin-top: 4px;
+        accent-color: var(--ad-blue);
+    }
+
+    /* ==========================================
+       12. SUBMIT BUTTON
+    ========================================== */
+
+    .ad-submit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 14px 20px;
+        background: linear-gradient(
+            135deg, #1e3a8a, #2563eb
+        );
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .ad-submit:hover {
+        background: var(--ad-dark);
+    }
+
+    .ad-submit:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+    }
+
+    .ad-submit-note {
+        text-align: center;
+        font-size: 12px;
+        color: var(--ad-muted);
+        margin-top: 12px;
+    }
+
+    /* ==========================================
+       13. ADMISSION CLOSED PAGE
+    ========================================== */
+
+    .ad-closed {
+        padding: 50px 25px;
+        text-align: center;
+    }
+
+    .ad-closed-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 85px;
+        height: 85px;
+        margin: 0 auto 20px;
+        background: #fff7ed;
+        color: #c2410c;
+        border-radius: 50%;
+        font-size: 35px;
+    }
+
+    .ad-closed h2 {
+        color: var(--ad-dark);
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .ad-closed p {
+        max-width: 450px;
+        margin: 15px auto;
+        font-size: 14px;
+        color: var(--ad-muted);
+    }
+
+    .ad-link-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--ad-blue);
+        color: white;
+        border-radius: 8px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        margin-top: 10px;
+    }
+
+    .ad-link-button:hover {
+        background: var(--ad-dark);
+        color: white;
+    }
+
+    /* ==========================================
+       14. CONTACT CARD
+    ========================================== */
+
+    .ad-contact-card {
+        background: var(--ad-dark);
+        color: white;
+        padding: 24px;
+        border-radius: 14px;
+        text-align: center;
+    }
+
+    .ad-contact-card > i {
+        font-size: 28px;
+        color: var(--ad-gold);
+        margin-bottom: 10px;
+    }
+
+    .ad-contact-card h3 {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .ad-contact-card p {
+        color: #dbeafe;
+        font-size: 13px;
+        margin: 10px 0;
+    }
+
+    .ad-contact-card a {
+        display: block;
+        background: var(--ad-gold);
+        color: var(--ad-dark);
+        padding: 10px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    /* ==========================================
+       15. RESPONSIVE DESIGN
+    ========================================== */
+
+    @media (max-width: 900px) {
+
+        .ad-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .ad-sidebar {
+            display: grid;
+            grid-template-columns: repeat(
+                2, minmax(0, 1fr)
+            );
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .ad-wrap {
+            padding: 0 12px;
+        }
+
+        .ad-header {
+            padding: 35px 15px;
+        }
+
+        .ad-main {
+            padding: 20px 0 30px;
+        }
+
+        .ad-sidebar {
+            grid-template-columns: 1fr;
+        }
+
+        .ad-form-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .ad-form-header,
+        .ad-form-body {
+            padding: 18px;
+        }
+
+        .ad-form-header h2 {
+            font-size: 20px;
+        }
+
+        .ad-section-heading h3 {
+            font-size: 16px;
+        }
+
+        .admission-page .admission-input {
+            font-size: 16px;
+        }
+
+        .ad-closed {
+            padding: 35px 18px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .admission-page * {
+            transition: none !important;
+        }
+
+    }
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="admission-page" lang="bn">
+
+    <!-- ======================================
+         01. PAGE HEADER
+    ======================================= -->
+
+    <section class="ad-header">
+
+        <div class="ad-header-icon">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+
+        <h1>অনলাইন ভর্তি আবেদন</h1>
+
+        <p>সলুয়া মাদ্রাসা দারুল কুরআন</p>
+
+        {% if settings %}
+
+            <div class="ad-session">
+
+                <i class="fas fa-calendar-alt"></i>
+
+                শিক্ষাবর্ষ: {{ settings.session }}
+
+            </div>
+
+        {% endif %}
+
+        <div class="ad-breadcrumb">
+
+            <a href="{% url 'blogs' %}">
+                প্রচ্ছদ
+            </a>
+
+            /
+
+            <a href="{% url 'academics' %}">
+                শিক্ষা বিভাগ
+            </a>
+
+            / অনলাইন ভর্তি
+
+        </div>
+
+    </section>
+
+
+    <main class="ad-main">
+
+        <div class="ad-wrap">
+
+            <div class="ad-layout">
+
+                <!-- ==========================
+                     02. SIDEBAR
+                =========================== -->
+
+                <aside class="ad-sidebar">
+
+                    <!-- ADMISSION STATUS -->
+
+                    <div class="ad-card">
+
+                        <div class="ad-card-title">
+
+                            <i class="fas fa-info-circle"></i>
+
+                            ভর্তি সংক্রান্ত তথ্য
+
+                        </div>
+
+                        <div class="ad-card-body">
+
+                            <div class="ad-programme-status">
+
+                                <h3>মাদ্রাসা শিক্ষা বিভাগ</h3>
+
+                                <p>
+                                    আদনা থেকে খামেসা
+                                    (চতুর্থ থেকে নবম)
+                                </p>
+
+                                {% if madrasah_open %}
+
+                                    <span class="ad-status
+                                                 ad-status-open">
+
+                                        <i class="fas fa-check-circle"></i>
+
+                                        ভর্তি চলছে
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="ad-status
+                                                 ad-status-closed">
+
+                                        <i class="fas fa-lock"></i>
+
+                                        ভর্তি বন্ধ
+
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="ad-programme-status">
+
+                                <h3>স্কুল কোচিং বিভাগ</h3>
+
+                                <p>প্রথম থেকে চতুর্থ শ্রেণি</p>
+
+                                {% if coaching_open %}
+
+                                    <span class="ad-status
+                                                 ad-status-open">
+
+                                        <i class="fas fa-check-circle"></i>
+
+                                        ভর্তি চলছে
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="ad-status
+                                                 ad-status-closed">
+
+                                        <i class="fas fa-lock"></i>
+
+                                        ভর্তি বন্ধ
+
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                            {% if settings.start_date or settings.end_date %}
+
+                                <div class="ad-programme-status">
+
+                                    {% if settings.start_date %}
+
+                                        <p>
+                                            আবেদন শুরু:
+                                            {{ settings.start_date|date:"d-m-Y" }}
+                                        </p>
+
+                                    {% endif %}
+
+                                    {% if settings.end_date %}
+
+                                        <p>
+                                            আবেদনের শেষ তারিখ:
+                                            {{ settings.end_date|date:"d-m-Y" }}
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- COACHING FEES -->
+
+                    <div class="ad-card">
+
+                        <div class="ad-card-title">
+
+                            <i class="fas fa-rupee-sign"></i>
+
+                            স্কুল কোচিংয়ের ফি
+
+                        </div>
+
+                        <div class="ad-card-body">
+
+                            <div class="ad-fee-card">
+
+                                <span>ভর্তি ফি (এককালীন)</span>
+
+                                <strong>
+                                    ₹{{ settings.coaching_admission_fee|default_if_none:"500"|default:"500" }}
+                                </strong>
+
+                            </div>
+
+                            <div class="ad-fee-card">
+
+                                <span>মাসিক বেতন</span>
+
+                                <strong>
+                                    ₹{{ settings.coaching_monthly_fee|default_if_none:"200"|default:"200" }}
+                                </strong>
+
+                            </div>
+
+                            <p class="ad-fee-note">
+                                শুধুমাত্র স্কুল কোচিং
+                                বিভাগের জন্য প্রযোজ্য।
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- INSTRUCTIONS -->
+
+                    <div class="ad-card">
+
+                        <div class="ad-card-title">
+
+                            <i class="fas fa-list-ul"></i>
+
+                            আবেদন করার নিয়ম
+
+                        </div>
+
+                        <div class="ad-card-body">
+
+                            <ul class="ad-instructions">
+
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    সঠিক শিক্ষা বিভাগ ও শ্রেণি নির্বাচন করুন।
+                                </li>
+
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    শিক্ষার্থীর সমস্ত তথ্য সঠিকভাবে পূরণ করুন।
+                                </li>
+
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    সক্রিয় মোবাইল নম্বর প্রদান করুন।
+                                </li>
+
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    একই বিভাগে একাধিকবার আবেদন করবেন না।
+                                </li>
+
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    আবেদন জমা দেওয়ার পর আবেদনপত্র প্রিন্ট করুন।
+                                </li>
+
+                                <li>
+                                    <i class="fas fa-check-circle"></i>
+                                    কর্তৃপক্ষের যাচাই সাপেক্ষে ভর্তি সম্পন্ন হবে।
+                                </li>
+
+                            </ul>
+
+                            {% if settings.instructions %}
+
+                                <div class="ad-extra-instructions">
+                                    {{ settings.instructions }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CONTACT -->
+
+                    <div class="ad-contact-card">
+
+                        <i class="fas fa-headset"></i>
+
+                        <h3>সাহায্য প্রয়োজন?</h3>
+
+                        <p>
+                            ভর্তি সংক্রান্ত যেকোনো
+                            সমস্যার জন্য মাদ্রাসার
+                            কার্যালয়ে যোগাযোগ করুন।
+                        </p>
+
+                        <a href="{% url 'contact' %}">
+
+                            <i class="fas fa-phone-alt"></i>
+
+                            যোগাযোগ করুন
+
+                        </a>
+
+                    </div>
+
+                </aside>
+
+
+                <!-- ==========================
+                     03. APPLICATION FORM
+                =========================== -->
+
+                <div class="ad-card">
+
+                    {% if admission_open %}
+
+                        <div class="ad-form-header">
+
+                            <h2>
+
+                                <i class="fas fa-file-alt"></i>
+
+                                ভর্তি আবেদনপত্র
+
+                            </h2>
+
+                            <p>
+
+                                <span class="ad-required">*</span>
+
+                                চিহ্নিত তথ্যগুলি পূরণ করা আবশ্যক।
+
+                            </p>
+
+                        </div>
+
+
+                        <form method="POST"
+                              action="{% url 'online_admission' %}"
+                              id="onlineAdmissionForm"
+                              class="ad-form-body">
+
+                            {% csrf_token %}
+
+
+                            <!-- FORM ERRORS -->
+
+                            {% if form.errors %}
+
+                                <div class="ad-alert ad-alert-error"
+                                     role="alert">
+
+                                    <strong>
+
+                                        <i class="fas fa-exclamation-circle"></i>
+
+                                        আবেদনপত্রে কিছু সমস্যা রয়েছে।
+
+                                    </strong>
+
+                                    <p>
+                                        নিচের তথ্যগুলি পরীক্ষা করে
+                                        পুনরায় জমা দিন।
+                                    </p>
+
+                                    {{ form.non_field_errors }}
+
+                                </div>
+
+                            {% endif %}
+
+
+                            <!-- ==================
+                                 SECTION 01
+                            =================== -->
+
+                            <section class="ad-form-section">
+
+                                <div class="ad-section-heading">
+
+                                    <span class="ad-section-number">
+                                        ০১
+                                    </span>
+
+                                    <h3>শিক্ষা বিভাগ ও শ্রেণি</h3>
+
+                                </div>
+
+                                <div class="ad-form-grid">
+
+                                    <div class="ad-field
+                                        {% if form.programme.errors %}
+                                            ad-field-error
+                                        {% endif %}">
+
+                                        <label for="{{ form.programme.id_for_label }}">
+
+                                            শিক্ষা বিভাগ
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.programme }}
+
+                                        {{ form.programme.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field
+                                        {% if form.admission_class.errors %}
+                                            ad-field-error
+                                        {% endif %}">
+
+                                        <label for="{{ form.admission_class.id_for_label }}">
+
+                                            ভর্তির শ্রেণি
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.admission_class }}
+
+                                        {{ form.admission_class.errors }}
+
+                                    </div>
+
+                                </div>
+
+
+                                <div id="madrasahInfo"
+                                     class="ad-alert ad-alert-info
+                                            ad-selected-programme"
+                                     hidden>
+
+                                    <strong>
+                                        মাদ্রাসা শিক্ষা বিভাগ
+                                    </strong>
+
+                                    <p>
+                                        আদনা থেকে খামেসা পর্যন্ত
+                                        ধর্মীয় ও সাধারণ শিক্ষার পাঠদান।
+                                    </p>
+
+                                </div>
+
+
+                                <div id="coachingInfo"
+                                     class="ad-alert ad-alert-warning
+                                            ad-selected-programme"
+                                     hidden>
+
+                                    <strong>
+                                        স্কুল কোচিং বিভাগ
+                                    </strong>
+
+                                    <p>
+                                        প্রথম থেকে চতুর্থ শ্রেণি।
+                                        স্কুলের পাঠ্যসূচি অনুযায়ী
+                                        সমস্ত বিষয় পড়ানো হয়।
+                                    </p>
+
+                                    <p>
+                                        ভর্তি ফি:
+                                        ₹{{ settings.coaching_admission_fee }}
+                                        |
+                                        মাসিক বেতন:
+                                        ₹{{ settings.coaching_monthly_fee }}
+                                    </p>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ==================
+                                 SECTION 02
+                            =================== -->
+
+                            <section class="ad-form-section">
+
+                                <div class="ad-section-heading">
+
+                                    <span class="ad-section-number">
+                                        ০২
+                                    </span>
+
+                                    <h3>শিক্ষার্থীর ব্যক্তিগত তথ্য</h3>
+
+                                </div>
+
+                                <div class="ad-form-grid">
+
+                                    <div class="ad-field ad-full-width
+                                        {% if form.full_name.errors %}
+                                            ad-field-error
+                                        {% endif %}">
+
+                                        <label for="{{ form.full_name.id_for_label }}">
+
+                                            শিক্ষার্থীর সম্পূর্ণ নাম
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.full_name }}
+
+                                        {{ form.full_name.errors }}
+
+                                        <small class="ad-field-help">
+                                            সরকারি নথি অনুযায়ী নাম লিখুন।
+                                        </small>
+
+                                    </div>
+
+
+                                    <div class="ad-field
+                                        {% if form.date_of_birth.errors %}
+                                            ad-field-error
+                                        {% endif %}">
+
+                                        <label for="{{ form.date_of_birth.id_for_label }}">
+
+                                            জন্মতারিখ
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.date_of_birth }}
+
+                                        {{ form.date_of_birth.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field
+                                        {% if form.gender.errors %}
+                                            ad-field-error
+                                        {% endif %}">
+
+                                        <label for="{{ form.gender.id_for_label }}">
+
+                                            লিঙ্গ
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.gender }}
+
+                                        {{ form.gender.errors }}
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ==================
+                                 SECTION 03
+                            =================== -->
+
+                            <section class="ad-form-section">
+
+                                <div class="ad-section-heading">
+
+                                    <span class="ad-section-number">
+                                        ০৩
+                                    </span>
+
+                                    <h3>অভিভাবকের তথ্য</h3>
+
+                                </div>
+
+                                <div class="ad-form-grid">
+
+                                    <div class="ad-field
+                                        {% if form.father_name.errors %}
+                                            ad-field-error
+                                        {% endif %}">
+
+                                        <label for="{{ form.father_name.id_for_label }}">
+
+                                            পিতার নাম
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.father_name }}
+
+                                        {{ form.father_name.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field
+                                        {% if form.mother_name.errors %}
+                                            ad-field-error
+                                        {% endif %}">
+
+                                        <label for="{{ form.mother_name.id_for_label }}">
+
+                                            মাতার নাম
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.mother_name }}
+
+                                        {{ form.mother_name.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field ad-full-width
+                                        {% if form.contact.errors %}
+                                            ad-field-error
+                                        {% endif %}">
+
+                                        <label for="{{ form.contact.id_for_label }}">
+
+                                            অভিভাবকের মোবাইল নম্বর
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.contact }}
+
+                                        {{ form.contact.errors }}
+
+                                        <small class="ad-field-help">
+                                            ইংরেজি অঙ্কে ১০ সংখ্যার
+                                            সক্রিয় মোবাইল নম্বর লিখুন।
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ==================
+                                 SECTION 04
+                            =================== -->
+
+                            <section class="ad-form-section">
+
+                                <div class="ad-section-heading">
+
+                                    <span class="ad-section-number">
+                                        ০৪
+                                    </span>
+
+                                    <h3>বর্তমান ঠিকানা</h3>
+
+                                </div>
+
+                                <div class="ad-form-grid">
+
+                                    <div class="ad-field">
+
+                                        <label for="{{ form.village.id_for_label }}">
+
+                                            গ্রাম
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.village }}
+                                        {{ form.village.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field">
+
+                                        <label for="{{ form.post_office.id_for_label }}">
+
+                                            ডাকঘর
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.post_office }}
+                                        {{ form.post_office.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field">
+
+                                        <label for="{{ form.police_station.id_for_label }}">
+
+                                            থানা
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.police_station }}
+                                        {{ form.police_station.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field">
+
+                                        <label for="{{ form.district.id_for_label }}">
+
+                                            জেলা
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.district }}
+                                        {{ form.district.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field">
+
+                                        <label for="{{ form.state.id_for_label }}">
+
+                                            রাজ্য
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.state }}
+                                        {{ form.state.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field">
+
+                                        <label for="{{ form.pin.id_for_label }}">
+
+                                            পিন কোড
+
+                                            <span class="ad-required">*</span>
+
+                                        </label>
+
+                                        {{ form.pin }}
+                                        {{ form.pin.errors }}
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+
+                            <!-- ==================
+                                 SECTION 05
+                            =================== -->
+
+                            <section class="ad-form-section">
+
+                                <div class="ad-section-heading">
+
+                                    <span class="ad-section-number">
+                                        ০৫
+                                    </span>
+
+                                    <h3>পূর্ববর্তী শিক্ষার তথ্য</h3>
+
+                                </div>
+
+                                <div class="ad-form-grid">
+
+                                    <div class="ad-field ad-full-width">
+
+                                        <label for="{{ form.previous_school.id_for_label }}">
+
+                                            পূর্ববর্তী শিক্ষা প্রতিষ্ঠানের নাম
+
+                                        </label>
+
+                                        {{ form.previous_school }}
+
+                                        {{ form.previous_school.errors }}
+
+                                    </div>
+
+
+                                    <div class="ad-field ad-full-width">
+
+                                        <label for="{{ form.previous_class.id_for_label }}">
+
+                                            পূর্ববর্তী শ্রেণি
+
+                                        </label>
+
+                                        {{ form.previous_class }}
+
+                                        {{ form.previous_class.errors }}
+
+                                    </div>
+
+                                </div>
+
+                                <small class="ad-field-help">
+
+                                    প্রযোজ্য না হলে এই বিভাগটি
+                                    খালি রাখতে পারেন।
+
+                                </small>
+
+                            </section>
+
+
+                            <!-- ==================
+                                 SECTION 06
+                            =================== -->
+
+                            <div class="ad-declaration">
+
+                                <h3>
+
+                                    <i class="fas fa-file-signature"></i>
+
+                                    অভিভাবকের ঘোষণা
+
+                                </h3>
+
+                                <label for="adDeclaration">
+
+                                    <input type="checkbox"
+                                           id="adDeclaration"
+                                           name="declaration"
+                                           value="yes"
+                                           required>
+
+                                    <span>
+
+                                        আমি ঘোষণা করছি যে,
+                                        এই আবেদনপত্রে প্রদত্ত
+                                        সমস্ত তথ্য আমার জানা
+                                        মতে সঠিক। ভর্তি আবেদন
+                                        যাচাইয়ের জন্য মাদ্রাসা
+                                        কর্তৃপক্ষকে এই তথ্য
+                                        ব্যবহারের অনুমতি দিচ্ছি।
+
+                                        <span class="ad-required">*</span>
+
+                                        <span>{{ form.declaration.errors }}</span>
+
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+
+                            <!-- SUBMIT -->
+
+                            <button type="submit"
+                                    class="ad-submit"
+                                    id="adSubmitButton">
+
+                                <i class="fas fa-paper-plane"></i>
+
+                                <span id="adSubmitText">
+                                    আবেদন জমা দিন
+                                </span>
+
+                            </button>
+
+                            <p class="ad-submit-note">
+
+                                <i class="fas fa-print"></i>
+
+                                আবেদন জমা দেওয়ার পর
+                                আবেদনপত্র প্রিন্ট ও PDF
+                                হিসেবে সংরক্ষণ করতে পারবেন।
+
+                            </p>
+
+                            <p class="ad-submit-note">
+
+                                আবেদন জমা দেওয়া মানেই
+                                ভর্তি নিশ্চিত হওয়া নয়।
+
+                            </p>
+
+                        </form>
+
+
+                    {% else %}
+
+
+                        <!-- ======================
+                             ADMISSION CLOSED
+                        ======================= -->
+
+                        <div class="ad-closed">
+
+                            <div class="ad-closed-icon">
+
+                                <i class="fas fa-lock"></i>
+
+                            </div>
+
+                            <h2>বর্তমানে অনলাইন ভর্তি বন্ধ</h2>
+
+                            <p>
+                                এই মুহূর্তে অনলাইন ভর্তি
+                                আবেদন গ্রহণ করা হচ্ছে না।
+                                পরবর্তী ভর্তি সংক্রান্ত
+                                তথ্যের জন্য মাদ্রাসার
+                                ওয়েবসাইট অনুসরণ করুন।
+                            </p>
+
+                            {% if form.non_field_errors %}
+
+                                <div class="ad-alert ad-alert-error"
+                                     role="alert">
+
+                                    {{ form.non_field_errors }}
+
+                                </div>
+
+                            {% endif %}
+
+                            {% if settings.start_date %}
+
+                                <p>
+                                    নির্ধারিত ভর্তি শুরুর তারিখ:
+                                    <strong>
+                                        {{ settings.start_date|date:"d-m-Y" }}
+                                    </strong>
+                                </p>
+
+                            {% endif %}
+
+                            <a href="{% url 'contact' %}"
+                               class="ad-link-button">
+
+                                <i class="fas fa-phone-alt"></i>
+
+                                যোগাযোগ করুন
+
+                            </a>
+
+                            <a href="{% url 'blogs' %}"
+                               class="ad-link-button">
+
+                                <i class="fas fa-home"></i>
+
+                                প্রচ্ছদে ফিরে যান
+
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+{{ block.super }}
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+        const form = document.getElementById(
+            "onlineAdmissionForm"
+        );
+
+        if (!form) {
+            return;
+        }
+
+        const programme = document.getElementById(
+            "id_programme"
+        );
+
+        const classSelect = document.getElementById(
+            "id_admission_class"
+        );
+
+        const madrasahInfo = document.getElementById(
+            "madrasahInfo"
+        );
+
+        const coachingInfo = document.getElementById(
+            "coachingInfo"
+        );
+
+        const submitButton = document.getElementById(
+            "adSubmitButton"
+        );
+
+        const submitText = document.getElementById(
+            "adSubmitText"
+        );
+
+        /* ======================================
+           01. PROGRAMME WISE CLASSES
+        ====================================== */
+
+        const programmeClasses = {
+
+            madrasah: [
+                ["5", "পঞ্চম শ্রেণি (V) — Adna"],
+                ["6", "ষষ্ঠ শ্রেণি (VI) — Ula"],
+                ["7", "সপ্তম শ্রেণি (VII) — Sania"],
+                ["8", "অষ্টম শ্রেণি (VIII) — Salesha"],
+                ["9", "নবম শ্রেণি (IX) — Rabea"],
+                ["10", "দশম শ্রেণি (X) — Khamesa"]
+            
+            ],
+
+            coaching: [
+
+                ["1", "প্রথম শ্রেণি (I)"],
+                ["2", "দ্বিতীয় শ্রেণি (II)"],
+                ["3", "তৃতীয় শ্রেণি (III)"],
+                ["4", "চতুর্থ শ্রেণি (IV)"]
+
+
+            ]
+
+        };
+
+        function updateClasses(keepSelected) {
+
+            const selectedProgramme = programme.value;
+
+            const oldClass = keepSelected
+                ? classSelect.value
+                : "";
+
+            const classes =
+                programmeClasses[selectedProgramme] || [];
+
+            classSelect.replaceChildren();
+
+            const placeholder = new Option(
+                "শ্রেণি নির্বাচন করুন",
+                ""
+            );
+
+            classSelect.add(placeholder);
+
+            classes.forEach(function (item) {
+
+                classSelect.add(
+                    new Option(item[1], item[0])
+                );
+
+            });
+
+            classSelect.disabled = classes.length === 0;
+
+            if (
+                classes.some(function (item) {
+                    return item[0] === oldClass;
+                })
+            ) {
+                classSelect.value = oldClass;
+            } else {
+                classSelect.value = "";
+            }
+
+            madrasahInfo.hidden =
+                selectedProgramme !== "madrasah";
+
+            coachingInfo.hidden =
+                selectedProgramme !== "coaching";
+
+        }
+
+        programme.addEventListener(
+            "change",
+            function () {
+                updateClasses(false);
+            }
+        );
+
+        // Preserve valid class after server-side errors.
+
+        updateClasses(true);
+
+
+        /* ======================================
+           02. MOBILE AND PIN INPUT
+        ====================================== */
+
+        const contact = document.getElementById(
+            "id_contact"
+        );
+
+        const pin = document.getElementById(
+            "id_pin"
+        );
+
+        function normalizeDigits(value) {
+
+            return value.replace(
+                /[০-৯]/g,
+                function (digit) {
+
+                    return "০১২৩৪৫৬৭৮৯".indexOf(digit);
+
+                }
+            );
+
+        }
+
+        function numericInput(element, maxLength) {
+
+            if (!element) {
+                return;
+            }
+
+            element.addEventListener(
+                "input",
+                function () {
+
+                    this.value = normalizeDigits(
+                        this.value
+                    )
+                    .replace(/[^0-9]/g, "")
+                    .slice(0, maxLength);
+
+                }
+            );
+
+        }
+
+        numericInput(contact, 10);
+
+        numericInput(pin, 6);
+
+
+        /* ======================================
+           03. PREVENT REPEATED SUBMIT CLICKS
+        ====================================== */
+
+        let submitting = false;
+
+        form.addEventListener(
+            "submit",
+            function (event) {
+
+                if (submitting) {
+
+                    event.preventDefault();
+
+                    return;
+
+                }
+
+                if (!form.checkValidity()) {
+
+                    event.preventDefault();
+
+                    form.reportValidity();
+
+                    return;
+
+                }
+
+                submitting = true;
+
+                submitButton.disabled = true;
+
+                submitText.textContent =
+                    "আবেদন জমা হচ্ছে...";
+
+                submitButton
+                    .querySelector("i")
+                    .className =
+                        "fas fa-spinner fa-spin";
+
+            }
+        );
+
+
+        /* ======================================
+           04. RESTORE BUTTON ON BROWSER BACK
+        ====================================== */
+
+        window.addEventListener(
+            "pageshow",
+            function () {
+
+                submitting = false;
+
+                submitButton.disabled = false;
+
+                submitText.textContent =
+                    "আবেদন জমা দিন";
+
+                submitButton
+                    .querySelector("i")
+                    .className =
+                        "fas fa-paper-plane";
+
+            }
+        );
+
+    });
+</script>
+
+{% endblock %}

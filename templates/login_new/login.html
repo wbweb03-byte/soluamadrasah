@@ -1,117 +1,209 @@
-{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>login page</title>
-    <link rel="stylesheet" href="{% static 'css/login_new/login.css'%}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Solua Madrasah</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div class="main">
-        <div class="card">
-            <div class="title">
-                LOGIN PAGE
-            </div>
-                <div ID="user_type">
-                    <form method="post">
-                            {% csrf_token %}
 
-                            <div id="radio">
-                                <label>
-                                    <input type="radio" name="user_type" value="student" checked>
-                                    Student
-                                </label>
+<body class="min-h-screen bg-slate-100 flex
+             items-center justify-center p-4">
 
-                                <label>
-                                    <input type="radio" name="user_type" value="teacher">
-                                    Teacher
-                                </label>
+<div class="w-full max-w-md bg-white rounded-2xl
+            shadow-xl p-8">
 
-                                <label>
-                                    <input type="radio" name="user_type" value="admin">
-                                    Admin
-                                </label>
-                            </div>
+    <div class="text-center mb-8">
 
-                            <input
-                                class="inputs"
-                                id="username"
-                                name="username"
-                                type="text"
-                                placeholder="Registration No"
-                            >
-
-                            <input
-                                class="inputs"
-                                id="password"
-                                name="password"
-                                type="date"
-                            >
-
-                            <button type="submit" id="login-button">
-                                Login
-                            </button>
-                        </form>
-                                            
-                </div>
+        <div class="w-16 h-16 bg-emerald-800
+                    text-white rounded-2xl mx-auto
+                    flex items-center justify-center
+                    text-3xl mb-4">
+            🎓
         </div>
+
+        <h1 class="text-xl font-bold text-slate-800">
+            Solua Madrasah Darul Quran
+        </h1>
+
+        <p class="text-sm text-slate-500 mt-2">
+            School Management System
+        </p>
+
     </div>
- 
-    <script>
-        const radios = document.querySelectorAll('input[name="user_type"]');
 
-        const username = document.getElementById("username");
-        const password = document.getElementById("password");
+    {% for message in messages %}
+        <div class="bg-slate-100 text-slate-700
+                    p-3 rounded-lg mb-4 text-sm">
+            {{ message }}
+        </div>
+    {% endfor %}
 
-        function updateForm() {
+    {% if form.errors %}
+        <div class="bg-red-50 text-red-700
+                    p-3 rounded-lg mb-4 text-sm">
+            {{ form.errors }}
+        </div>
+    {% endif %}
 
-            const selected = document.querySelector(
-                'input[name="user_type"]:checked'
-            ).value;
+    <form method="POST"
+          action="{% url 'login_view' %}"
+          class="space-y-5">
 
-            if (selected === "student") {
+        {% csrf_token %}
 
-                username.placeholder = "Registration No";
-                username.value = "";
+        <div>
+            <label class="block text-sm font-semibold mb-2">
+                Login As
+            </label>
 
-                password.type = "date";
-                password.name = "date_of_birth";
-                password.value = "";
+            <select name="user_type"
+                    id="user_type"
+                    onchange="updateLoginLabel()"
+                    class="w-full border rounded-lg p-3"
+                    required>
 
-            }
+                <option value="admin"
+                    {% if form.user_type.value == "admin" %}
+                        selected
+                    {% endif %}>
+                    Administrator
+                </option>
 
-            else if (selected === "teacher") {
+                <option value="teacher"
+                    {% if form.user_type.value == "teacher" %}
+                        selected
+                    {% endif %}>
+                    Teacher
+                </option>
 
-                username.placeholder = "Enter your name";
-                username.value = "";
+                <option value="student"
+                    {% if form.user_type.value == "student" %}
+                        selected
+                    {% endif %}>
+                    Student
+                </option>
 
-                password.placeholder = "Enter your contact number";
-                password.type = "tel";
-                password.name = "contact";
-                password.value = "";
+            </select>
+        </div>
 
-            }
+        <div>
 
-            else {
+            <label id="username_label"
+                   for="username"
+                   class="block text-sm font-semibold mb-2">
+                Username
+            </label>
 
-                username.placeholder = "Username";
-                username.value = "";
+            <input type="text"
+                   name="username"
+                   id="username"
+                   value="{{ form.username.value|default_if_none:'' }}"
+                   autocomplete="username"
+                   placeholder="Enter username"
+                   class="w-full border rounded-lg p-3
+                          focus:ring-2 focus:ring-emerald-600
+                          outline-none"
+                   required>
 
-                password.type = "password";
-                password.name = "password";
-                password.placeholder = "Password";
-                password.value = "";
+        </div>
 
-            }
+        <div>
+
+            <label for="password"
+                   class="block text-sm font-semibold mb-2">
+                Password
+            </label>
+
+            <div class="relative">
+
+                <input type="password"
+                       name="password"
+                       id="password"
+                       autocomplete="current-password"
+                       placeholder="Enter password"
+                       class="w-full border rounded-lg
+                              p-3 pr-16 outline-none
+                              focus:ring-2
+                              focus:ring-emerald-600"
+                       required>
+
+                <button type="button"
+                        onclick="togglePassword(this)"
+                        class="absolute right-3 top-3
+                               text-sm text-slate-500">
+                    Show
+                </button>
+
+            </div>
+
+        </div>
+
+        <button type="submit"
+                class="w-full bg-emerald-800
+                       hover:bg-emerald-900 text-white
+                       font-semibold py-3 rounded-lg">
+
+            Sign In
+
+        </button>
+
+    </form>
+
+    <p class="text-center text-xs text-slate-400 mt-8">
+        Secure School Management Portal
+    </p>
+
+</div>
+
+<script>
+
+    function updateLoginLabel() {
+
+        const role = document.getElementById("user_type").value;
+        const label = document.getElementById("username_label");
+        const input = document.getElementById("username");
+
+        if (role === "student") {
+
+            label.textContent = "Registration Number";
+            input.placeholder = "Enter registration number";
+
+        } else {
+
+            label.textContent = "Username";
+            input.placeholder = "Enter username";
 
         }
 
-        radios.forEach(radio => {
-            radio.addEventListener("change", updateForm);
-        });
+    }
 
-        updateForm();
-    </script>
+    function togglePassword(button) {
+
+        const password = document.getElementById("password");
+
+        if (password.type === "password") {
+
+            password.type = "text";
+            button.textContent = "Hide";
+
+        } else {
+
+            password.type = "password";
+            button.textContent = "Show";
+
+        }
+
+    }
+
+    updateLoginLabel();
+
+</script>
+
 </body>
 </html>

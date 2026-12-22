@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-top: 6px;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        .errorlist {
+            color: #dc2626;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 p-5">
+
+<div class="max-w-6xl mx-auto">
+
+    <a href="{% url 'dashboard' %}"
+       class="text-emerald-700">
+        ← Back to Dashboard
+    </a>
+
+    <h1 class="text-2xl font-bold my-6">
+        Create Login Account
+    </h1>
+
+    {% for message in messages %}
+        <div class="bg-emerald-100 p-4 rounded-lg mb-4">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <div class="grid lg:grid-cols-2 gap-6">
+
+        <div class="bg-white rounded-xl shadow p-6">
+
+            <form method="POST" class="space-y-4">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <p class="text-sm text-slate-500">
+                    Student username will automatically
+                    be the registration number.
+                </p>
+
+                <button type="submit"
+                        class="w-full bg-emerald-700
+                               text-white py-3 rounded-lg">
+
+                    Create Account
+
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="space-y-6">
+
+            <div class="bg-white rounded-xl shadow p-5">
+
+                <h2 class="font-bold text-lg mb-4">
+                    Students Without Accounts
+                </h2>
+
+                <div class="max-h-72 overflow-auto">
+
+                    {% for student in students %}
+
+                        <button type="button"
+                                onclick="selectProfile('student', '{{ student.id }}')"
+                                class="w-full text-left border-b
+                                       py-3 hover:bg-slate-50">
+
+                            <strong>
+                                {{ student.full_name }}
+                            </strong>
+
+                            <p class="text-sm text-slate-500">
+                                ID: {{ student.id }} |
+                                {{ student.student_class }} |
+                                {{ student.registration_no }}
+                            </p>
+
+                        </button>
+
+                    {% empty %}
+
+                        <p>No pending student accounts.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-5">
+
+                <h2 class="font-bold text-lg mb-4">
+                    Teachers Without Accounts
+                </h2>
+
+                <div class="max-h-72 overflow-auto">
+
+                    {% for teacher in teachers %}
+
+                        <button type="button"
+                                onclick="selectProfile('teacher', '{{ teacher.id }}')"
+                                class="w-full text-left border-b
+                                       py-3 hover:bg-slate-50">
+
+                            <strong>{{ teacher.name }}</strong>
+
+                            <p class="text-sm text-slate-500">
+                                ID: {{ teacher.id }} |
+                                {{ teacher.position }}
+                            </p>
+
+                        </button>
+
+                    {% empty %}
+
+                        <p>No pending teacher accounts.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const role = document.getElementById("id_role");
+    const username = document.getElementById("id_username");
+
+    function updateFields() {
+
+        username.disabled = role.value === "student";
+
+        if (role.value === "student") {
+            username.value = "";
+        }
+
+    }
+
+    function selectProfile(type, id) {
+
+        role.value = type;
+
+        document.getElementById("id_profile_id").value = id;
+
+        updateFields();
+
+    }
+
+    role.addEventListener("change", updateFields);
+
+    updateFields();
+
+</script>
+
+</body>
+</html>

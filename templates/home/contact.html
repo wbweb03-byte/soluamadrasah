@@ -1,0 +1,399 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Contact Us | Salua Madrasha
+{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+
+<style>
+    /* =========================================
+       01. CONTACT PAGE
+    ========================================= */
+
+    .contact-page {
+        --contact-blue: #1e3a8a;
+        --contact-dark: #172554;
+        --contact-gold: #fbbf24;
+        --contact-text: #475569;
+
+        background: #f8fafc;
+        min-height: 60vh;
+    }
+
+    .contact-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 24px;
+    }
+
+    /* =========================================
+       02. PAGE HEADER
+    ========================================= */
+
+    .contact-header {
+        background: linear-gradient(
+            135deg,
+            #172554,
+            #1e40af
+        );
+        color: white;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .contact-header-icon {
+        font-size: 38px;
+        color: var(--contact-gold);
+        margin-bottom: 15px;
+    }
+
+    .contact-header h1 {
+        font-size: clamp(30px, 5vw, 44px);
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .contact-header p {
+        color: #dbeafe;
+        font-size: 15px;
+    }
+
+    .contact-breadcrumb {
+        margin-top: 20px;
+        font-size: 13px;
+        color: #bfdbfe;
+    }
+
+    .contact-breadcrumb a {
+        color: var(--contact-gold);
+    }
+
+    /* =========================================
+       03. CONTACT INFORMATION
+    ========================================= */
+
+    .contact-section {
+        padding: 50px 0;
+    }
+
+    .contact-heading {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .contact-heading span {
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .contact-heading h2 {
+        font-size: clamp(24px, 4vw, 32px);
+        font-weight: 800;
+        color: var(--contact-dark);
+        margin: 10px 0;
+    }
+
+    .contact-heading-line {
+        width: 65px;
+        height: 4px;
+        border-radius: 10px;
+        background: var(--contact-gold);
+        margin: 15px auto;
+    }
+
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .contact-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 30px 20px;
+        text-align: center;
+        box-shadow: 0 5px 20px #0f172a08;
+        transition: 0.25s ease;
+    }
+
+    .contact-card:hover {
+        transform: translateY(-4px);
+        border-color: #93c5fd;
+        box-shadow: 0 10px 25px #0f172a10;
+    }
+
+    .contact-icon {
+        width: 65px;
+        height: 65px;
+        display: grid;
+        place-items: center;
+        background: #eff6ff;
+        color: var(--contact-blue);
+        border-radius: 16px;
+        font-size: 26px;
+        margin: 0 auto 20px;
+    }
+
+    .contact-card h3 {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--contact-dark);
+        margin-bottom: 12px;
+    }
+
+    .contact-card p {
+        font-size: 14px;
+        color: var(--contact-text);
+        line-height: 1.9;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       04. OFFICE INFORMATION
+    ========================================= */
+
+    .contact-office {
+        margin-top: 28px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-left: 5px solid var(--contact-gold);
+        border-radius: 12px;
+        padding: 28px;
+    }
+
+    .contact-office h3 {
+        font-size: 21px;
+        font-weight: 700;
+        color: var(--contact-dark);
+        margin-bottom: 14px;
+    }
+
+    .contact-office h3 i {
+        color: #b45309;
+        margin-right: 8px;
+    }
+
+    .contact-office p {
+        color: var(--contact-text);
+        font-size: 15px;
+        line-height: 1.8;
+        margin-bottom: 10px;
+    }
+
+    /* =========================================
+       05. RESPONSIVE DESIGN
+    ========================================= */
+
+    @media (max-width: 800px) {
+        .contact-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 520px) {
+        .contact-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .contact-wrap {
+            padding: 0 16px;
+        }
+
+        .contact-section {
+            padding: 32px 0;
+        }
+
+        .contact-header {
+            padding: 35px 16px;
+        }
+
+        .contact-office {
+            padding: 20px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .contact-card {
+            transition: none;
+        }
+
+        .contact-card:hover {
+            transform: none;
+        }
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="contact-page">
+
+    <!-- =====================================
+         01. PAGE HEADER
+    ====================================== -->
+
+    <section class="contact-header">
+
+        <div class="contact-header-icon">
+            <i class="fas fa-address-book"></i>
+        </div>
+
+        <h1>Contact Us</h1>
+
+        <p>
+            Salua Madrasha Darul Quran
+        </p>
+
+        <div class="contact-breadcrumb">
+
+            <a href="{% url 'blogs' %}">
+                <i class="fas fa-home"></i>
+                Home
+            </a>
+
+            <span> / Contact Us</span>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         02. CONTACT INFORMATION
+    ====================================== -->
+
+    <section class="contact-section">
+
+        <div class="contact-wrap">
+
+            <div class="contact-heading">
+
+                <span>GET IN TOUCH</span>
+
+                <h2>Contact Information</h2>
+
+                <div class="contact-heading-line"></div>
+
+            </div>
+
+
+            <div class="contact-grid">
+
+                <!-- ADDRESS -->
+
+                <article class="contact-card">
+
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+
+                    <h3>Our Address</h3>
+
+                    <p>
+                        Salua Madrasha Darul Quran
+                    </p>
+
+                    <p>
+                        Village: Salua
+                    </p>
+
+                    <p>
+                        Hariharpara, Murshidabad
+                    </p>
+
+                    <p>
+                        West Bengal, India
+                    </p>
+
+                    <p>
+                        PIN: 742148
+                    </p>
+
+                </article>
+
+
+                <!-- PHONE -->
+
+                <article class="contact-card">
+
+                    <div class="contact-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+
+                    <h3>Contact Number</h3>
+
+                    <p>Madrasah Office</p>
+
+                    <p>+91 6291XXXX65</p>
+
+                    <p>
+                        For admission and general enquiries.
+                    </p>
+
+                </article>
+
+
+                <!-- EMAIL -->
+
+                <article class="contact-card">
+
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+
+                    <h3>Email Address</h3>
+
+                    <p>
+                        saluamadrasha@edu.in
+                    </p>
+
+                    <p>
+                        For official communication.
+                    </p>
+
+                </article>
+
+            </div>
+
+
+            <!-- OFFICE INFORMATION -->
+
+            <article class="contact-office">
+
+                <h3>
+                    <i class="fas fa-info-circle"></i>
+                    Madrasah Office Information
+                </h3>
+
+                <p>
+                    Students, parents and guardians may
+                    visit the Madrasah office for admission,
+                    academic information, official documents
+                    and other institutional enquiries.
+                </p>
+
+                <p>
+                    Please contact the Madrasah office
+                    before visiting to confirm availability
+                    and office timings.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

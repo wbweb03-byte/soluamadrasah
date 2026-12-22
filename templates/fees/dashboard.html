@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Fees Management</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+
+        :root {
+            --primary: #065f46;
+            --primary-light: #ecfdf5;
+            --background: #f4f7f6;
+            --white: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #16a34a;
+            --red: #dc2626;
+            --blue: #2563eb;
+            --purple: #9333ea;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .fees-container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        /* ================= HEADER ================= */
+
+        .fees-header {
+            background: linear-gradient(
+                135deg, #064e3b, #047857
+            );
+            color: white;
+            padding: 28px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .header-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.15);
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .fees-header h1 {
+            font-size: 27px;
+            margin-bottom: 4px;
+        }
+
+        .fees-header p {
+            color: #d1fae5;
+            font-size: 13px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 8px;
+            color: white;
+            background: transparent;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,.15);
+        }
+
+        /* ================= MONTH ================= */
+
+        .month-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .month-label {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .student-count {
+            color: var(--muted);
+        }
+
+        /* ================= STAT CARDS ================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.035);
+            transition: transform .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .tone-blue {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .tone-green {
+            color: #16a34a;
+            background: #dcfce7;
+        }
+
+        .tone-red {
+            color: #dc2626;
+            background: #fee2e2;
+        }
+
+        .tone-purple {
+            color: #9333ea;
+            background: #f3e8ff;
+        }
+
+        .stat-card h3 {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 27px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .text-green {
+            color: var(--green);
+        }
+
+        .text-red {
+            color: var(--red);
+        }
+
+        .text-purple {
+            color: var(--purple);
+        }
+
+        /* ================= QUICK ACTIONS ================= */
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .action-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 22px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: .2s;
+        }
+
+        .action-card:hover {
+            border-color: #059669;
+            background: #f0fdf4;
+            transform: translateY(-3px);
+        }
+
+        .action-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .action-content {
+            flex: 1;
+        }
+
+        .action-content h3 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .action-content p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .action-arrow {
+            color: var(--primary);
+        }
+
+        /* ================= PANELS ================= */
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .panel-header h2 {
+            font-size: 17px;
+        }
+
+        .panel-header h2 i {
+            color: var(--primary);
+            margin-right: 7px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th {
+            padding: 14px 18px;
+            background: #f8fafc;
+            color: #475569;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .class-name {
+            font-weight: 700;
+        }
+
+        .amount {
+            font-weight: 600;
+        }
+
+        /* ================= PROGRESS ================= */
+
+        .progress-wrapper {
+            min-width: 140px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(
+                90deg, #059669, #22c55e
+            );
+            border-radius: 20px;
+            max-width: 100%;
+        }
+
+        /* ================= BUTTONS ================= */
+
+        .small-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .small-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .receipt-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #eff6ff;
+            color: var(--blue);
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .receipt-btn:hover {
+            background: var(--blue);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            display: block;
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: #cbd5e1;
+        }
+
+        /* ================= MESSAGES ================= */
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            margin-bottom: 15px;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .notice {
+            padding: 13px 16px;
+            border-radius: 8px;
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .action-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .fees-container {
+                padding: 12px;
+            }
+
+            .fees-header {
+                padding: 18px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .fees-header h1 {
+                font-size: 21px;
+            }
+
+            .header-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 21px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 21px;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .action-card {
+                padding: 16px;
+            }
+
+            .panel-header {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="fees-container">
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="fees-header">
+
+        <div class="header-left">
+
+            <div class="header-icon">
+                <i class="fas fa-coins"></i>
+            </div>
+
+            <div>
+                <h1>Fees Management</h1>
+                <p>Manage student fees, payments and dues</p>
+            </div>
+
+        </div>
+
+        <button type="button"
+                class="back-btn"
+                onclick="window.history.back()">
+
+            <i class="fas fa-arrow-left"></i>
+            Back
+
+        </button>
+
+    </header>
+
+    <!-- ================= MESSAGES ================= -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+    <!-- ================= CURRENT MONTH ================= -->
+
+    <div class="month-bar">
+
+        <div class="month-label">
+
+            <i class="fas fa-calendar-alt"></i>
+
+            {{ current_month|date:"F Y" }}
+
+        </div>
+
+        <div class="student-count">
+
+            <i class="fas fa-user-graduate"></i>
+
+            Registered Students:
+            <strong>{{ total_students }}</strong>
+
+        </div>
+
+    </div>
+
+    <!-- ================= NOTICE ================= -->
+
+    <div class="notice">
+
+        <i class="fas fa-info-circle"></i>
+
+        Dashboard totals are based on generated monthly fees.
+        Complete fee setup and monthly generation
+        for accurate reports.
+
+    </div>
+
+    <!-- ================= STAT CARDS ================= -->
+
+    <section class="stats-grid">
+
+        <article class="stat-card">
+
+            <div class="stat-icon tone-blue">
+                <i class="fas fa-wallet"></i>
+            </div>
+
+            <h3>Total Monthly Fees</h3>
+
+            <div class="stat-value">
+                ₹{{ total_fees|floatformat:2 }}
+            </div>
+
+        </article>
+
+        <article class="stat-card">
+
+            <div class="stat-icon tone-green">
+                <i class="fas fa-circle-check"></i>
+            </div>
+
+            <h3>Total Paid Amount</h3>
+
+            <div class="stat-value text-green">
+                ₹{{ total_paid|floatformat:2 }}
+            </div>
+
+        </article>
+
+        <article class="stat-card">
+
+            <div class="stat-icon tone-red">
+                <i class="fas fa-clock"></i>
+            </div>
+
+            <h3>Total Due Amount</h3>
+
+            <div class="stat-value text-red">
+                ₹{{ total_due|floatformat:2 }}
+            </div>
+
+        </article>
+
+        <article class="stat-card">
+
+            <div class="stat-icon tone-purple">
+                <i class="fas fa-indian-rupee-sign"></i>
+            </div>
+
+            <h3>Today's Collection</h3>
+
+            <div class="stat-value text-purple">
+                ₹{{ today_collection|floatformat:2 }}
+            </div>
+
+        </article>
+
+    </section>
+
+    <!-- ================= QUICK ACTIONS ================= -->
+
+    <h2 class="section-title">Quick Actions</h2>
+
+    <section class="action-grid">
+
+        <a href="{% url 'student_fees_setup' %}"
+           class="action-card">
+
+            <div class="action-icon">
+                <i class="fas fa-sliders"></i>
+            </div>
+
+            <div class="action-content">
+
+                <h3>Student Fees Setup</h3>
+
+                <p>Set individual monthly fees class-wise</p>
+
+            </div>
+
+            <i class="fas fa-chevron-right action-arrow"></i>
+
+        </a>
+
+        <a href="{% url 'class_fees_collection' %}"
+           class="action-card">
+
+            <div class="action-icon">
+                <i class="fas fa-hand-holding-dollar"></i>
+            </div>
+
+            <div class="action-content">
+
+                <h3>Collect Fees</h3>
+
+                <p>Class-wise monthly fees collection</p>
+
+            </div>
+
+            <i class="fas fa-chevron-right action-arrow"></i>
+
+        </a>
+
+        <a href="{% url 'monthly_fees_report' %}"
+           class="action-card">
+
+            <div class="action-icon">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+
+            <div class="action-content">
+
+                <h3>Monthly Fees Report</h3>
+
+                <p>View paid, due and print reports</p>
+
+            </div>
+
+            <i class="fas fa-chevron-right action-arrow"></i>
+
+        </a>
+
+    </section>
+
+    <!-- ================= CLASS REPORT ================= -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>
+                <i class="fas fa-chart-column"></i>
+                Class-wise Collection
+            </h2>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Class</th>
+                        <th>Fee Records</th>
+                        <th>Total Fees</th>
+                        <th>Paid</th>
+                        <th>Due</th>
+                        <th>Progress</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in class_reports %}
+
+                    <tr>
+
+                        <td class="class-name">
+                            {{ row.student_class.name }}
+                        </td>
+
+                        <td>
+                            {{ row.total_students }}
+                        </td>
+
+                        <td class="amount">
+                            ₹{{ row.total_fees|floatformat:2 }}
+                        </td>
+
+                        <td class="amount text-green">
+                            ₹{{ row.total_paid|floatformat:2 }}
+                        </td>
+
+                        <td class="amount text-red">
+                            ₹{{ row.total_due|floatformat:2 }}
+                        </td>
+
+                        <td>
+
+                            {% widthratio row.total_paid row.total_fees 100 as percent %}
+
+                            <div class="progress-wrapper">
+
+                                <div class="progress-label">
+
+                                    <span>Collected</span>
+
+                                    <span>{{ percent|default:"0" }}%</span>
+
+                                </div>
+
+                                <div class="progress-track">
+
+                                    <div class="progress-fill"
+                                         style="width: {{ percent|default:'0' }}%;">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <a class="small-btn"
+                               href="{% url 'class_fees_collection' %}?student_class={{ row.student_class.pk }}&amp;month={{ current_month|date:'Y-m' }}">
+
+                                <i class="fas fa-coins"></i>
+                                Collect
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="empty-state">
+
+                            <i class="fas fa-school"></i>
+
+                            No classes found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ================= RECENT PAYMENTS ================= -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>
+                <i class="fas fa-clock-rotate-left"></i>
+                Recent Payments
+            </h2>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Receipt No.</th>
+                        <th>Student Name</th>
+                        <th>Payment Date</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Receipt</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for payment in recent_payments %}
+
+                    <tr>
+
+                        <td>
+                            {{ payment.receipt_no }}
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'student_fee_history' payment.student.pk %}">
+
+                                {{ payment.student.full_name }}
+
+                            </a>
+
+                        </td>
+
+                        <td>
+                            {{ payment.payment_date|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            {{ payment.get_payment_method_display }}
+                        </td>
+
+                        <td class="amount text-green">
+                            ₹{{ payment.total_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'fee_receipt' payment.pk %}"
+                               class="receipt-btn"
+                               target="_blank"
+                               rel="noopener">
+
+                                <i class="fas fa-print"></i>
+                                Receipt
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="6" class="empty-state">
+
+                            <i class="fas fa-receipt"></i>
+
+                            No payments recorded yet.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer class="footer">
+
+        Solua Madrasah Darul Quran
+        | Fees Management System
+
+    </footer>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1378 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Fees Setup</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+
+        :root {
+            --primary: #065f46;
+            --primary-light: #ecfdf5;
+            --background: #f4f7f6;
+            --white: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #16a34a;
+            --red: #dc2626;
+            --orange: #d97706;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        /* ================= HEADER ================= */
+
+        .page-header {
+            background: linear-gradient(
+                135deg, #064e3b, #047857
+            );
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: rgba(255,255,255,.15);
+            display: grid;
+            place-items: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .page-header h1 {
+            font-size: 25px;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            font-size: 13px;
+            color: #d1fae5;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 8px;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,.15);
+        }
+
+        /* ================= FILTER ================= */
+
+        .filter-panel {
+            background: white;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .filter-title {
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: end;
+            gap: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 43px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            padding: 9px 12px;
+            color: var(--text);
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5,150,105,.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #047857;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        /* ================= MESSAGES ================= */
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .notice {
+            padding: 15px 18px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 9px;
+            color: #92400e;
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        .notice p + p {
+            margin-top: 5px;
+        }
+
+        /* ================= STAT CARDS ================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-card i {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h3 {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 500;
+            margin-bottom: 7px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .text-green {
+            color: var(--green);
+        }
+
+        .text-orange {
+            color: var(--orange);
+        }
+
+        .text-blue {
+            color: #2563eb;
+        }
+
+        /* ================= STUDENT PANEL ================= */
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+        }
+
+        .panel-header p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 200px;
+            background: transparent;
+        }
+
+        /* ================= TABLE ================= */
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 14px 18px;
+            text-align: left;
+            color: #475569;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .student-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .avatar-placeholder {
+            background: #ecfdf5;
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .student-name {
+            font-weight: 600;
+        }
+
+        .student-id {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        /* ================= AMOUNT INPUT ================= */
+
+        .amount-box {
+            display: flex;
+            align-items: center;
+            width: 155px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .currency {
+            padding: 9px 11px;
+            background: #f1f5f9;
+            border-right: 1px solid #cbd5e1;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .fee-input {
+            width: 100%;
+            min-width: 0;
+            border: none;
+            outline: none;
+            padding: 9px 10px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .amount-box:focus-within {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5,150,105,.1);
+        }
+
+        .fee-input:invalid {
+            color: var(--red);
+        }
+
+        /* ================= STATUS ================= */
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-configured {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-free {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .status-invalid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* ================= SAVE BAR ================= */
+
+        .save-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+        }
+
+        .save-summary {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .save-summary strong {
+            display: block;
+            font-size: 22px;
+            color: var(--primary);
+        }
+
+        .save-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ================= EMPTY STATE ================= */
+
+        .empty-state {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 42px;
+            color: #94a3b8;
+            margin-bottom: 18px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 900px) {
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                padding: 12px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 18px;
+            }
+
+            .page-header h1 {
+                font-size: 21px;
+            }
+
+            .header-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .filter-panel {
+                padding: 15px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 21px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .save-actions {
+                width: 100%;
+            }
+
+            .save-actions .btn {
+                flex: 1;
+            }
+
+            th, td {
+                padding: 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="page-header">
+
+        <div class="header-left">
+
+            <div class="header-icon">
+                <i class="fas fa-sliders"></i>
+            </div>
+
+            <div>
+
+                <h1>Student Fees Setup</h1>
+
+                <p>Configure individual monthly fees class-wise</p>
+
+            </div>
+
+        </div>
+
+        <a href="{% url 'fees_dashboard' %}"
+           class="back-btn">
+
+            <i class="fas fa-arrow-left"></i>
+
+            Fees Dashboard
+
+        </a>
+
+    </header>
+
+    <!-- ================= MESSAGES ================= -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message {{ message.tags }}">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+    <!-- ================= FILTER ================= -->
+
+    <section class="filter-panel">
+
+        <h2 class="filter-title">
+
+            <i class="fas fa-filter"></i>
+
+            Select Class and Effective Month
+
+        </h2>
+
+        <form method="GET"
+              action="{% url 'student_fees_setup' %}">
+
+            <div class="filter-grid">
+
+                <div class="form-group">
+
+                    <label for="student_class">
+                        Select Class
+                    </label>
+
+                    <select name="student_class"
+                            id="student_class"
+                            class="form-control"
+                            required>
+
+                        <option value="">
+                            -- Select Class --
+                        </option>
+
+                        {% for cls in classes %}
+
+                            <option value="{{ cls.pk }}"
+                                {% if selected_class.pk == cls.pk %}
+                                    selected
+                                {% endif %}>
+
+                                {{ cls.name }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="month">
+                        Effective From
+                    </label>
+
+                    <input type="month"
+                           name="month"
+                           id="month"
+                           value="{{ month|date:'Y-m' }}"
+                           class="form-control"
+                           required>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="fas fa-search"></i>
+
+                    Load Students
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- ================= INSTRUCTIONS ================= -->
+
+    <div class="notice">
+
+        <p>
+
+            <i class="fas fa-info-circle"></i>
+
+            <strong>Important Instructions</strong>
+
+        </p>
+
+        <p>
+            Enter the individual monthly fee for each student.
+        </p>
+
+        <p>
+            Enter 0 for free students. Leave blank to skip a student.
+        </p>
+
+        <p>
+            Fees already generated for a month cannot be changed
+            through this page.
+        </p>
+
+    </div>
+
+    {% if selected_class %}
+
+        <!-- ================= SUMMARY ================= -->
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+
+                <i class="fas fa-user-graduate text-blue"></i>
+
+                <h3>Total Students</h3>
+
+                <div class="stat-value">
+                    {{ rows|length }}
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <i class="fas fa-circle-check text-green"></i>
+
+                <h3>Fees Configured</h3>
+
+                <div class="stat-value text-green"
+                     id="configuredCount">
+                    0
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <i class="fas fa-clock text-orange"></i>
+
+                <h3>Not Configured</h3>
+
+                <div class="stat-value text-orange"
+                     id="pendingCount">
+                    0
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <i class="fas fa-wallet text-green"></i>
+
+                <h3>Total Monthly Fees</h3>
+
+                <div class="stat-value"
+                     id="totalMonthlyFees">
+                    ₹0.00
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- ================= FEES SETUP FORM ================= -->
+
+        <form method="POST"
+              action="{% url 'student_fees_setup' %}"
+              id="feesSetupForm">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="student_class"
+                   value="{{ selected_class.pk }}">
+
+            <input type="hidden"
+                   name="month"
+                   value="{{ month|date:'Y-m' }}">
+
+            <section class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h2>
+
+                            <i class="fas fa-users"></i>
+
+                            {{ selected_class.name }} — Student Fees
+
+                        </h2>
+
+                        <p>
+
+                            Effective from:
+                            {{ month|date:"F Y" }}
+
+                        </p>
+
+                    </div>
+
+                    <div class="search-box">
+
+                        <i class="fas fa-search"></i>
+
+                        <input type="search"
+                               id="studentSearch"
+                               placeholder="Search name or roll..."
+                               aria-label="Search students">
+
+                    </div>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table id="studentTable">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>SL</th>
+
+                                <th>Roll</th>
+
+                                <th>Student Name</th>
+
+                                <th>Father Name</th>
+
+                                <th>Monthly Fees</th>
+
+                                <th>Effective From</th>
+
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for row in rows %}
+
+                            <tr class="student-row">
+
+                                <td>
+                                    {{ forloop.counter }}
+                                </td>
+
+                                <td class="roll-number">
+
+                                    {{ row.student.class_roll|default:"-" }}
+
+                                </td>
+
+                                <td>
+
+                                    <div class="student-info">
+
+                                        {% if row.student.img %}
+
+                                            <img src="{{ row.student.img.url }}"
+                                                 class="student-avatar"
+                                                 alt="Student">
+
+                                        {% else %}
+
+                                            <div class="student-avatar avatar-placeholder">
+
+                                                <i class="fas fa-user"></i>
+
+                                            </div>
+
+                                        {% endif %}
+
+                                        <div>
+
+                                            <div class="student-name">
+
+                                                {{ row.student.full_name }}
+
+                                            </div>
+
+                                            <div class="student-id">
+
+                                                Reg:
+                                                {{ row.student.registration_no|default:"-" }}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {{ row.student.father_name|default:"-" }}
+
+                                </td>
+
+                                <td>
+
+                                    <div class="amount-box">
+
+                                        <span class="currency">
+                                            ₹
+                                        </span>
+
+                                        <input type="number"
+                                               name="fee_{{ row.student.pk }}"
+                                               class="fee-input"
+                                               value="{{ row.monthly_amount|default_if_none:''|floatformat:'2u' }}"
+                                               min="0"
+                                               max="99999999.99"
+                                               step="0.01"
+                                               placeholder="Not set"
+                                               aria-label="Monthly fees for {{ row.student.full_name }}">
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    {% if row.effective_from %}
+
+                                        {{ row.effective_from|date:"M Y" }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if row.is_configured %}
+
+                                        {% if row.monthly_amount == 0 %}
+
+                                            <span class="status status-free">
+
+                                                Free Student
+
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="status status-configured">
+
+                                                Configured
+
+                                            </span>
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        <span class="status status-pending">
+
+                                            Not Configured
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="7"
+                                    style="text-align:center; padding:40px; color:#64748b;">
+
+                                    No registered students found in this class.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- ================= SAVE BUTTON ================= -->
+
+                {% if rows %}
+
+                    <div class="save-bar">
+
+                        <div class="save-summary">
+
+                            Total Monthly Fees
+
+                            <strong id="bottomTotal">
+                                ₹0.00
+                            </strong>
+
+                        </div>
+
+                        <div class="save-actions">
+
+                            <button type="reset"
+                                    class="btn btn-secondary">
+
+                                <i class="fas fa-rotate-left"></i>
+
+                                Reset
+
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    id="saveButton">
+
+                                <i class="fas fa-save"></i>
+
+                                Save Monthly Fees
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </form>
+
+    {% else %}
+
+        <!-- ================= NO CLASS SELECTED ================= -->
+
+        <div class="empty-state">
+
+            <i class="fas fa-school"></i>
+
+            <h3>Select a Class</h3>
+
+            <p>
+
+                Select a class and effective month
+                to configure student fees.
+
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <footer class="footer">
+
+        Solua Madrasah Darul Quran
+        | Fees Management System
+
+    </footer>
+
+</div>
+
+<script>
+
+    // ==========================================
+    // LIVE MONTHLY FEES CALCULATION
+    // ==========================================
+
+    const feeInputs = document.querySelectorAll(".fee-input");
+
+    const currencyFormatter = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    function updateSummary() {
+
+        let total = 0;
+        let configured = 0;
+        let pending = 0;
+        let invalid = false;
+
+        feeInputs.forEach(input => {
+
+            const value = input.value.trim();
+
+            const status = input
+                .closest("tr")
+                .querySelector(".status");
+
+            if (input.validity.badInput ||
+                (value !== "" && !input.validity.valid)) {
+
+                invalid = true;
+
+                status.className = "status status-invalid";
+
+                status.textContent = "Invalid Amount";
+
+                return;
+
+            }
+
+            if (value === "") {
+
+                pending++;
+
+                status.className = "status status-pending";
+
+                status.textContent = "Not Configured";
+
+                return;
+
+            }
+
+            const amount = Number(value);
+
+            if (!Number.isFinite(amount) || amount < 0) {
+
+                invalid = true;
+
+                status.className = "status status-invalid";
+
+                status.textContent = "Invalid Amount";
+
+                return;
+
+            }
+
+            configured++;
+
+            total += Math.round(amount * 100);
+
+            if (amount === 0) {
+
+                status.className = "status status-free";
+
+                status.textContent = "Free Student";
+
+            } else {
+
+                status.className = "status status-configured";
+
+                status.textContent = "Configured";
+
+            }
+
+        });
+
+        const configuredCount = document.getElementById(
+            "configuredCount"
+        );
+
+        const pendingCount = document.getElementById(
+            "pendingCount"
+        );
+
+        const totalMonthlyFees = document.getElementById(
+            "totalMonthlyFees"
+        );
+
+        const bottomTotal = document.getElementById(
+            "bottomTotal"
+        );
+
+        const saveButton = document.getElementById(
+            "saveButton"
+        );
+
+        if (configuredCount) {
+            configuredCount.textContent = configured;
+        }
+
+        if (pendingCount) {
+            pendingCount.textContent = pending;
+        }
+
+        if (totalMonthlyFees) {
+
+            totalMonthlyFees.textContent =
+                currencyFormatter.format(total / 100);
+
+        }
+
+        if (bottomTotal) {
+
+            bottomTotal.textContent =
+                currencyFormatter.format(total / 100);
+
+        }
+
+        if (saveButton) {
+
+            saveButton.disabled = invalid || configured === 0;
+
+        }
+
+    }
+
+    feeInputs.forEach(input => {
+
+        input.addEventListener("input", updateSummary);
+
+    });
+
+    // ==========================================
+    // STUDENT SEARCH
+    // ==========================================
+
+    const studentSearch = document.getElementById(
+        "studentSearch"
+    );
+
+    if (studentSearch) {
+
+        studentSearch.addEventListener("input", function () {
+
+            const query = this.value.toLowerCase().trim();
+
+            document.querySelectorAll(".student-row")
+                .forEach(row => {
+
+                    const name = row.querySelector(
+                        ".student-name"
+                    ).textContent.toLowerCase();
+
+                    const roll = row.querySelector(
+                        ".roll-number"
+                    ).textContent.toLowerCase();
+
+                    const studentId = row.querySelector(
+                        ".student-id"
+                    ).textContent.toLowerCase();
+
+                    const match =
+                        name.includes(query) ||
+                        roll.includes(query) ||
+                        studentId.includes(query);
+
+                    row.style.display = match ? "" : "none";
+
+                });
+
+        });
+
+    }
+
+    // ==========================================
+    // RESET AND SAVE CONFIRMATION
+    // ==========================================
+
+    const feesSetupForm = document.getElementById(
+        "feesSetupForm"
+    );
+
+    if (feesSetupForm) {
+
+        feesSetupForm.addEventListener("reset", function () {
+
+            setTimeout(updateSummary, 0);
+
+        });
+
+        feesSetupForm.addEventListener("submit", function (event) {
+
+            if (!this.checkValidity()) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            const confirmed = confirm(
+                "Are you sure you want to save the monthly fees?"
+            );
+
+            if (!confirmed) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            const saveButton = document.getElementById(
+                "saveButton"
+            );
+
+            if (saveButton) {
+
+                saveButton.disabled = true;
+
+                saveButton.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            }
+
+        });
+
+    }
+
+    updateSummary();
+
+</script>
+
+</body>
+
+</html>

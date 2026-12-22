@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student profile</title>
+    <style>
+        *{
+            box-sizing:border-box;
+
+        }
+        body{
+            font-family:Arial, sans-serif;
+        }
+
+        button{
+            display: block;
+            margin:auto;
+            padding:5px;
+            border-radius:7px;
+            
+        }
+
+        
+
+
+
+        #a4-container{
+            width: 210mm;
+            height:297mm;
+
+            margin:15mm;
+
+            border:;
+            box-shadow:2px 2px 10px #999;
+
+            padding:10mm;
+
+            
+
+        }
+
+        #hedding{
+            display:flex;
+            align-item:center;
+            justify-content:space-between;
+
+            border-bottom:1px solid gray;
+
+        }
+
+        #logo{
+            width: 100px;
+            height:100px;
+            border-radius:50%;
+            border:1px solid lightblue;
+            text-align:center;
+            
+        }
+
+        #info{
+            line-height:1;
+            text-align:center;
+
+        }
+
+        #profile h2{
+            text-align:center;
+        }
+
+        #profile .img{
+
+            width: 100px;
+            height:100px;
+
+            
+            border:2px solid lightblue;
+
+            display:block;
+            margin:auto;
+            margin-right:0;
+
+        }
+
+        #data table{
+            margin-top:5mm;
+            width: 100%;
+            border-collapse:collapse;
+
+
+        }
+
+        #data table th,td{
+            border:1px solid black;
+            padding:3mm;
+            text-align:left;
+        }
+
+        #data table th{
+            width: 40%;
+        }
+
+        #sign{
+            margin-top:20mm;
+            display:flex;
+            justify-content:space-between;
+        }
+
+        #sign div{
+            padding: 3mm 5mm;
+            border-top:1px solid black;
+
+        }
+
+        .print-only{
+            display: none;
+        }
+
+        @page{
+            size:A4;
+            width:210mm;
+            min-height:297mm;
+            margin:15mm;
+        }
+
+        @media print{
+
+            #a4-container{
+                border:1px solid black;
+                box-shadow:none;
+            }
+            
+
+            .no-print{
+                display:none;
+            }
+            .print-only{
+                display:block;
+            }
+
+
+        }
+
+
+
+
+
+
+
+    </style>
+</head>
+<body>
+    
+    
+        <div id="a4-container" >
+
+            <section id="hedding">
+               <div id="logo">Logo</div>
+
+               <div id="info">
+                <H1>ABC HIGH SCHOOL</H1>
+                <p>Kolkata, West Bengal</p>
+                <p>Academic Session: 2026–27</p>
+               </div>
+
+            </section>
+
+            <section id="profile">
+                <h2>STUDENT PROFILE</h2>
+                <div class="img">
+                    <img src="#" alt="photo">
+                </div>
+                
+            </section>
+
+            <section id="data">
+                <table>
+                    <tr>
+                        <th>Student Name</th>
+                        <td>Rahim Ahmed</td>
+                    </tr>
+                    <tr>
+                        <th>Registration No.</th>
+                        <td>8542001</td>
+                    </tr>
+                    <tr>
+                        <th>Class</th>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <th>Roll number</th>
+                        <td>15</td>
+                    </tr>
+
+                    <tr>
+                        <th>Father's Name</th>
+                        <td>Abdul Karim</td>
+                    </tr>
+                    <tr>
+                        <th>Date of Birth</th>
+                        <td>15/05/2009</td>
+                    </tr>
+                    <tr>
+                        <th>Admission Date</th>
+                        <td>01/01/2010</td>
+                    </tr>
+                    <tr>
+                        <th>Address	</th>
+                        <td>Kolkata</td>
+                    </tr>
+                    <tr>
+                        <th>Status</th>
+                        <td>Active</td>
+                    </tr>
+
+
+                
+                </table>
+            </section>
+
+            <section id="sign" >
+                <div class="print-only">Class Teacher</div> <div class="print-only">Headmaster</div>
+            </section>
+
+        </div>
+
+        
+
+    
+
+    <button onclick="window.print()" class="no-print">Print Profile</button>
+
+    
+
+
+    
+</body>
+</html>

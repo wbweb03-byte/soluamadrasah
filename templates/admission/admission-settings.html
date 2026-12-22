@@ -1,0 +1,2116 @@
+
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Admission Settings{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* ==========================================
+       01. GLOBAL STYLE
+    ========================================== */
+
+    .ads-page {
+        --ads-blue: #2563eb;
+        --ads-dark: #172554;
+        --ads-green: #15803d;
+        --ads-red: #dc2626;
+        --ads-border: #e2e8f0;
+        --ads-muted: #64748b;
+
+        width: 100%;
+        padding: 24px;
+        color: #1e293b;
+        font-family: inherit;
+        line-height: 1.6;
+    }
+
+    .ads-page * {
+        box-sizing: border-box;
+    }
+
+    /* ==========================================
+       02. PAGE HEADER
+    ========================================== */
+
+    .ads-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .ads-header h1 {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--ads-dark);
+        margin: 0;
+    }
+
+    .ads-header p {
+        font-size: 13px;
+        color: var(--ads-muted);
+        margin: 5px 0 0;
+    }
+
+    .ads-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .ads-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        background: var(--ads-blue);
+        color: white;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .ads-btn:hover {
+        filter: brightness(0.94);
+    }
+
+    .ads-btn-outline {
+        background: white;
+        color: #475569;
+        border-color: var(--ads-border);
+    }
+
+    .ads-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* ==========================================
+       03. LIVE STATUS BANNER
+    ========================================== */
+
+    .ads-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 24px;
+        background: linear-gradient(
+            135deg, #172554, #1e40af
+        );
+        color: white;
+        border-radius: 14px;
+        margin-bottom: 24px;
+    }
+
+    .ads-banner-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .ads-banner-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        background: #ffffff20;
+        border-radius: 12px;
+        color: #fbbf24;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .ads-banner h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .ads-banner p {
+        font-size: 12px;
+        color: #dbeafe;
+        margin: 5px 0 0;
+    }
+
+    .ads-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 25px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .ads-open {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .ads-closed {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .ads-scheduled {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    /* ==========================================
+       04. MAIN LAYOUT
+    ========================================== */
+
+    .ads-layout {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr) 310px;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .ads-main,
+    .ads-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+    }
+
+    .ads-card {
+        background: white;
+        border: 1px solid var(--ads-border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 15px #0f172a05;
+    }
+
+    .ads-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--ads-border);
+    }
+
+    .ads-card-header i {
+        color: var(--ads-blue);
+        font-size: 17px;
+    }
+
+    .ads-card-header h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ads-dark);
+        margin: 0;
+    }
+
+    .ads-card-body {
+        padding: 20px;
+    }
+
+    /* ==========================================
+       05. FORM FIELDS
+    ========================================== */
+
+    .ads-field {
+        min-width: 0;
+    }
+
+    .ads-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 7px;
+    }
+
+    .ads-input,
+    .ads-textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: white;
+        color: #1e293b;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .ads-input {
+        min-height: 44px;
+    }
+
+    .ads-textarea {
+        min-height: 130px;
+        resize: vertical;
+    }
+
+    .ads-input:focus,
+    .ads-textarea:focus {
+        border-color: var(--ads-blue);
+        box-shadow: 0 0 0 3px #2563eb15;
+    }
+
+    .ads-input:disabled {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .ads-field-help {
+        font-size: 12px;
+        color: var(--ads-muted);
+        margin: 7px 0 0;
+    }
+
+    .ads-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    /* ==========================================
+       06. PROGRAMME CONTROL
+    ========================================== */
+
+    .ads-programme {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 18px;
+        border: 1px solid var(--ads-border);
+        border-radius: 10px;
+        margin-bottom: 15px;
+        transition: 0.2s;
+    }
+
+    .ads-programme:last-child {
+        margin-bottom: 0;
+    }
+
+    .ads-programme.is-enabled {
+        border-color: #86efac;
+        background: #f0fdf4;
+    }
+
+    .ads-programme-left {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    .ads-programme-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-size: 21px;
+    }
+
+    .ads-coaching-icon {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .ads-programme h4 {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ads-dark);
+        margin: 0;
+    }
+
+    .ads-programme p {
+        font-size: 12px;
+        color: var(--ads-muted);
+        margin: 4px 0;
+    }
+
+    .ads-toggle-state {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ads-red);
+    }
+
+    .is-enabled .ads-toggle-state {
+        color: var(--ads-green);
+    }
+
+    /* ==========================================
+       07. PREMIUM TOGGLE SWITCH
+    ========================================== */
+
+    .ads-toggle {
+        position: relative;
+        display: inline-block;
+        width: 54px;
+        height: 30px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .ads-toggle input {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        z-index: 2;
+        cursor: pointer;
+    }
+
+    .ads-slider {
+        position: absolute;
+        inset: 0;
+        border-radius: 30px;
+        background: #94a3b8;
+        transition: 0.25s;
+    }
+
+    .ads-slider::before {
+        content: "";
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        top: 4px;
+        left: 4px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 2px 5px #00000020;
+        transition: 0.25s;
+    }
+
+    .ads-toggle input:checked + .ads-slider {
+        background: #16a34a;
+    }
+
+    .ads-toggle input:checked + .ads-slider::before {
+        transform: translateX(24px);
+    }
+
+    .ads-toggle input:focus-visible + .ads-slider {
+        outline: 3px solid #93c5fd;
+        outline-offset: 3px;
+    }
+
+    /* ==========================================
+       08. FEE INPUT
+    ========================================== */
+
+    .ads-money-input {
+        position: relative;
+    }
+
+    .ads-currency {
+        position: absolute;
+        top: 11px;
+        left: 13px;
+        color: var(--ads-muted);
+        font-weight: 700;
+        pointer-events: none;
+    }
+
+    .ads-money-input .ads-input {
+        padding-left: 32px;
+    }
+
+    .ads-fee-note {
+        padding: 12px;
+        background: #eff6ff;
+        color: #1e40af;
+        border-radius: 7px;
+        font-size: 12px;
+        margin-top: 15px;
+    }
+
+    /* ==========================================
+       09. SIDEBAR STATUS
+    ========================================== */
+
+    .ads-summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 12px;
+    }
+
+    .ads-summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .ads-summary-row > span:first-child {
+        color: var(--ads-muted);
+    }
+
+    .ads-summary-row strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .ads-preview-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ads-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+
+    .ads-preview-status {
+        padding: 13px;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .ads-saved-note {
+        padding: 12px;
+        margin-top: 12px;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .ads-preview-message {
+        font-size: 12px;
+        color: var(--ads-muted);
+        margin-top: 10px;
+    }
+
+    /* ==========================================
+       10. SAVE SETTINGS
+    ========================================== */
+
+    .ads-save-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 20px;
+        background: white;
+        border: 1px solid var(--ads-border);
+        border-radius: 12px;
+    }
+
+    .ads-save-panel p {
+        font-size: 12px;
+        color: var(--ads-muted);
+        margin: 0;
+    }
+
+    .ads-save-btn {
+        background: var(--ads-green);
+    }
+
+    .ads-unsaved {
+        color: #b45309 !important;
+        font-weight: 700;
+    }
+
+    .ads-counter {
+        text-align: right;
+        font-size: 11px;
+        color: var(--ads-muted);
+        margin-top: 5px;
+    }
+
+    /* ==========================================
+       11. ERRORS AND MESSAGES
+    ========================================== */
+
+    .ads-message {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+        font-size: 13px;
+    }
+
+    .ads-message.success {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #bbf7d0;
+    }
+
+    .ads-message.error,
+    .ads-form-errors {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+
+    .ads-form-errors {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    .ads-page .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 6px 0;
+        color: #b91c1c;
+        font-size: 12px;
+    }
+
+    .ads-date-error {
+        font-size: 12px;
+        color: #b91c1c;
+        margin-top: 10px;
+    }
+
+    /* ==========================================
+       12. CONFIRMATION MODAL
+    ========================================== */
+
+    .ads-dialog {
+        width: min(440px, calc(100% - 30px));
+        max-height: 90vh;
+        overflow-y: auto;
+        border: none;
+        border-radius: 16px;
+        padding: 28px;
+        background: white;
+        color: #1e293b;
+        text-align: center;
+        box-shadow: 0 20px 60px #00000030;
+    }
+
+    .ads-dialog::backdrop {
+        background: #0f172a99;
+        backdrop-filter: blur(3px);
+    }
+
+    .ads-dialog-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #2563eb;
+        font-size: 28px;
+        margin: 0 auto 15px;
+    }
+
+    .ads-dialog h3 {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--ads-dark);
+    }
+
+    .ads-dialog p {
+        font-size: 13px;
+        color: var(--ads-muted);
+        margin: 12px 0 20px;
+    }
+
+    .ads-dialog-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    /* ==========================================
+       13. RESPONSIVE DESIGN
+    ========================================== */
+
+    @media (max-width: 1100px) {
+
+        .ads-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .ads-sidebar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .ads-page {
+            padding: 12px;
+        }
+
+        .ads-header h1 {
+            font-size: 21px;
+        }
+
+        .ads-header .ads-actions {
+            width: 100%;
+        }
+
+        .ads-actions .ads-btn {
+            flex: 1;
+        }
+
+        .ads-banner {
+            padding: 18px;
+        }
+
+        .ads-banner h2 {
+            font-size: 18px;
+        }
+
+        .ads-grid,
+        .ads-sidebar {
+            grid-template-columns: 1fr;
+        }
+
+        .ads-card-header,
+        .ads-card-body {
+            padding: 15px;
+        }
+
+        .ads-programme {
+            padding: 13px;
+            gap: 8px;
+        }
+
+        .ads-programme-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 16px;
+        }
+
+        .ads-programme h4 {
+            font-size: 13px;
+        }
+
+        .ads-programme p {
+            font-size: 11px;
+        }
+
+        .ads-save-panel .ads-btn {
+            width: 100%;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .ads-page * {
+            transition: none !important;
+        }
+
+    }
+
+</style>
+
+
+<div class="ads-page">
+
+    <!-- ======================================
+         01. PAGE HEADER
+    ======================================= -->
+
+    <header class="ads-header">
+
+        <div>
+
+            <h1>
+
+                <i class="fas fa-cog"></i>
+
+                Admission Settings
+
+            </h1>
+
+            <p>
+
+                Manage admission availability,
+                schedule and coaching fees.
+
+            </p>
+
+        </div>
+
+        <div class="ads-actions">
+
+            <a href="{% url 'admission_dashboard' %}"
+               class="ads-btn ads-btn-outline">
+
+                <i class="fas fa-arrow-left"></i>
+
+                Applications
+
+            </a>
+
+            <a href="{% url 'online_admission' %}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="ads-btn">
+
+                <i class="fas fa-external-link-alt"></i>
+
+                Public Admission
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- DJANGO MESSAGES -->
+
+    {% for message in messages %}
+
+        <div class="ads-message {{ message.tags }}"
+             role="status">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+
+    <!-- ======================================
+         02. CURRENT SAVED STATUS
+    ======================================= -->
+
+    <section class="ads-banner">
+
+        <div class="ads-banner-left">
+
+            <div class="ads-banner-icon">
+
+                <i class="fas fa-user-graduate"></i>
+
+            </div>
+
+            <div>
+
+                <h2>Online Admission Control</h2>
+
+                <p>
+
+                    Current saved admission status
+
+                    {% if admission_setting %}
+
+                        | Session:
+                        {{ admission_setting.session }}
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {% if admission_open %}
+
+            <span class="ads-badge ads-open">
+
+                <i class="fas fa-check-circle"></i>
+
+                Admission Open
+
+            </span>
+
+        {% else %}
+
+            <span class="ads-badge ads-closed">
+
+                <i class="fas fa-lock"></i>
+
+                Admission Closed
+
+            </span>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ======================================
+         03. FORM VALIDATION ERRORS
+    ======================================= -->
+
+    {% if form.errors %}
+
+        <div class="ads-form-errors"
+             role="alert">
+
+            <strong>
+
+                Please correct the errors below.
+
+            </strong>
+
+            {{ form.non_field_errors }}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ======================================
+         04. SETTINGS FORM
+    ======================================= -->
+
+    <form method="POST"
+          action="{% url 'admission_settings' %}"
+          id="adsSettingsForm"
+          data-today="{{ today|date:'Y-m-d' }}">
+
+        {% csrf_token %}
+
+        <div class="ads-layout">
+
+            <div class="ads-main">
+
+                <!-- ACADEMIC SESSION -->
+
+                <section class="ads-card">
+
+                    <div class="ads-card-header">
+
+                        <i class="fas fa-calendar-alt"></i>
+
+                        <h3>Academic Session</h3>
+
+                    </div>
+
+                    <div class="ads-card-body">
+
+                        <div class="ads-field">
+
+                            <label for="{{ form.session.id_for_label }}">
+
+                                Academic Session
+
+                            </label>
+
+                            {{ form.session }}
+
+                            {{ form.session.errors }}
+
+                            <p class="ads-field-help">
+
+                                {% if admission_setting %}
+
+                                    Existing session is locked
+                                    to protect application records.
+
+                                {% else %}
+
+                                    Enter the academic session,
+                                    for example 2026-27.
+
+                                {% endif %}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     05. PROGRAMME AVAILABILITY
+                =================================== -->
+
+                <section class="ads-card">
+
+                    <div class="ads-card-header">
+
+                        <i class="fas fa-sliders-h"></i>
+
+                        <h3>Programme Availability</h3>
+
+                    </div>
+
+                    <div class="ads-card-body">
+
+                        <!-- MADRASAH -->
+
+                        <div class="ads-programme"
+                             id="adsMadrasahCard">
+
+                            <div class="ads-programme-left">
+
+                                <div class="ads-programme-icon">
+
+                                    <i class="fas fa-book-open"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <h4>Madrasah Education</h4>
+
+                                    <p>
+
+                                        Class V – X
+                                        | Adna to Khamesa
+                                    </p>
+                                    <p>V: Adna · VI: Ula · VII: Sania · VIII: Salesha · IX: Rabea · X: Khamesa
+
+                                    </p>
+
+                                    <span class="ads-toggle-state"
+                                          id="adsMadrasahState">
+
+                                        Disabled
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <label class="ads-toggle"
+                                   aria-label="Enable Madrasah Admission">
+
+                                {{ form.madrasah_open }}
+
+                                <span class="ads-slider"></span>
+
+                            </label>
+
+                        </div>
+
+                        {{ form.madrasah_open.errors }}
+
+
+                        <!-- COACHING -->
+
+                        <div class="ads-programme"
+                             id="adsCoachingCard">
+
+                            <div class="ads-programme-left">
+
+                                <div class="ads-programme-icon
+                                            ads-coaching-icon">
+
+                                    <i class="fas fa-graduation-cap"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <h4>School Coaching</h4>
+
+                                    <p>
+
+                                        Class I – IV
+                                        | School Syllabus
+
+                                    </p>
+
+                                    <span class="ads-toggle-state"
+                                          id="adsCoachingState">
+
+                                        Disabled
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <label class="ads-toggle"
+                                   aria-label="Enable Coaching Admission">
+
+                                {{ form.coaching_open }}
+
+                                <span class="ads-slider"></span>
+
+                            </label>
+
+                        </div>
+
+                        {{ form.coaching_open.errors }}
+
+                        <p class="ads-field-help">
+
+                            Changes will apply to the public
+                            admission page after saving.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     06. ADMISSION SCHEDULE
+                =================================== -->
+
+                <section class="ads-card">
+
+                    <div class="ads-card-header">
+
+                        <i class="fas fa-calendar-check"></i>
+
+                        <h3>Admission Schedule</h3>
+
+                    </div>
+
+                    <div class="ads-card-body">
+
+                        <div class="ads-grid">
+
+                            <div class="ads-field">
+
+                                <label for="{{ form.start_date.id_for_label }}">
+
+                                    Start Date
+
+                                </label>
+
+                                {{ form.start_date }}
+
+                                {{ form.start_date.errors }}
+
+                            </div>
+
+                            <div class="ads-field">
+
+                                <label for="{{ form.end_date.id_for_label }}">
+
+                                    End Date
+
+                                </label>
+
+                                {{ form.end_date }}
+
+                                {{ form.end_date.errors }}
+
+                            </div>
+
+                        </div>
+
+                        <p class="ads-date-error"
+                           id="adsDateError"
+                           role="alert"
+                           hidden></p>
+
+                        <p class="ads-field-help">
+
+                            Start and end dates are inclusive. Leave either date empty to remove that boundary.
+                            Programme switches must still be enabled.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     07. COACHING FEE STRUCTURE
+                =================================== -->
+
+                <section class="ads-card">
+
+                    <div class="ads-card-header">
+
+                        <i class="fas fa-rupee-sign"></i>
+
+                        <h3>Coaching Fee Structure</h3>
+
+                    </div>
+
+                    <div class="ads-card-body">
+
+                        <div class="ads-grid">
+
+                            <div class="ads-field">
+
+                                <label for="{{ form.coaching_admission_fee.id_for_label }}">
+
+                                    Admission Fee
+
+                                </label>
+
+                                <div class="ads-money-input">
+
+                                    <span class="ads-currency">₹</span>
+
+                                    {{ form.coaching_admission_fee }}
+
+                                </div>
+
+                                {{ form.coaching_admission_fee.errors }}
+
+                                <p class="ads-field-help">
+
+                                    One-time admission charge.
+
+                                </p>
+
+                            </div>
+
+                            <div class="ads-field">
+
+                                <label for="{{ form.coaching_monthly_fee.id_for_label }}">
+
+                                    Monthly Fee
+
+                                </label>
+
+                                <div class="ads-money-input">
+
+                                    <span class="ads-currency">₹</span>
+
+                                    {{ form.coaching_monthly_fee }}
+
+                                </div>
+
+                                {{ form.coaching_monthly_fee.errors }}
+
+                                <p class="ads-field-help">
+
+                                    Monthly coaching charge.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="ads-fee-note">
+
+                            <i class="fas fa-info-circle"></i>
+
+                            These fees apply only to School
+                            Coaching. No online payment
+                            will be collected.
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     08. PUBLIC INSTRUCTIONS
+                =================================== -->
+
+                <section class="ads-card">
+
+                    <div class="ads-card-header">
+
+                        <i class="fas fa-bullhorn"></i>
+
+                        <h3>Public Admission Instructions</h3>
+
+                    </div>
+
+                    <div class="ads-card-body">
+
+                        <div class="ads-field">
+
+                            <label for="{{ form.instructions.id_for_label }}">
+
+                                Instructions for Applicants
+
+                            </label>
+
+                            {{ form.instructions }}
+
+                            {{ form.instructions.errors }}
+
+                            <div class="ads-counter"
+                                 id="adsCharacterCounter">
+
+                                0 / 3000
+
+                            </div>
+
+                            <p class="ads-field-help">
+
+                                Write admission instructions
+                                in Bengali. These instructions
+                                will appear on the public
+                                admission page.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==================================
+                     09. SAVE BUTTON
+                =================================== -->
+
+                <div class="ads-save-panel">
+
+                    <p id="adsUnsavedMessage"
+                       role="status">
+
+                        Save settings to apply changes.
+
+                    </p>
+
+                    <button type="submit"
+                            class="ads-btn ads-save-btn"
+                            id="adsSaveButton">
+
+                        <i class="fas fa-save"></i>
+
+                        Save Admission Settings
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================
+                 10. RIGHT SIDEBAR
+            ======================================= -->
+
+            <aside class="ads-sidebar">
+
+                <!-- CURRENT SAVED STATUS -->
+
+                <section class="ads-card">
+
+                    <div class="ads-card-header">
+
+                        <i class="fas fa-globe"></i>
+
+                        <h3>Current Public Status</h3>
+
+                    </div>
+
+                    <div class="ads-card-body">
+
+                        <div class="ads-summary-row">
+
+                            <span>Madrasah</span>
+
+                            {% if madrasah_open %}
+
+                                <span class="ads-badge ads-open">
+
+                                    Open
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="ads-badge ads-closed">
+
+                                    Closed
+
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="ads-summary-row">
+
+                            <span>Coaching</span>
+
+                            {% if coaching_open %}
+
+                                <span class="ads-badge ads-open">
+
+                                    Open
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="ads-badge ads-closed">
+
+                                    Closed
+
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="ads-saved-note" role="status">
+                            {% if not admission_setting %}
+                                No admission settings have been saved yet.
+                            {% elif not admission_setting.madrasah_open and not admission_setting.coaching_open %}
+                                Both programme switches are disabled.
+                            {% elif admission_setting.start_date and today < admission_setting.start_date %}
+                                Admission is scheduled to open on {{ admission_setting.start_date|date:"d M Y" }}.
+                            {% elif admission_setting.end_date and today > admission_setting.end_date %}
+                                Admission expired on {{ admission_setting.end_date|date:"d M Y" }}.
+                            {% elif admission_open %}
+                                Enabled programmes are accepting applications.
+                            {% else %}
+                                Admission is closed. Check the saved settings.
+                            {% endif %}
+                        </div>
+
+                        <div class="ads-summary-row">
+                            <span>Saved Start Date</span>
+                            <strong>{{ admission_setting.start_date|date:"d M Y"|default:"No restriction" }}</strong>
+                        </div>
+                        <div class="ads-summary-row">
+                            <span>Saved End Date</span>
+                            <strong>{{ admission_setting.end_date|date:"d M Y"|default:"No restriction" }}</strong>
+                        </div>
+
+                        <div class="ads-summary-row">
+
+                            <span>Today's Date</span>
+
+                            <strong>
+
+                                {{ today|date:"d M Y" }}
+
+                            </strong>
+
+                        </div>
+
+                        <div class="ads-summary-row">
+
+                            <span>Last Updated</span>
+
+                            <strong>
+
+                                {{ admission_setting.updated_at|date:"d M Y, h:i A"|default:"Not Saved" }}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- UNSAVED SETTINGS PREVIEW -->
+
+                <section class="ads-card">
+
+                    <div class="ads-card-header">
+
+                        <i class="fas fa-eye"></i>
+
+                        <h3>Settings Preview</h3>
+
+                    </div>
+
+                    <div class="ads-card-body">
+
+                        <div class="ads-preview-label">
+
+                            Preview before saving
+
+                        </div>
+
+                        <div class="ads-preview-status ads-closed"
+                             id="adsPreviewStatus"
+                             aria-live="polite">
+
+                            Admission Closed
+
+                        </div>
+
+                        <div class="ads-summary-row">
+
+                            <span>Madrasah</span>
+
+                            <strong id="adsPreviewMadrasah">
+
+                                Closed
+
+                            </strong>
+
+                        </div>
+
+                        <div class="ads-summary-row">
+
+                            <span>Coaching</span>
+
+                            <strong id="adsPreviewCoaching">
+
+                                Closed
+
+                            </strong>
+
+                        </div>
+
+                        <div class="ads-summary-row">
+
+                            <span>Admission Fee</span>
+
+                            <strong id="adsPreviewFee">
+
+                                —
+
+                            </strong>
+
+                        </div>
+
+                        <div class="ads-summary-row">
+
+                            <span>Monthly Fee</span>
+
+                            <strong id="adsPreviewMonthly">
+
+                                —
+
+                            </strong>
+
+                        </div>
+
+                        <p class="ads-preview-message"
+                           id="adsPreviewMessage">
+
+                            Preview of the selected settings.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- IMPORTANT INFORMATION -->
+
+                <section class="ads-card">
+
+                    <div class="ads-card-header">
+
+                        <i class="fas fa-info-circle"></i>
+
+                        <h3>Important Information</h3>
+
+                    </div>
+
+                    <div class="ads-card-body">
+
+                        <p class="ads-field-help">
+
+                            <strong>Programme Control:</strong>
+
+                            Madrasah and Coaching admission
+                            can be controlled independently.
+
+                        </p>
+
+                        <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0;">
+
+                        <p class="ads-field-help">
+
+                            <strong>Date Control:</strong>
+
+                            Admission will automatically close
+                            outside the selected date range.
+
+                        </p>
+
+                        <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0;">
+
+                        <p class="ads-field-help">
+
+                            <strong>Existing Applications:</strong>
+
+                            Closing admission will not delete
+                            previously submitted applications.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+
+    <!-- ======================================
+         11. SAVE CONFIRMATION DIALOG
+    ======================================= -->
+
+    <dialog class="ads-dialog"
+            id="adsConfirmDialog"
+            aria-labelledby="adsConfirmTitle">
+
+        <div class="ads-dialog-icon">
+
+            <i class="fas fa-save"></i>
+
+        </div>
+
+        <h3 id="adsConfirmTitle">
+
+            Save Admission Settings?
+
+        </h3>
+
+        <p>
+
+            These changes will affect the public
+            online admission page immediately
+            after saving.
+
+        </p>
+
+        <div class="ads-dialog-actions">
+
+            <button type="button"
+                    class="ads-btn ads-btn-outline"
+                    id="adsCancelButton"
+                    autofocus>
+
+                Cancel
+
+            </button>
+
+            <button type="button"
+                    class="ads-btn ads-save-btn"
+                    id="adsConfirmButton">
+
+                Confirm Save
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+</div>
+
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+        const form = document.getElementById(
+            "adsSettingsForm"
+        );
+
+        if (!form) return;
+
+
+        /* ======================================
+           01. FORM ELEMENTS
+        ====================================== */
+
+        const madrasah = form.elements.namedItem(
+            "madrasah_open"
+        );
+
+        const coaching = form.elements.namedItem(
+            "coaching_open"
+        );
+
+        const startDate = form.elements.namedItem(
+            "start_date"
+        );
+
+        const endDate = form.elements.namedItem(
+            "end_date"
+        );
+
+        const admissionFee = form.elements.namedItem(
+            "coaching_admission_fee"
+        );
+
+        const monthlyFee = form.elements.namedItem(
+            "coaching_monthly_fee"
+        );
+
+        const instructions = form.elements.namedItem(
+            "instructions"
+        );
+
+        const today = form.dataset.today;
+
+        const saveButton = document.getElementById(
+            "adsSaveButton"
+        );
+
+        const dialog = document.getElementById(
+            "adsConfirmDialog"
+        );
+
+        const confirmButton = document.getElementById(
+            "adsConfirmButton"
+        );
+
+        const cancelButton = document.getElementById(
+            "adsCancelButton"
+        );
+
+        const dateError = document.getElementById(
+            "adsDateError"
+        );
+
+        const unsavedMessage = document.getElementById(
+            "adsUnsavedMessage"
+        );
+
+        let confirmed = false;
+
+        let submitting = false;
+
+        let dirty = false;
+
+
+        /* ======================================
+           02. TOGGLE SWITCH DESIGN
+        ====================================== */
+
+        function updateToggle(input, cardId, stateId) {
+
+            const card = document.getElementById(cardId);
+
+            const state = document.getElementById(stateId);
+
+            card.classList.toggle(
+                "is-enabled",
+                input.checked
+            );
+
+            state.textContent = input.checked
+                ? "Enabled"
+                : "Disabled";
+
+        }
+
+
+        /* ======================================
+           03. DATE VALIDATION
+        ====================================== */
+
+        function validateDates() {
+
+            const invalid = Boolean(
+
+                startDate.value &&
+                endDate.value &&
+                endDate.value < startDate.value
+
+            );
+
+            endDate.setCustomValidity(
+
+                invalid
+                ? "End date cannot be before start date."
+                : ""
+
+            );
+
+            dateError.hidden = !invalid;
+
+            dateError.textContent = invalid
+                ? "End date cannot be before start date."
+                : "";
+
+            return !invalid;
+
+        }
+
+
+        /* ======================================
+           04. FORMAT COACHING FEES
+        ====================================== */
+
+        function formatFee(input) {
+
+            const value = input.value;
+
+            if (
+                value === "" ||
+                !Number.isFinite(Number(value)) ||
+                Number(value) < 0
+            ) {
+
+                return "—";
+
+            }
+
+            return "₹" + Number(value).toLocaleString(
+                "en-IN"
+            );
+
+        }
+
+
+        /* ======================================
+           05. LIVE SETTINGS PREVIEW
+        ====================================== */
+
+        function updatePreview() {
+
+            updateToggle(
+
+                madrasah,
+
+                "adsMadrasahCard",
+
+                "adsMadrasahState"
+
+            );
+
+            updateToggle(
+
+                coaching,
+
+                "adsCoachingCard",
+
+                "adsCoachingState"
+
+            );
+
+            const validDates = validateDates();
+
+            const notStarted = Boolean(
+
+                startDate.value &&
+                today < startDate.value
+
+            );
+
+            const expired = Boolean(
+
+                endDate.value &&
+                today > endDate.value
+
+            );
+
+            const dateAllowed = (
+
+                validDates &&
+                !notStarted &&
+                !expired
+
+            );
+
+            const madrasahOpen = (
+
+                madrasah.checked &&
+                dateAllowed
+
+            );
+
+            const coachingOpen = (
+
+                coaching.checked &&
+                dateAllowed
+
+            );
+
+            const status = document.getElementById(
+                "adsPreviewStatus"
+            );
+
+            const message = document.getElementById(
+                "adsPreviewMessage"
+            );
+
+            status.className = "ads-preview-status";
+
+            if (!validDates) {
+
+                status.classList.add("ads-closed");
+
+                status.textContent = "Invalid Date Range";
+
+                message.textContent =
+                    "Please correct the admission dates.";
+
+            } else if (
+                !madrasah.checked &&
+                !coaching.checked
+            ) {
+
+                status.classList.add("ads-closed");
+
+                status.textContent = "Admission Closed";
+
+                message.textContent =
+                    "Both programmes are disabled.";
+
+            } else if (notStarted) {
+
+                status.classList.add("ads-scheduled");
+
+                status.textContent = "Admission Scheduled";
+
+                message.textContent =
+                    "Admission will open on the start date.";
+
+            } else if (expired) {
+
+                status.classList.add("ads-closed");
+
+                status.textContent = "Admission Expired";
+
+                message.textContent =
+                    "The admission end date has passed.";
+
+            } else {
+
+                status.classList.add("ads-open");
+
+                status.textContent = "Admission Open";
+
+                message.textContent =
+                    "Enabled programmes will accept applications.";
+
+            }
+
+            document.getElementById(
+                "adsPreviewMadrasah"
+            ).textContent = madrasahOpen
+                ? "Open"
+                : "Closed";
+
+            document.getElementById(
+                "adsPreviewCoaching"
+            ).textContent = coachingOpen
+                ? "Open"
+                : "Closed";
+
+            document.getElementById(
+                "adsPreviewFee"
+            ).textContent = formatFee(admissionFee);
+
+            document.getElementById(
+                "adsPreviewMonthly"
+            ).textContent = formatFee(monthlyFee);
+
+            document.getElementById(
+                "adsCharacterCounter"
+            ).textContent =
+                instructions.value.length + " / 3000";
+
+        }
+
+
+        /* ======================================
+           06. UNSAVED CHANGES
+        ====================================== */
+
+        function markChanged() {
+
+            dirty = true;
+
+            unsavedMessage.textContent =
+                "You have unsaved changes.";
+
+            unsavedMessage.classList.add(
+                "ads-unsaved"
+            );
+
+            updatePreview();
+
+        }
+
+        form.addEventListener(
+            "input",
+            markChanged
+        );
+
+        form.addEventListener(
+            "change",
+            markChanged
+        );
+
+        window.addEventListener(
+            "beforeunload",
+            function (event) {
+
+                if (dirty && !submitting) {
+
+                    event.preventDefault();
+
+                    event.returnValue = "";
+
+                }
+
+            }
+        );
+
+
+        /* ======================================
+           07. SAVE CONFIRMATION
+        ====================================== */
+
+        form.addEventListener(
+            "submit",
+            function (event) {
+
+                if (submitting) {
+
+                    event.preventDefault();
+
+                    return;
+
+                }
+
+                if (!validateDates()) {
+
+                    event.preventDefault();
+
+                    form.reportValidity();
+
+                    return;
+
+                }
+
+                if (!confirmed) {
+
+                    event.preventDefault();
+
+                    if (
+                        typeof dialog.showModal === "function"
+                    ) {
+
+                        dialog.showModal();
+
+                    } else if (
+                        window.confirm(
+                            "Save admission settings?"
+                        )
+                    ) {
+
+                        confirmed = true;
+
+                        form.requestSubmit();
+
+                        confirmed = false;
+
+                    }
+
+                    return;
+
+                }
+
+                submitting = true;
+
+                dirty = false;
+
+                saveButton.disabled = true;
+
+                confirmButton.disabled = true;
+
+                saveButton.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            }
+        );
+
+
+        confirmButton.addEventListener(
+            "click",
+            function () {
+
+                if (submitting) return;
+
+                dialog.close();
+
+                confirmed = true;
+
+                form.requestSubmit();
+
+                confirmed = false;
+
+            }
+        );
+
+        cancelButton.addEventListener(
+            "click",
+            function () {
+
+                dialog.close();
+
+            }
+        );
+
+
+        /* ======================================
+           08. RESTORE BROWSER BACK STATE
+        ====================================== */
+
+        window.addEventListener(
+            "pageshow",
+            function () {
+
+                confirmed = false;
+
+                submitting = false;
+
+                saveButton.disabled = false;
+
+                confirmButton.disabled = false;
+
+                saveButton.innerHTML =
+                    '<i class="fas fa-save"></i> Save Admission Settings';
+
+                updatePreview();
+
+            }
+        );
+
+
+        /* INITIAL PAGE LOAD */
+
+        updatePreview();
+
+    });
+
+</script>
+
+{% endblock %}

@@ -1,290 +1,1511 @@
 
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Salua Madrasha | Home - Islamic & Modern Education{% endblock %}
+{% block title %}
+Salua Madrasha | Home - Islamic & Modern Education
+{% endblock %}
 
-{% block content %}
-{%load static%}
-<section class="bg-indigo-600 text-white py-3 overflow-hidden relative">
-    <div class="whitespace-nowrap text-xl font-bold animate-marquee inline-block">
-        🎓 Half yearly examination Running 2026-27 • Start Date: 24-07-2026 • End 02-08-2026🎓 
-    </div>
-</section>
+{% block extra_head %}
+{{ block.super }}
 
 <style>
-    @keyframes marquee {
-        0%   { transform: translateX(100vw); }
-        100% { transform: translateX(-100%); }
+    /* =========================================
+       01. GLOBAL STYLES
+    ========================================= */
+
+    .home-page {
+        --home-blue: #1e3a8a;
+        --home-dark: #172554;
+        --home-gold: #f59e0b;
+        --home-text: #475569;
+        --home-border: #e2e8f0;
     }
-    .animate-marquee {
-        animation: marquee 14s linear infinite;
+
+    .home-wrap {
+        max-width: 1280px;
+        margin: auto;
+        padding: 0 24px;
+    }
+
+    .home-section {
+        padding: 48px 0;
+    }
+
+    .home-heading {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .home-heading span {
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .home-heading h2 {
+        font-size: clamp(25px, 4vw, 36px);
+        font-weight: 800;
+        color: var(--home-dark);
+        margin: 8px 0;
+    }
+
+    .home-heading p {
+        color: #64748b;
+    }
+
+    .home-heading-line {
+        width: 70px;
+        height: 4px;
+        margin: 12px auto;
+        border-radius: 10px;
+        background: var(--home-gold);
+    }
+
+    /* =========================================
+       02. EXAMINATION ANNOUNCEMENT
+    ========================================= */
+
+    .home-notice {
+        background: var(--home-dark);
+        color: white;
+        padding: 12px 0;
+    }
+
+    .home-notice .home-wrap {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .home-notice strong {
+        color: #fbbf24;
+    }
+
+    /* =========================================
+       03. HERO / ABOUT SECTION
+    ========================================= */
+
+    .home-hero {
+        background: linear-gradient(
+            120deg,
+            #eff6ff,
+            #ffffff 70%
+        );
+        padding: 56px 0;
+    }
+
+    .home-hero-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 40px;
+        margin-bottom: 32px;
+    }
+
+    .home-hero-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .home-hero h1 {
+        font-size: clamp(30px, 5vw, 48px);
+        line-height: 1.15;
+        color: var(--home-dark);
+        font-weight: 800;
+        margin: 14px 0;
+    }
+
+    .home-hero p {
+        color: var(--home-text);
+        line-height: 1.8;
+        margin: 12px 0;
+    }
+
+    .home-kicker {
+        color: #92400e;
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: 1px;
+    }
+
+    .home-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .home-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 18px;
+        border-radius: 8px;
+        background: var(--home-blue);
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+        transition: 0.25s ease;
+    }
+
+    .home-btn.gold {
+        background: var(--home-gold);
+        color: var(--home-dark);
+    }
+
+    .home-btn:hover {
+        filter: brightness(0.93);
+        transform: translateY(-2px);
+    }
+
+    .home-campus {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 20px;
+        box-shadow: 0 12px 30px #17255422;
+    }
+
+    .home-fallback {
+        display: grid;
+        place-items: center;
+        background: #dbeafe;
+        color: var(--home-blue);
+        font-size: 48px;
+    }
+
+    .home-photo-caption {
+        text-align: center;
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 12px;
+    }
+
+    /* =========================================
+       04. WHY CHOOSE US
+    ========================================= */
+
+    .home-features {
+        background: #eff6ff;
+    }
+
+    .home-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .home-card {
+        background: white;
+        border: 1px solid var(--home-border);
+        border-radius: 16px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 5px 20px #0f172a08;
+        transition: 0.25s ease;
+    }
+
+    .home-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px #0f172a12;
+    }
+
+    .home-feature-icon {
+        width: 64px;
+        height: 64px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        margin: 0 auto 18px;
+        font-size: 28px;
+    }
+
+    .home-feature-icon.gold {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .home-feature-icon.blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .home-feature-icon.green {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .home-card h3 {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--home-dark);
+    }
+
+    .home-card p {
+        color: var(--home-text);
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 8px 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================================
+       05. TEACHERS & AUTHORITIES
+    ========================================= */
+
+    .home-avatar {
+        display: block;
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto 16px;
+        border: 4px solid #fbbf24;
+    }
+
+    .home-avatar.home-fallback {
+        display: grid;
+        font-size: 36px;
+    }
+
+    .home-role {
+        color: #92400e;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 6px 0 14px;
+    }
+
+    .home-teacher-info {
+        border-top: 1px solid var(--home-border);
+        margin-top: 16px;
+        padding-top: 12px;
+    }
+
+    .home-teacher-info i {
+        width: 20px;
+        color: var(--home-blue);
+    }
+
+    /* =========================================
+       06. PRINCIPAL MESSAGE
+    ========================================= */
+
+    .home-principal {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        background: white;
+        border: 1px solid var(--home-border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px #0f172a0d;
+    }
+
+    .home-principal-profile {
+        background: var(--home-blue);
+        color: white;
+        padding: 32px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .home-principal-photo {
+        width: 140px;
+        height: 140px;
+        object-fit: cover;
+        border: 4px solid #fbbf24;
+        border-radius: 50%;
+        margin-bottom: 20px;
+    }
+
+    .home-principal-profile h3 {
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .home-principal-profile .position {
+        color: #fcd34d;
+        font-size: 14px;
+        margin-top: 6px;
+    }
+
+    .home-principal-quote {
+        font-size: 14px;
+        font-style: italic;
+        line-height: 1.8;
+        margin-top: 20px;
+        color: #dbeafe;
+    }
+
+    .home-principal-message {
+        padding: 32px;
+    }
+
+    .home-principal-message h2 {
+        font-size: clamp(22px, 4vw, 30px);
+        font-weight: 800;
+        color: var(--home-dark);
+        margin-bottom: 20px;
+    }
+
+    .home-principal-message h2 i {
+        color: var(--home-gold);
+        margin-right: 8px;
+    }
+
+    .home-principal-message p {
+        color: var(--home-text);
+        line-height: 1.85;
+        margin-bottom: 16px;
+    }
+
+    /* =========================================
+       07. NOTICE BOARD
+    ========================================= */
+
+    .home-board {
+        background: white;
+        border: 1px solid var(--home-border);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .home-board-title {
+        background: var(--home-blue);
+        color: white;
+        padding: 16px 22px;
+        font-weight: 700;
+    }
+
+    .home-board-title i {
+        color: #fbbf24;
+        margin-right: 8px;
+    }
+
+    .home-notice-item {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--home-border);
+    }
+
+    .home-notice-item:last-child {
+        border-bottom: 0;
+    }
+
+    .home-notice-item h3 {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--home-dark);
+    }
+
+    .home-notice-item time {
         display: inline-block;
+        font-size: 12px;
+        color: #92400e;
+        background: #fef3c7;
+        padding: 4px 10px;
+        border-radius: 20px;
+        margin-top: 8px;
     }
-    /* pause on hover */
-    .animate-marquee:hover {
-        animation-play-state: paused;
+
+    .home-notice-item p {
+        margin-top: 10px;
+        color: var(--home-text);
+        white-space: pre-line;
+        line-height: 1.7;
     }
+
+    .home-empty {
+        padding: 24px;
+        color: #64748b;
+        text-align: center;
+        grid-column: 1 / -1;
+    }
+
+    /* =========================================
+       08. PHOTO GALLERY
+    ========================================= */
+
+    .home-gallery {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .home-gallery-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #e2e8f0;
+        box-shadow: 0 4px 12px #0f172a15;
+    }
+
+    .home-gallery-item img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .home-gallery-item:hover img {
+        transform: scale(1.05);
+    }
+
+    .home-gallery-overlay {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(15, 23, 42, 0.35);
+        color: white;
+        font-size: 25px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .home-gallery-item:hover .home-gallery-overlay,
+    .home-gallery-item:focus-within .home-gallery-overlay {
+        opacity: 1;
+    }
+
+    /* =========================================
+       09. CLICKABLE IMAGE BUTTON
+    ========================================= */
+
+    .photo-trigger {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        padding: 0;
+        margin: 0 auto;
+        border: 0;
+        background: transparent;
+        cursor: zoom-in;
+    }
+
+    .photo-trigger.full-width {
+        width: 100%;
+    }
+
+    .photo-trigger:focus-visible {
+        outline: 3px solid var(--home-gold);
+        outline-offset: 5px;
+    }
+
+    .photo-trigger img {
+        cursor: zoom-in;
+    }
+
+    /* =========================================
+       10. FULLSCREEN IMAGE PREVIEW
+    ========================================= */
+
+    body.photo-preview-open {
+        overflow: hidden;
+    }
+
+    .photo-lightbox {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: rgba(0, 0, 0, 0.95);
+        color: white;
+        overflow: hidden;
+    }
+
+    .photo-lightbox:not([open]) {
+        display: none;
+    }
+
+    .photo-lightbox[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .photo-lightbox::backdrop {
+        background: rgba(0, 0, 0, 0.95);
+    }
+
+    .photo-lightbox-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 24px;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .photo-lightbox-header h3 {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .photo-close-btn {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border: none;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        font-size: 22px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .photo-close-btn:hover {
+        background: #dc2626;
+    }
+
+    .photo-lightbox-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        cursor: zoom-out;
+    }
+
+    .photo-lightbox-body img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 6px;
+        cursor: default;
+    }
+
+    .photo-lightbox-footer {
+        text-align: center;
+        padding: 15px;
+        color: #cbd5e1;
+        font-size: 13px;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* =========================================
+       11. RESPONSIVE DESIGN
+    ========================================= */
+
+    @media (max-width: 850px) {
+
+        .home-hero-row {
+            grid-template-columns: 1fr;
+        }
+
+        .home-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .home-gallery {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .home-principal {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 520px) {
+
+        .home-wrap {
+            padding: 0 16px;
+        }
+
+        .home-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .home-section {
+            padding: 32px 0;
+        }
+
+        .home-hero {
+            padding: 32px 0;
+        }
+
+        .home-hero-row {
+            gap: 24px;
+        }
+
+        .home-principal-message {
+            padding: 22px;
+        }
+
+        .home-gallery {
+            gap: 10px;
+        }
+
+        .photo-lightbox-header {
+            padding: 12px 16px;
+        }
+
+        .photo-lightbox-body {
+            padding: 8px;
+        }
+
+        .photo-lightbox-footer {
+            font-size: 11px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .home-page *,
+        .home-page *::before,
+        .home-page *::after {
+            transition: none !important;
+        }
+    }
+
+    /* Homepage V2 additions */
+    .home-page [id] { scroll-margin-top: 110px; }
+    .notice-links { display:flex; flex:1; gap:18px; flex-wrap:wrap; }
+    .home-notice a:hover { text-decoration:underline; }
+    .home-btn.pending { background:#e2e8f0; color:#475569; cursor:default; }
+    .home-btn.pending:hover { transform:none; filter:none; }
+    .quick-section { background:#fff; }
+    .quick-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px; }
+    .quick-grid > * { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:125px; padding:15px 8px; text-align:center; border:1px solid #e2e8f0; border-radius:14px; color:#172554; font-weight:600; background:#fff; }
+    .quick-grid i { font-size:26px; color:#b45309; }
+    .quick-grid a:hover { background:#eff6ff; border-color:#93c5fd; }
+    .quick-grid span[aria-disabled] { background:#f8fafc; color:#64748b; }
+    .quick-grid small { font-size:11px; font-weight:400; }
+    .team-banner { background:linear-gradient(135deg,#172554,#1e40af); border-radius:20px; padding:40px 24px; color:white; text-align:center; }
+    .team-banner > i { font-size:36px; color:#fbbf24; margin-bottom:16px; }
+    .team-banner h2 { font-size:clamp(24px,4vw,34px); font-weight:800; }
+    .team-banner p { color:#dbeafe; margin:12px 0; }
+    .team-banner .home-actions { justify-content:center; }
+    .team-secondary { border:1px solid #93c5fd; }
+    .photo-nav { display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:10px; }
+    .photo-nav button { background:#334155; color:white; border-radius:8px; padding:8px 16px; }
+    .photo-nav button:disabled { opacity:.35; cursor:default; }
+    @media(max-width:850px) { .quick-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media(max-width:520px) { .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
 </style>
 
+{% endblock %}
 
+{% block content %}
 
-<!-- FIRST DIV: Left side "About Madrasah" | Right side BIG PHOTO -->
-<div class="max-w-7xl mx-auto px-4 md:px-6 py-10 md:py-16">
-    <div class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
-        <!-- LEFT SIDE: About Madrasah Text -->
-         {% for about in abouts %}
-        <div class="flex-1 text-center md:text-left">
-            <span class="text-amber-600 font-semibold tracking-wide text-sm uppercase"><i class="fas fa-mosque mr-1"></i> Our Heritage</span>
-            <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-800 mt-3 leading-tight">
-                About <span class="text-blue-800">{{about.title}}</span>
-            </h1>
-            <div class="w-20 h-1 bg-amber-500 my-5 mx-auto md:mx-0"></div>
-            <p class="text-gray-600 text-base md:text-lg leading-relaxed">
-               {{about.desc}}
-            </p>
-            <p class="text-gray-600 mt-4 text-base md:text-lg">
-                Our dedicated faculty and state-of-the-art 
-                facilities provide an environment where young minds flourish spiritually,
-                 intellectually, and socially. We take pride in producing scholars who contribute positively
-                  to the community and the world.
-            </p>
-            <div class="flex flex-wrap gap-4 mt-8 justify-center md:justify-start">
-                <a href="/about" class="bg-blue-700 hover:bg-blue-800 text-white px-6 py-2 rounded-full font-semibold transition shadow-md">Read More <i class="fas fa-arrow-right ml-1"></i></a>
-                <a href="/admission" class="border border-blue-700 text-blue-700 hover:bg-blue-50 px-6 py-2 rounded-full font-semibold transition">Admission 2026</a>
-            </div>
-        </div>
+<div class="home-page">
 
-        <!-- RIGHT SIDE: Big Photo (modern, responsive) -->
-        <div class="flex-1">
-            <div class="rounded-2xl overflow-hidden shadow-2xl transform hover:scale-[1.01] transition duration-300">
-                <img src="{{about.img.url}} " alt="Salua Madrasha Campus" class="w-full h-auto object-cover" style="max-height: 450px;">
-            </div>
-            <p class="text-center text-sm text-gray-400 mt-3"><i class="fas fa-camera"></i> Our historic campus – a place of knowledge & peace</p>
-        </div>
-        {% endfor %}
-    </div>
-</div>
+    <!-- =========================================
+         01. EXAMINATION ANNOUNCEMENT
+    ========================================== -->
 
-<!-- Optional: Additional section to show the blog or quick stats (just for richness) -->
-<div class="bg-blue-50 py-12 mt-8">
-    <div class="max-w-7xl mx-auto px-4 text-center">
-        <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Why Choose Solua Madrasah?</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-            <div class="bg-white p-6 rounded-xl shadow-md">
-                <i class="fas fa-quran text-4xl text-amber-600"></i>
-                <h3 class="font-bold text-xl mt-3">Quran & Sunnah</h3>
-                <p class="text-gray-500 mt-2">Strong foundation in Islamic studies with Hifz and Alim programs.</p>
-            </div>
-            <div class="bg-white p-6 rounded-xl shadow-md">
-                <i class="fas fa-laptop-code text-4xl text-blue-600"></i>
-                <h3 class="font-bold text-xl mt-3">Modern Academics</h3>
-                <p class="text-gray-500 mt-2">Aliah Madrasah curriculum, upcoming.. computer labs, and STEM education.</p>
-            </div>
-            <div class="bg-white p-6 rounded-xl shadow-md">
-                <i class="fas fa-hand-holding-heart text-4xl text-green-600"></i>
-                <h3 class="font-bold text-xl mt-3">Character Building</h3>
-                <p class="text-gray-500 mt-2">Moral training, extracurriculars, and community service.</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<main class="max-w-7xl mx-auto px-4 md:px-6 py-8">
-
-        <!-- ========== TEACHERS & AUTHORITIES SECTION (Card System) ========== -->
-        <div class="mb-16">
-    <div class="text-center mb-10">
-        <span class="text-amber-600 font-semibold tracking-wider text-sm"><i class="fas fa-chalkboard-user mr-1"></i> OUR TEAM</span>
-        <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-2">Teachers & Authorities</h2>
-        <div class="w-24 h-1 bg-amber-500 mx-auto mt-3 rounded-full"></div>
-        <p class="text-gray-500 mt-3 max-w-2xl mx-auto">Dedicated educators & management committed to excellence.</p>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        <!-- Teacher Card 1 -->
-        <div class="bg-white rounded-2xl shadow-lg card-hover transition-all p-5 text-center">
-            <div class="flex justify-center -mt-2">
-                <img src="{{principal.img.url}}" alt="Principal" 
-                     class="w-28 h-28 md:w-32 md:h-32 rounded-full object-cover border-4 border-amber-400 shadow-md">
-            </div>
-            <div class="mt-4">
-                <h3 class="text-xl font-bold text-gray-800">{{principal.name}}</h3>
-                <p class="text-amber-600 text-sm font-semibold mt-1">{{principal.position}}</p>
-                <div class="mt-3 space-y-1 text-gray-600 text-sm text-left">
-                    <p><i class="fas fa-graduation-cap text-blue-600 w-5"></i> {{principal.qualification}}</p>
-                    <p><i class="fas fa-phone-alt text-green-600 w-5"></i> Mobile: {{principal.contact}}</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Teacher Card 2 -->
-        <div class="bg-white rounded-2xl shadow-lg card-hover transition-all p-5 text-center">
-            <div class="flex justify-center -mt-2">
-                <img src="{{assistance_principal.img.url}}" alt="Vice Principal" 
-                     class="w-28 h-28 md:w-32 md:h-32 rounded-full object-cover border-4 border-amber-400 shadow-md">
-            </div>
-            <div class="mt-4">
-                <h3 class="text-xl font-bold text-gray-800">{{assistance_principal.name}}</h3>
-                <p class="text-amber-600 text-sm font-semibold mt-1">{{assistance_principal.position}}</p>
-                <div class="mt-3 space-y-1 text-gray-600 text-sm text-left">
-                    <p><i class="fas fa-graduation-cap text-blue-600 w-5"></i> {{assistance_principal.qualification}}</p>
-                    <p><i class="fas fa-phone-alt text-green-600 w-5"></i> Mobile: {{assistance_principal.contact}}</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Teacher Card 3 -->
-        <div class="bg-white rounded-2xl shadow-lg card-hover transition-all p-5 text-center">
-            <div class="flex justify-center -mt-2">
-                <img src="{{clerk.img.url}}" alt="Senior Teacher" 
-                     class="w-28 h-28 md:w-32 md:h-32 rounded-full object-cover border-4 border-amber-400 shadow-md">
-            </div>
-            <div class="mt-4">
-                <h3 class="text-xl font-bold text-gray-800">{{clerk.name}}</h3>
-                <p class="text-amber-600 text-sm font-semibold mt-1">{{clerk.position}}</p>
-                <div class="mt-3 space-y-1 text-gray-600 text-sm text-left">
-                    <p><i class="fas fa-graduation-cap text-blue-600 w-5"></i> {{clerk.qualification}}</p>
-                    <p><i class="fas fa-phone-alt text-green-600 w-5"></i> Mobile: {{clerk.contact}}</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- authority Card 1 -->
-        <div class="bg-white rounded-2xl shadow-lg card-hover transition-all p-5 text-center">
-            <div class="flex justify-center -mt-2">
-                <img src="{{precident.img.url}}" alt="Science Teacher" 
-                     class="w-28 h-28 md:w-32 md:h-32 rounded-full object-cover border-4 border-amber-400 shadow-md">
-            </div>
-            <div class="mt-4">
-                <h3 class="text-xl font-bold text-gray-800">{{precident.name}}</h3>
-                <p class="text-amber-600 text-sm font-semibold mt-1">{{precident.position}}</p>
-                <div class="mt-3 space-y-1 text-gray-600 text-sm text-left">
-                    <p><i class="fas fa-graduation-cap text-blue-600 w-5"></i> {{precident.qualification}}</p>
-                    <p><i class="fas fa-phone-alt text-green-600 w-5"></i> Mobile: +91 {{precident.contact}}</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Teacher Card 5 -->
-        <div class="bg-white rounded-2xl shadow-lg card-hover transition-all p-5 text-center">
-            <div class="flex justify-center -mt-2">
-                <img src="{{secratory.img.url}}" alt="Math Teacher" 
-                     class="w-28 h-28 md:w-32 md:h-32 rounded-full object-cover border-4 border-amber-400 shadow-md">
-            </div>
-            <div class="mt-4">
-                <h3 class="text-xl font-bold text-gray-800">{{secratory.name}}</h3>
-                <p class="text-amber-600 text-sm font-semibold mt-1">{{secratory.position}}</p>
-                <div class="mt-3 space-y-1 text-gray-600 text-sm text-left">
-                    <p><i class="fas fa-graduation-cap text-blue-600 w-5"></i> {{secratory.qualification}}</p>
-                    <p><i class="fas fa-phone-alt text-green-600 w-5"></i> Mobile: +91 {{secratory.contact}}</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Teacher Card 6 -->
-        <div class="bg-white rounded-2xl shadow-lg card-hover transition-all p-5 text-center">
-            <div class="flex justify-center -mt-2">
-                <img src="{{accountant.img.url}}" alt="Arabic Teacher" 
-                     class="w-28 h-28 md:w-32 md:h-32 rounded-full object-cover border-4 border-amber-400 shadow-md">
-            </div>
-            <div class="mt-4">
-                <h3 class="text-xl font-bold text-gray-800">{{accountant.name}}</h3>
-                <p class="text-amber-600 text-sm font-semibold mt-1">{{accountant.position}}</p>
-                <div class="mt-3 space-y-1 text-gray-600 text-sm text-left">
-                    <p><i class="fas fa-graduation-cap text-blue-600 w-5"></i> {{accountant.qualification}}</p>
-                    <p><i class="fas fa-phone-alt text-green-600 w-5"></i> Mobile: +91 {{accountant.contact}}</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-        <!-- ========== PRINCIPAL LETTER SECTION ========== -->
-        <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-16 border border-amber-100">
-            <div class="grid md:grid-cols-3 gap-0">
-                <!-- Left: Principal Image & Quote -->
-                <div class="bg-blue-900 text-white p-6 md:p-8 flex flex-col items-center justify-center text-center">
-                    <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-amber-400 shadow-lg mb-4">
-                        <img src="{{principal.img.url}}" alt="Principal" class="w-full h-full object-cover">
-                    </div>
-                    <h3 class="text-2xl font-bold">{{principal.qualification}}</h3>
-                    <p class="text-amber-300">Principal, Salua Madrasha</p>
-                    <div class="mt-4 text-sm italic">"Education is the bridge between aspiration and achievement."</div>
-                </div>
-                <!-- Right: Principal Letter Content -->
-                <div class="md:col-span-2 p-6 md:p-8 bg-white">
-                    <div class="flex items-center gap-2 mb-4">
-                        <i class="fas fa-envelope-open-text text-amber-500 text-2xl"></i>
-                        <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Principal's Message</h2>
-                    </div>
-                    <div class="prose prose-lg text-gray-600 space-y-4">
-                        <p>Dear Students, Parents, and Well-wishers,</p>
-                        <p>Assalamu Alaikum. It is my privilege to welcome you to Salua Madrasha Darul Quran — an institution where faith meets knowledge, and character is built alongside curriculum. For over four decades, we have been committed to producing well-rounded individuals who excel not only in academics but also in moral and spiritual values.</p>
-                        <p>Our dedicated team of teachers works tirelessly to provide an environment that nurtures curiosity, discipline, and compassion. We believe in empowering every student with the tools to succeed in this world and the hereafter.</p>
-                        <p>Together, let's build a future rooted in excellence and guided by Islamic principles. I invite you to be part of our growing family.</p>
-                        <p class="mt-4 font-semibold">Warm Regards,<br>Prof. Abdur Rahman<br>Principal</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== NOTICE SECTION ========== -->
-
-       
-        <div class="mb-16">
-            <div class="text-center mb-8">
-                <span class="text-amber-600 font-semibold tracking-wider text-sm"><i class="fas fa-bullhorn mr-1"></i> LATEST UPDATES</span>
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-2">Notice Board </h2>
-                <div class="w-24 h-1 bg-amber-500 mx-auto mt-3 rounded-full"></div>
-            </div>
-
-            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
-                <div class="bg-gradient-to-r from-red-600 to-red-700 px-5 py-3 flex items-center gap-2">
-                    <i class="fas fa-bell text-white text-xl"></i>
-                    <h3 class="text-white font-bold text-lg">Official Notices & Announcements : {{notice.desc}}</h3>
-                </div>
-                 {% for notice in notices %}
-                <div class="notice-scroll p-5">
-                    <div class="border-l-4 border-amber-500 pl-4 mb-5">
-                        <div class="flex justify-between items-start flex-wrap">
-                            <span class="font-bold text-gray-800"> {{notice.title}}</span>
-                            <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full"><i class="far fa-calendar-alt mr-1"></i> {{notice.date}}</span>
-                        </div>
-                        <p class="text-gray-600 text-sm mt-1">{{notice.desc}}</p>
-                    </div>
-                    
-
-                </div>
+    <section class="home-notice" aria-label="Latest announcements">
+        <div class="home-wrap">
+            <strong><i class="fas fa-bullhorn"></i> Latest Notices</strong>
+            <div class="notice-links">
+                {% for notice in notices|slice:":3" %}
+                    <a href="#notice-{{ forloop.counter }}">{{ notice.title }}</a>
+                {% empty %}
+                    <span>No new announcements.</span>
                 {% endfor %}
-                <div class="bg-gray-50 px-5 py-2 text-right border-t">
-                    <a href="#" class="text-blue-700 text-sm font-semibold">View All Notices <i class="fas fa-arrow-right ml-1"></i></a>
+            </div>
+            <a href="#notices">View notices &rarr;</a>
+        </div>
+    </section>
+
+    <!-- =========================================
+         02. HERO / ABOUT MADRASAH
+    ========================================== -->
+
+    <section class="home-hero" id="about">
+
+        <div class="home-wrap">
+
+            {% for about in abouts %}
+
+            <div class="home-hero-row">
+
+                <!-- About Text -->
+
+                <div>
+
+                    <span class="home-kicker">
+                        <i class="fas fa-mosque"></i>
+                        OUR HERITAGE
+                    </span>
+
+                    <h1>
+                        About {{ about.title }}
+                    </h1>
+
+                    <p>
+                        {{ about.desc }}
+                    </p>
+
+                    <p>
+                        Our dedicated faculty and facilities
+                        provide an environment where young
+                        minds flourish spiritually,
+                        intellectually, and socially.
+                    </p>
+
+                    <div class="home-actions">
+
+                        <span class="home-btn pending" aria-disabled="true">Online Admission · Coming Soon</span>
+
+                        <a href="{% url 'about' %}" class="home-btn">Explore Madrasah <i class="fas fa-arrow-right"></i></a>
+
+                    </div>
+
+                </div>
+
+                <!-- Campus Image -->
+
+                <div>
+
+                    {% if about.img %}
+
+                    <button type="button"
+                            class="photo-trigger full-width"
+                            aria-label="Enlarge campus photo">
+
+                        <img
+                            src="{{ about.img.url }}"
+                            alt="Salua Madrasha Campus"
+                            class="home-campus"
+                        >
+
+                    </button>
+
+                    <p class="home-photo-caption">
+
+                        <i class="fas fa-search-plus"></i>
+                        Click on the photo to enlarge
+
+                    </p>
+
+                    {% else %}
+
+                    <div class="home-campus home-fallback">
+
+                        <i class="fas fa-mosque"></i>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="home-hero-row">
+
+                <div>
+
+                    <span class="home-kicker">
+                        WELCOME
+                    </span>
+
+                    <h1>
+                        Salua Madrasha Darul Quran
+                    </h1>
+
+                    <p>
+                        Islamic values and modern education.
+                    </p>
+
+                    <div class="home-actions">
+
+                        <span class="home-btn pending" aria-disabled="true">Online Admission · Coming Soon</span>
+
+                        <a href="{% url 'about' %}" class="home-btn">Explore Madrasah <i class="fas fa-arrow-right"></i></a>
+
+                    </div>
+
+                </div>
+
+                <div class="home-campus home-fallback">
+
+                    <i class="fas fa-mosque"></i>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- =========================================
+         03. WHY CHOOSE US
+    ========================================== -->
+
+    <section class="home-section quick-section" aria-label="Quick services">
+        <div class="home-wrap">
+            <div class="home-heading"><span>Explore</span><h2>Quick Services</h2><div class="home-heading-line"></div></div>
+            <div class="quick-grid">
+                <a href="{% url 'about' %}#staff"><i class="fas fa-users"></i>Staff Information</a>
+                <a href="{% url 'about' %}#authorities"><i class="fas fa-user-tie"></i>Authorities</a>
+                <a href="#notices"><i class="fas fa-bell"></i>Notice Board</a>
+                <a href="#gallery"><i class="fas fa-images"></i>Photo Gallery</a>
+                <span aria-disabled="true"><i class="fas fa-user-plus"></i>Online Admission<small>Coming Soon</small></span>
+                <span aria-disabled="true"><i class="fas fa-graduation-cap"></i>Online Results<small>Coming Soon</small></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section home-features">
+
+        <div class="home-wrap">
+
+            <div class="home-heading">
+
+                <span>OUR EDUCATION</span>
+
+                <h2>
+                    Why Choose Salua Madrasha?
+                </h2>
+
+                <div class="home-heading-line"></div>
+
+            </div>
+
+            <div class="home-grid">
+
+                <!-- Quran & Sunnah -->
+
+                <article class="home-card">
+
+                    <div class="home-feature-icon gold">
+
+                        <i class="fas fa-book-quran"></i>
+
+                    </div>
+
+                    <h3>Quran &amp; Sunnah</h3>
+
+                    <p>
+                        Strong foundation in Islamic studies
+                        with Hifz and Alim programs.
+                    </p>
+
+                </article>
+
+                <!-- Modern Academics -->
+
+                <article class="home-card">
+
+                    <div class="home-feature-icon blue">
+
+                        <i class="fas fa-laptop-code"></i>
+
+                    </div>
+
+                    <h3>Modern Academics</h3>
+
+                    <p>
+                        Aliah Madrasah curriculum, upcoming
+                        computer labs, and STEM education.
+                    </p>
+
+                </article>
+
+                <!-- Character Building -->
+
+                <article class="home-card">
+
+                    <div class="home-feature-icon green">
+
+                        <i class="fas fa-hand-holding-heart"></i>
+
+                    </div>
+
+                    <h3>Character Building</h3>
+
+                    <p>
+                        Moral training, extracurriculars,
+                        and community service.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =========================================
+         04. TEACHERS & AUTHORITIES
+    ========================================== -->
+
+    <section class="home-section" id="teachers">
+        <div class="home-wrap">
+            <div class="team-banner">
+                <i class="fas fa-users" aria-hidden="true"></i>
+                <h2>Meet Our Team</h2>
+                <p>Meet our teaching staff, non-teaching staff and managing authorities.</p>
+                <div class="home-actions">
+                    <a class="home-btn gold" href="{% url 'about' %}#staff">View All Staff</a>
+                    <a class="home-btn team-secondary" href="{% url 'about' %}#authorities">Managing Authorities</a>
                 </div>
             </div>
         </div>
-        
-        <!-- ========== PHOTO GALLERY SECTION ========== -->
-        <div class="mb-16">
-            <div class="text-center mb-8">
-                <span class="text-amber-600 font-semibold tracking-wider text-sm"><i class="fas fa-images mr-1"></i> MEMORIES</span>
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-2">Photo Gallery</h2>
-                <div class="w-24 h-1 bg-amber-500 mx-auto mt-3 rounded-full"></div>
-                <p class="text-gray-500 mt-3">Glimpses of campus life, events & celebrations.</p>
-            </div>
-            
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-5">
-                <!-- gallery image 1 -->
-                 {% for image in images %}
-                <div class="overflow-hidden rounded-xl shadow-md gallery-img cursor-pointer">
-                    <img src="{{image.img.url}}" alt="Gallery 1" class="w-full h-40 md:h-52 object-cover">
+    </section>
+
+    <!-- =========================================
+         05. PRINCIPAL'S MESSAGE
+    ========================================== -->
+
+    {% if principal %}
+
+    <section class="home-section" id="principal-message">
+
+        <div class="home-wrap">
+
+            <div class="home-principal">
+
+                <!-- Principal Profile -->
+
+                <div class="home-principal-profile">
+
+                    {% if principal.img %}
+
+                    <button type="button"
+                            class="photo-trigger"
+                            aria-label="Enlarge principal portrait">
+
+                        <img
+                            src="{{ principal.img.url }}"
+                            alt="{{ principal.name }}"
+                            class="home-principal-photo"
+                            loading="lazy"
+                        >
+
+                    </button>
+
+                    {% else %}
+
+                    <div class="home-principal-photo home-fallback">
+
+                        <i class="fas fa-user"></i>
+
+                    </div>
+
+                    {% endif %}
+
+                    <h3>{{ principal.name }}</h3>
+
+                    <p class="position">
+
+                        Principal, Salua Madrasha
+
+                    </p>
+
+                    {% if principal.qualification %}
+
+                    <p>{{ principal.qualification }}</p>
+
+                    {% endif %}
+
+                    <div class="home-principal-quote">
+
+                        "Education is the bridge between
+                        aspiration and achievement."
+
+                    </div>
+
                 </div>
-                {%endfor%}
-                <!-- gallery image 2 -->
-                
+
+                <!-- Principal Letter -->
+
+                <div class="home-principal-message">
+
+                    <h2>
+
+                        <i class="fas fa-envelope-open-text"></i>
+
+                        Principal's Message
+
+                    </h2>
+
+                    <p>
+                        Dear Students, Parents, and Well-wishers,
+                    </p>
+
+                    <p>
+                        Assalamu Alaikum. It is my privilege
+                        to welcome you to Salua Madrasha
+                        Darul Quran — an institution where
+                        faith meets knowledge, and character
+                        is built alongside curriculum.
+                        For over four decades, we have been
+                        committed to producing well-rounded
+                        individuals who excel not only in
+                        academics but also in moral and
+                        spiritual values.
+                    </p>
+
+                    <p>
+                        Our dedicated team of teachers works
+                        tirelessly to provide an environment
+                        that nurtures curiosity, discipline,
+                        and compassion. We believe in
+                        empowering every student with the
+                        tools to succeed in this world
+                        and the hereafter.
+                    </p>
+
+                    <p>
+                        Together, let's build a future rooted
+                        in excellence and guided by Islamic
+                        principles. I invite you to be part
+                        of our growing family.
+                    </p>
+
+                    <p>
+
+                        Warm Regards,
+
+                        <br>
+
+                        <strong>{{ principal.name }}</strong>
+
+                        <br>
+
+                        Principal
+
+                    </p>
+
+                </div>
+
             </div>
-            <div class="text-center mt-6">
-                <a href="#" class="inline-flex items-center gap-2 text-blue-700 font-semibold border-b-2 border-blue-300 hover:border-blue-700">View Full Gallery <i class="fas fa-arrow-right"></i></a>
-            </div>
+
         </div>
-    </main>
+
+    </section>
+
+    {% endif %}
+
+    <!-- =========================================
+         06. NOTICE BOARD
+    ========================================== -->
+
+    <section class="home-section" id="notices">
+
+        <div class="home-wrap">
+
+            <div class="home-heading">
+
+                <span>
+                    <i class="fas fa-bullhorn"></i>
+                    LATEST UPDATES
+                </span>
+
+                <h2>Notice Board</h2>
+
+                <div class="home-heading-line"></div>
+
+            </div>
+
+            <div class="home-board">
+
+                <div class="home-board-title">
+
+                    <i class="fas fa-bell"></i>
+
+                    Official Notices &amp; Announcements
+
+                </div>
+
+                {% for notice in notices %}
+
+                <article class="home-notice-item" id="notice-{{ forloop.counter }}">
+
+                    <h3>{{ notice.title }}</h3>
+
+                    <time>
+
+                        <i class="far fa-calendar-alt"></i>
+
+                        {{ notice.date }}
+
+                    </time>
+
+                    <p>{{ notice.desc }}</p>
+
+                </article>
+
+                {% empty %}
+
+                <div class="home-empty">
+
+                    <i class="fas fa-bell-slash"></i>
+
+                    <p>
+                        No notices available at the moment.
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =========================================
+         07. PHOTO GALLERY
+    ========================================== -->
+
+    <section class="home-section" id="gallery">
+
+        <div class="home-wrap">
+
+            <div class="home-heading">
+
+                <span>
+                    <i class="fas fa-images"></i>
+                    MEMORIES
+                </span>
+
+                <h2>Photo Gallery</h2>
+
+                <div class="home-heading-line"></div>
+
+                <p>
+                    Glimpses of campus life,
+                    events &amp; celebrations.
+                </p>
+
+                <p class="home-photo-caption">
+
+                    <i class="fas fa-search-plus"></i>
+
+                    Click any photo to view full size
+
+                </p>
+
+            </div>
+
+            <div class="home-gallery">
+
+                {% for image in images %}
+
+                    {% if image.img %}
+
+                    <div class="home-gallery-item">
+
+                        <button
+                            type="button"
+                            class="photo-trigger full-width"
+                            aria-label="Enlarge gallery photo {{ forloop.counter }}"
+                        >
+
+                            <img
+                                src="{{ image.img.url }}"
+                                alt="Campus Gallery Photo {{ forloop.counter }}"
+                                loading="lazy"
+                            >
+
+                            <span
+                                class="home-gallery-overlay"
+                                aria-hidden="true"
+                            >
+
+                                <i class="fas fa-search-plus"></i>
+
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                    {% endif %}
+
+                {% empty %}
+
+                <div class="home-empty">
+
+                    <i class="fas fa-images"></i>
+
+                    <p>
+                        Gallery photos will be available soon.
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =========================================
+         08. FULLSCREEN PHOTO LIGHTBOX
+
+         One lightbox for all images.
+    ========================================== -->
+
+    <dialog
+        class="photo-lightbox"
+        id="photoLightbox"
+        aria-labelledby="photoTitle"
+    >
+
+        <!-- Preview Header -->
+
+        <div class="photo-lightbox-header">
+
+            <h3 id="photoTitle">
+
+                Photo Preview
+
+            </h3>
+
+            <button
+                type="button"
+                class="photo-close-btn"
+                id="photoCloseBtn"
+                aria-label="Close photo preview"
+                title="Close"
+            >
+
+                <i class="fas fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+        <!-- Large Image -->
+
+        <div
+            class="photo-lightbox-body"
+            id="photoLightboxBody"
+        >
+
+            <img
+                id="photoPreview"
+                alt="Full size photo preview"
+            >
+
+        </div>
+
+        <!-- Preview Footer -->
+
+        <div class="photo-lightbox-footer">
+            <div class="photo-nav" id="photoNav" hidden>
+                <button type="button" id="photoPrev" aria-label="Previous gallery photo">&larr; Previous</button>
+                <span id="photoCount" aria-live="polite"></span>
+                <button type="button" id="photoNext" aria-label="Next gallery photo">Next &rarr;</button>
+            </div>
+
+            <i class="fas fa-info-circle"></i>
+
+            Click outside the image or press ESC to close.
+
+        </div>
+
+    </dialog>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        /* =========================================
+           01. PHOTO LIGHTBOX ELEMENTS
+        ========================================= */
+
+        const lightbox = document.getElementById("photoLightbox");
+
+        const preview = document.getElementById("photoPreview");
+
+        const photoTitle = document.getElementById("photoTitle");
+
+        const closeBtn = document.getElementById("photoCloseBtn");
+
+        const lightboxBody = document.getElementById(
+            "photoLightboxBody"
+        );
+
+        const photoTriggers = document.querySelectorAll(
+            ".home-page .photo-trigger"
+        );
+
+        let lastClickedPhoto = null;
+        const gallery = Array.from(document.querySelectorAll('.home-gallery .photo-trigger'));
+        const nav = document.getElementById('photoNav');
+        const prev = document.getElementById('photoPrev');
+        const next = document.getElementById('photoNext');
+        const count = document.getElementById('photoCount');
+        let index = -1;
+        function updateNav() {
+            nav.style.display = index < 0 ? 'none' : 'flex';
+            prev.disabled = index <= 0;
+            next.disabled = index < 0 || index >= gallery.length - 1;
+            count.textContent = `${index + 1} / ${gallery.length}`;
+        }
+        function movePhoto(step) {
+            if (!lightbox.open || index < 0 || !gallery[index + step]) return;
+            index += step;
+            const image = gallery[index].querySelector('img');
+            preview.src = image.currentSrc || image.src;
+            preview.alt = photoTitle.textContent = image.alt;
+            updateNav();
+        }
+        prev.addEventListener('click', () => movePhoto(-1));
+        next.addEventListener('click', () => movePhoto(1));
+        lightbox.addEventListener('keydown', event => {
+            if (event.key === 'ArrowLeft') movePhoto(-1);
+            if (event.key === 'ArrowRight') movePhoto(1);
+        });
+
+        /* =========================================
+           02. OPEN PHOTO PREVIEW
+        ========================================= */
+
+        function openPhoto(image, trigger) {
+
+            if (!image || lightbox.open) {
+                return;
+            }
+
+            lastClickedPhoto = trigger;
+            index = gallery.indexOf(trigger);
+            updateNav();
+
+            preview.src = image.currentSrc || image.src;
+
+            preview.alt = image.alt || "Photo Preview";
+
+            photoTitle.textContent = image.alt || "Photo Preview";
+
+            lightbox.showModal();
+
+            document.body.classList.add("photo-preview-open");
+
+            closeBtn.focus();
+
+        }
+
+        /* =========================================
+           03. CLOSE PHOTO PREVIEW
+        ========================================= */
+
+        function closePhoto() {
+
+            if (lightbox.open) {
+
+                lightbox.close();
+
+            }
+
+        }
+
+        /* =========================================
+           04. CLICK ANY PHOTO
+        ========================================= */
+
+        photoTriggers.forEach(function (trigger) {
+
+            trigger.addEventListener("click", function () {
+
+                const image = trigger.querySelector("img");
+
+                openPhoto(image, trigger);
+
+            });
+
+        });
+
+        /* =========================================
+           05. CLOSE BUTTON
+        ========================================= */
+
+        closeBtn.addEventListener("click", closePhoto);
+
+        /* =========================================
+           06. CLICK OUTSIDE IMAGE TO CLOSE
+        ========================================= */
+
+        lightboxBody.addEventListener("click", function (event) {
+
+            if (event.target === lightboxBody) {
+
+                closePhoto();
+
+            }
+
+        });
+
+        /* =========================================
+           07. ESC KEY TO CLOSE
+        ========================================= */
+
+        lightbox.addEventListener("cancel", function (event) {
+
+            event.preventDefault();
+
+            closePhoto();
+
+        });
+
+        /* =========================================
+           08. RESET AFTER CLOSING
+        ========================================= */
+
+        lightbox.addEventListener("close", function () {
+
+            document.body.classList.remove("photo-preview-open");
+
+            preview.removeAttribute("src");
+
+            preview.alt = "Full size photo preview";
+
+            photoTitle.textContent = "Photo Preview";
+
+            if (lastClickedPhoto) {
+
+                lastClickedPhoto.focus();
+
+            }
+
+            lastClickedPhoto = null;
+
+        });
+
+    });
+
+</script>
 
 {% endblock %}

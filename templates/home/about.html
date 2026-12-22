@@ -1,0 +1,1013 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+About Us | Salua Madrasha Darul Quran
+{% endblock %}
+
+
+{% block extra_head %}
+{{ block.super }}
+
+<style>
+    /* ==================== GLOBAL ==================== */
+
+    .about-page {
+        --primary: #1e3a8a;
+        --dark: #172554;
+        --gold: #f59e0b;
+        --border: #e2e8f0;
+        --muted: #64748b;
+    }
+
+    .about-container {
+        max-width: 1200px;
+        margin: auto;
+        padding: 0 20px;
+    }
+
+    .about-section {
+        padding: 40px 0;
+    }
+
+
+    /* ==================== PAGE HEADER ==================== */
+
+    .about-banner {
+        background: linear-gradient(135deg, #172554, #1e40af);
+        color: white;
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .about-banner h1 {
+        font-size: clamp(28px, 5vw, 42px);
+        font-weight: 800;
+        margin: 0 0 12px;
+    }
+
+    .about-banner p {
+        color: #dbeafe;
+        font-size: 14px;
+    }
+
+    .about-banner a {
+        color: #fbbf24;
+    }
+
+
+    /* ==================== SECTION HEADING ==================== */
+
+    .about-heading {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .about-heading span {
+        color: #b45309;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .about-heading h2 {
+        color: var(--dark);
+        font-size: clamp(24px, 4vw, 32px);
+        font-weight: 800;
+        margin: 8px 0;
+    }
+
+    .about-heading p {
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .heading-line {
+        width: 70px;
+        height: 4px;
+        background: var(--gold);
+        border-radius: 10px;
+        margin: 12px auto;
+    }
+
+
+    /* ==================== TABLE DESIGN ==================== */
+
+    .about-table-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .about-table-title {
+        background: var(--dark);
+        color: white;
+        padding: 16px 20px;
+        font-size: 16px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .about-table-title i {
+        color: #fbbf24;
+    }
+
+    .about-table-scroll {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .about-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .staff-table {
+        min-width: 520px;
+    }
+
+    .authority-table {
+        min-width: 320px;
+    }
+
+    .about-table thead {
+        background: var(--primary);
+        color: white;
+    }
+
+    .about-table th {
+        padding: 16px 12px;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .about-table td {
+        padding: 18px 12px;
+        border: 1px solid var(--border);
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    .about-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+    }
+
+    .about-table tbody tr:hover {
+        background: #eff6ff;
+    }
+
+    .serial-column {
+        width: 10%;
+    }
+
+    .photo-column {
+        width: 30%;
+    }
+
+    .qualification-column {
+        width: 30%;
+    }
+
+    .position-column {
+        width: 30%;
+    }
+
+
+    /* ==================== PROFILE PHOTO ==================== */
+
+    .about-profile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .about-photo-button {
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: zoom-in;
+        border-radius: 10px;
+    }
+
+    .about-profile-photo {
+        display: block;
+        width: 85px;
+        height: 100px;
+        object-fit: cover;
+        border: 3px solid #dbeafe;
+        border-radius: 10px;
+        transition: transform 0.25s ease;
+    }
+
+    .about-photo-button:hover .about-profile-photo {
+        transform: scale(1.05);
+        border-color: var(--gold);
+    }
+
+    .about-profile-fallback {
+        width: 85px;
+        height: 100px;
+        border-radius: 10px;
+        background: #dbeafe;
+        color: var(--primary);
+        display: grid;
+        place-items: center;
+        font-size: 35px;
+    }
+
+    .about-profile-name {
+        color: var(--dark);
+        font-size: 14px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .about-position {
+        display: inline-block;
+        background: #eff6ff;
+        color: var(--primary);
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .about-authority-position {
+        display: inline-block;
+        background: #fef3c7;
+        color: #92400e;
+        padding: 7px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .about-empty {
+        padding: 35px !important;
+        color: var(--muted) !important;
+    }
+
+    .about-empty i {
+        display: block;
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+
+    /* ==================== PHOTO LIGHTBOX ==================== */
+
+    body.about-preview-open {
+        overflow: hidden;
+    }
+
+    .about-lightbox {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: #080808;
+        color: white;
+        overflow: hidden;
+    }
+
+    .about-lightbox:not([open]) {
+        display: none;
+    }
+
+    .about-lightbox[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .about-lightbox::backdrop {
+        background: rgba(0, 0, 0, 0.95);
+    }
+
+    .about-lightbox-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 20px;
+        background: #171717;
+    }
+
+    .about-lightbox-header h3 {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .about-lightbox-close {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border: none;
+        border-radius: 50%;
+        background: #333333;
+        color: white;
+        font-size: 22px;
+        cursor: pointer;
+    }
+
+    .about-lightbox-close:hover {
+        background: #dc2626;
+    }
+
+    .about-lightbox-body {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        cursor: zoom-out;
+    }
+
+    .about-lightbox-body img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 6px;
+        cursor: default;
+    }
+
+    .about-lightbox-footer {
+        padding: 15px;
+        text-align: center;
+        color: #cbd5e1;
+        font-size: 12px;
+        background: #171717;
+    }
+
+
+    /* ==================== RESPONSIVE ==================== */
+
+    @media (max-width: 640px) {
+
+        .about-container {
+            padding: 0 12px;
+        }
+
+        .about-section {
+            padding: 28px 0;
+        }
+
+        .about-banner {
+            padding: 35px 15px;
+        }
+
+        .about-table th,
+        .about-table td {
+            padding: 12px 8px;
+            font-size: 12px;
+        }
+
+        .about-profile-photo,
+        .about-profile-fallback {
+            width: 65px;
+            height: 80px;
+        }
+
+        .about-profile-name {
+            font-size: 12px;
+        }
+
+        .about-position,
+        .about-authority-position {
+            font-size: 11px;
+            padding: 5px 8px;
+        }
+
+        .about-lightbox-body {
+            padding: 8px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .about-profile-photo {
+            transition: none;
+        }
+    }
+
+</style>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="about-page">
+
+
+    <!-- =========================================
+         01. PAGE HEADER
+    ========================================== -->
+
+    <section class="about-banner">
+
+        <h1>About Our Madrasah</h1>
+
+        <p>
+            <a href="/">
+                <i class="fas fa-home"></i>
+                Home
+            </a>
+
+            &nbsp; / &nbsp;
+
+            About Us
+        </p>
+
+    </section>
+
+
+
+    <!-- =========================================
+         02. STAFF INFORMATION
+
+         Columns:
+         SL | Photo & Name | Qualification | Position
+    ========================================== -->
+
+    <section class="about-section" id="staff">
+
+        <div class="about-container">
+
+            <div class="about-heading">
+
+                <span>OUR TEAM</span>
+
+                <h2>Staff Information</h2>
+
+                <div class="heading-line"></div>
+
+                <p>
+                    Teaching &amp; Non-Teaching Staff
+                </p>
+
+            </div>
+
+
+            <div class="about-table-card">
+
+                <div class="about-table-title">
+
+                    <i class="fas fa-chalkboard-user"></i>
+
+                    Staff Members
+
+                </div>
+
+
+                <div class="about-table-scroll">
+
+                    <table class="about-table staff-table">
+
+                        <!-- Table Header -->
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col"
+                                    class="serial-column">
+                                    SL No.
+                                </th>
+
+                                <th scope="col"
+                                    class="photo-column">
+                                    Photo &amp; Name
+                                </th>
+
+                                <th scope="col"
+                                    class="qualification-column">
+                                    Qualification
+                                </th>
+
+                                <th scope="col"
+                                    class="position-column">
+                                    Position
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <!-- Table Body -->
+
+                        <tbody>
+
+                            {% for staff in staffs %}
+
+                            <tr>
+
+                                <!-- Serial Number -->
+
+                                <td>
+
+                                    {{ forloop.counter }}
+
+                                </td>
+
+
+                                <!-- Photo & Name -->
+
+                                <td>
+
+                                    <div class="about-profile">
+
+                                        {% if staff.img %}
+
+                                        <button
+                                            type="button"
+                                            class="about-photo-button"
+                                            aria-label="Enlarge photo of {{ staff.name }}"
+                                        >
+
+                                            <img
+                                                src="{{ staff.img.url }}"
+                                                alt="{{ staff.name }}"
+                                                class="about-profile-photo"
+                                                loading="lazy"
+                                            >
+
+                                        </button>
+
+                                        {% else %}
+
+                                        <div class="about-profile-fallback">
+
+                                            <i class="fas fa-user"></i>
+
+                                        </div>
+
+                                        {% endif %}
+
+
+                                        <div class="about-profile-name">
+
+                                            {{ staff.name }}
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Qualification -->
+
+                                <td>
+
+                                    {{ staff.qualification|default:"—" }}
+
+                                </td>
+
+
+                                <!-- Position -->
+
+                                <td>
+
+                                    <span class="about-position">
+
+                                        {{ staff.position|default:"—" }}
+
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="4"
+                                    class="about-empty">
+
+                                    <i class="fas fa-users"></i>
+
+                                    Staff information will be
+                                    available soon.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================================
+         03. AUTHORITY INFORMATION
+
+         Columns:
+         SL | Photo & Name | Position
+    ========================================== -->
+
+    <section class="about-section" id="authorities">
+
+        <div class="about-container">
+
+            <div class="about-heading">
+
+                <span>OUR MANAGEMENT</span>
+
+                <h2>Managing Authorities</h2>
+
+                <div class="heading-line"></div>
+
+                <p>
+                    Madrasah Managing Committee
+                </p>
+
+            </div>
+
+
+            <div class="about-table-card">
+
+                <div class="about-table-title">
+
+                    <i class="fas fa-users-gear"></i>
+
+                    Authority Members
+
+                </div>
+
+
+                <div class="about-table-scroll">
+
+                    <table class="about-table authority-table">
+
+                        <!-- Table Header -->
+
+                        <thead>
+
+                            <tr>
+
+                                <th scope="col" style="width: 15%;">
+                                    SL No.
+                                </th>
+
+                                <th scope="col" style="width: 45%;">
+                                    Photo &amp; Name
+                                </th>
+
+                                <th scope="col" style="width: 40%;">
+                                    Position
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <!-- Table Body -->
+
+                        <tbody>
+
+                            {% for authority in authorities %}
+
+                            <tr>
+
+                                <!-- Serial Number -->
+
+                                <td>
+
+                                    {{ forloop.counter }}
+
+                                </td>
+
+
+                                <!-- Photo & Name -->
+
+                                <td>
+
+                                    <div class="about-profile">
+
+                                        {% if authority.img %}
+
+                                        <button
+                                            type="button"
+                                            class="about-photo-button"
+                                            aria-label="Enlarge photo of {{ authority.name }}"
+                                        >
+
+                                            <img
+                                                src="{{ authority.img.url }}"
+                                                alt="{{ authority.name }}"
+                                                class="about-profile-photo"
+                                                loading="lazy"
+                                            >
+
+                                        </button>
+
+                                        {% else %}
+
+                                        <div class="about-profile-fallback">
+
+                                            <i class="fas fa-user"></i>
+
+                                        </div>
+
+                                        {% endif %}
+
+
+                                        <div class="about-profile-name">
+
+                                            {{ authority.name }}
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Position -->
+
+                                <td>
+
+                                    <span class="about-authority-position">
+
+                                        {{ authority.position|default:"—" }}
+
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td colspan="3"
+                                    class="about-empty">
+
+                                    <i class="fas fa-users"></i>
+
+                                    Authority information will
+                                    be available soon.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================================
+         04. FULLSCREEN PHOTO PREVIEW
+    ========================================== -->
+
+    <dialog
+        class="about-lightbox"
+        id="aboutLightbox"
+        aria-labelledby="aboutPhotoTitle"
+    >
+
+        <!-- Header -->
+
+        <div class="about-lightbox-header">
+
+            <h3 id="aboutPhotoTitle">
+
+                Photo Preview
+
+            </h3>
+
+            <button
+                type="button"
+                class="about-lightbox-close"
+                id="aboutPhotoClose"
+                aria-label="Close photo preview"
+            >
+
+                <i class="fas fa-xmark"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- Full Size Photo -->
+
+        <div
+            class="about-lightbox-body"
+            id="aboutLightboxBody"
+        >
+
+            <img
+                id="aboutPhotoPreview"
+                alt="Photo preview"
+            >
+
+        </div>
+
+
+        <!-- Footer -->
+
+        <div class="about-lightbox-footer">
+
+            <i class="fas fa-info-circle"></i>
+
+            Click outside the image or press ESC to close.
+
+        </div>
+
+    </dialog>
+
+
+</div>
+
+{% endblock %}
+
+
+
+
+{% block scripts %}
+{{ block.super }}
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        /* ==================== ELEMENTS ==================== */
+
+        const lightbox = document.getElementById(
+            "aboutLightbox"
+        );
+
+        const preview = document.getElementById(
+            "aboutPhotoPreview"
+        );
+
+        const photoTitle = document.getElementById(
+            "aboutPhotoTitle"
+        );
+
+        const closeButton = document.getElementById(
+            "aboutPhotoClose"
+        );
+
+        const lightboxBody = document.getElementById(
+            "aboutLightboxBody"
+        );
+
+        const photoButtons = document.querySelectorAll(
+            ".about-page .about-photo-button"
+        );
+
+        let lastClickedButton = null;
+
+
+        /* ==================== OPEN PHOTO ==================== */
+
+        photoButtons.forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                const image = button.querySelector("img");
+
+                if (!image || lightbox.open) {
+                    return;
+                }
+
+                lastClickedButton = button;
+
+                preview.src = image.currentSrc || image.src;
+
+                preview.alt = image.alt || "Photo Preview";
+
+                photoTitle.textContent =
+                    image.alt || "Photo Preview";
+
+                lightbox.showModal();
+
+                document.body.classList.add(
+                    "about-preview-open"
+                );
+
+                closeButton.focus();
+
+            });
+
+        });
+
+
+        /* ==================== CLOSE PHOTO ==================== */
+
+        function closePhoto() {
+
+            if (lightbox.open) {
+
+                lightbox.close();
+
+            }
+
+        }
+
+        closeButton.addEventListener("click", closePhoto);
+
+
+        /* ==================== OUTSIDE CLICK ==================== */
+
+        lightboxBody.addEventListener("click", function (event) {
+
+            if (event.target === lightboxBody) {
+
+                closePhoto();
+
+            }
+
+        });
+
+
+        /* ==================== ESC KEY ==================== */
+
+        lightbox.addEventListener("cancel", function (event) {
+
+            event.preventDefault();
+
+            closePhoto();
+
+        });
+
+
+        /* ==================== RESET PREVIEW ==================== */
+
+        lightbox.addEventListener("close", function () {
+
+            document.body.classList.remove(
+                "about-preview-open"
+            );
+
+            preview.removeAttribute("src");
+
+            preview.alt = "Photo preview";
+
+            photoTitle.textContent = "Photo Preview";
+
+            if (lastClickedButton) {
+
+                lastClickedButton.focus();
+
+            }
+
+            lastClickedButton = null;
+
+        });
+
+    });
+
+</script>
+
+{% endblock %}

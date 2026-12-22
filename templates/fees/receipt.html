@@ -1,0 +1,811 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Money Receipt - {{ payment.receipt_no }}</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #e5e7eb;
+            color: #1e293b;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* SCREEN TOOLBAR */
+
+        .print-toolbar {
+            max-width: 210mm;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .toolbar-title {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #065f46;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        /* A5 LANDSCAPE RECEIPT */
+
+        /* A4 PORTRAIT RECEIPT */
+
+        .paper {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 25px;
+            padding: 12mm;
+            background: white;
+            box-shadow: 0 3px 20px rgba(0,0,0,.12);
+        }
+
+        .receipt {
+            border: 1.5px solid #065f46;
+            padding: 8mm;
+        }
+
+        /* INSTITUTION HEADER */
+
+        .institution-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            text-align: center;
+            border-bottom: 2px solid #065f46;
+            padding-bottom: 9px;
+        }
+
+        .institution-logo {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .institution-name {
+            font-size: 21px;
+            line-height: 1.2;
+            text-transform: uppercase;
+            color: #064e3b;
+            font-weight: 800;
+        }
+
+        .institution-info {
+            color: #475569;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        /* RECEIPT TITLE */
+
+        .receipt-title {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .receipt-title h2 {
+            font-size: 17px;
+            letter-spacing: 1px;
+            color: #065f46;
+        }
+
+        .receipt-title p {
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        /* RECEIPT INFORMATION */
+
+        .receipt-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 7px 10px;
+            margin-bottom: 10px;
+        }
+
+        .receipt-meta strong {
+            color: #064e3b;
+        }
+
+        /* STUDENT INFORMATION */
+
+        .student-info {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 6px 20px;
+            margin-bottom: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: baseline;
+            gap: 7px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #475569;
+            min-width: 100px;
+            flex-shrink: 0;
+        }
+
+        .info-value {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* PAYMENT TABLE */
+
+        .payment-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 11px;
+        }
+
+        .payment-table th,
+        .payment-table td {
+            border: 1px solid #94a3b8;
+            padding: 7px 8px;
+            overflow-wrap: anywhere;
+        }
+
+        .payment-table th {
+            background: #065f46;
+            color: white;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .payment-table .center {
+            text-align: center;
+        }
+
+        .payment-table .right {
+            text-align: right;
+        }
+
+        .payment-table .total-row td {
+            background: #ecfdf5;
+            font-size: 13px;
+            font-weight: 700;
+            color: #064e3b;
+        }
+
+        /* TOTAL AMOUNT */
+
+        .received-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            padding: 9px 12px;
+            margin-top: 10px;
+        }
+
+        .received-box span {
+            color: #065f46;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .received-box strong {
+            font-size: 20px;
+            color: #064e3b;
+        }
+
+        .remarks {
+            margin-top: 9px;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        /* SIGNATURES */
+
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            margin-top: 28px;
+            padding-top: 5px;
+        }
+
+        .signature-box {
+            width: 170px;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #475569;
+            padding-top: 5px;
+        }
+
+        .receipt-footer {
+            border-top: 1px solid #cbd5e1;
+            padding-top: 7px;
+            margin-top: 13px;
+            text-align: center;
+            color: #64748b;
+            font-size: 9px;
+        }
+
+        /* PRINT SETTINGS */
+
+        @page {
+            size: A5 landscape;
+            margin: 6mm;
+        }
+
+        /* ================= A4 PRINT SETTINGS ================= */
+
+@page {
+    size: A4 portrait;
+    margin: 10mm;
+}
+
+@media print {
+
+    html, body {
+        width: auto;
+        height: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff;
+    }
+
+    body {
+        font-size: 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .print-toolbar {
+        display: none !important;
+    }
+
+    .paper {
+        width: 100%;
+        height: auto;
+        min-height: 0 !important;
+        max-width: none;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff;
+        overflow: visible;
+    }
+
+    .receipt {
+        width: 100%;
+        padding: 8mm;
+        border: 1.5px solid #065f46;
+        box-sizing: border-box;
+    }
+
+    .institution-header {
+        padding-bottom: 12px;
+    }
+
+    .institution-logo {
+        width: 65px;
+        height: 65px;
+    }
+
+    .institution-name {
+        font-size: 22px;
+    }
+
+    .receipt-title {
+        margin: 15px 0;
+    }
+
+    .receipt-title h2 {
+        font-size: 20px;
+    }
+
+    .receipt-meta {
+        padding: 10px 12px;
+        margin-bottom: 15px;
+    }
+
+    .student-info {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 15px;
+        margin-bottom: 18px;
+    }
+
+    .info-label {
+        min-width: 95px;
+    }
+
+    .payment-table {
+        width: 100%;
+        font-size: 12px;
+    }
+
+    .payment-table th,
+    .payment-table td {
+        padding: 10px 8px;
+    }
+
+    .received-box {
+        padding: 12px;
+        margin-top: 15px;
+    }
+
+    .signature-section {
+        margin-top: 50px;
+        padding-top: 10px;
+    }
+
+    .receipt-footer {
+        margin-top: 20px;
+        padding-top: 10px;
+    }
+
+    .institution-header,
+    .receipt-meta,
+    .student-info,
+    .received-box,
+    .signature-section,
+    .receipt-footer {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .payment-table thead {
+        display: table-header-group;
+    }
+
+    .payment-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+
+        @media screen and (max-width: 800px) {
+
+            .print-toolbar {
+                padding: 0 12px;
+            }
+
+            .paper {
+                margin-left: 0;
+                margin-right: 0;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- PRINT TOOLBAR -->
+
+<div class="print-toolbar">
+
+    <div class="toolbar-title">
+
+        Fees Money Receipt
+
+    </div>
+
+    <div class="toolbar-actions">
+
+        <a href="{% url 'student_fee_history' student.pk %}"
+           class="btn btn-secondary">
+
+            Student Fees History
+
+        </a>
+
+        <a href="{% url 'class_fees_collection' %}"
+           class="btn btn-secondary">
+
+            Fees Collection
+
+        </a>
+
+        <button type="button"
+                class="btn btn-primary"
+                onclick="window.print()">
+
+            Print / Save PDF
+
+        </button>
+
+    </div>
+
+</div>
+
+<!-- RECEIPT PAPER -->
+
+<main class="paper">
+
+    <div class="receipt">
+
+        <!-- MADRASAH HEADER -->
+
+        <header class="institution-header">
+
+            {% if madrasah.m_logo %}
+
+                <img src="{{ madrasah.m_logo.url }}"
+                     class="institution-logo"
+                     alt="Madrasah Logo">
+
+            {% endif %}
+
+            <div>
+
+                <h1 class="institution-name">
+
+                    {{ madrasah.m_name|default:"Solua Madrasah Darul Quran" }}
+
+                </h1>
+
+                {% if madrasah.m_ests %}
+
+                    <div class="institution-info">
+
+                        Established: {{ madrasah.m_ests }}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="institution-info">
+
+                    {% if madrasah.m_phone %}
+
+                        Phone: {{ madrasah.m_phone }}
+
+                    {% endif %}
+
+                    {% if madrasah.m_email %}
+
+                        &nbsp; | &nbsp;
+
+                        Email: {{ madrasah.m_email }}
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- TITLE -->
+
+        <section class="receipt-title">
+
+            <h2>MONEY RECEIPT</h2>
+
+            <p>Official Fees Payment Receipt</p>
+
+        </section>
+
+        <!-- RECEIPT DETAILS -->
+
+        <section class="receipt-meta">
+
+            <div>
+
+                <strong>Receipt No:</strong>
+
+                {{ payment.receipt_no }}
+
+            </div>
+
+            <div>
+
+                <strong>Date:</strong>
+
+                {{ payment.payment_date|date:"d/m/Y" }}
+
+            </div>
+
+        </section>
+
+        <!-- STUDENT DETAILS -->
+
+        <section class="student-info">
+
+            <div class="info-row">
+
+                <span class="info-label">Student Name:</span>
+
+                <span class="info-value">
+                    {{ student.full_name }}
+                </span>
+
+            </div>
+
+            <div class="info-row">
+
+                <span class="info-label">Registration No:</span>
+
+                <span class="info-value">
+                    {{ student.registration_no|default:"-" }}
+                </span>
+
+            </div>
+
+            <div class="info-row">
+
+                <span class="info-label">Father's Name:</span>
+
+                <span class="info-value">
+                    {{ student.father_name }}
+                </span>
+
+            </div>
+
+            <div class="info-row">
+
+                <span class="info-label">Admission No:</span>
+
+                <span class="info-value">
+                    {{ student.admission_no|default:"-" }}
+                </span>
+
+            </div>
+
+            <div class="info-row">
+
+                <span class="info-label">Class / Roll:</span>
+
+                <span class="info-value">
+
+                    {% with first_item=items|first %}
+
+                        {{ first_item.monthly_fee.student_class.name }}
+                        /
+                        {{ first_item.monthly_fee.class_roll|default:"-" }}
+
+                    {% endwith %}
+
+                </span>
+
+            </div>
+
+            <div class="info-row">
+
+                <span class="info-label">Payment Method:</span>
+
+                <span class="info-value">
+
+                    {{ payment.get_payment_method_display }}
+
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- PAYMENT PARTICULARS -->
+
+        <table class="payment-table">
+
+            <colgroup>
+                <col style="width:7%">
+                <col style="width:43%">
+                <col style="width:15%">
+                <col style="width:15%">
+                <col style="width:20%">
+            </colgroup>
+
+            <thead>
+
+                <tr>
+
+                    <th class="center">SL</th>
+
+                    <th>Particulars</th>
+
+                    <th>Class</th>
+
+                    <th>Session</th>
+
+                    <th class="right">Amount (₹)</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for item in items %}
+
+                    <tr>
+
+                        <td class="center">
+
+                            {{ forloop.counter }}
+
+                        </td>
+
+                        <td>
+
+                            Monthly Fees —
+
+                            {{ item.monthly_fee.month|date:"F Y" }}
+
+                        </td>
+
+                        <td>
+
+                            {{ item.monthly_fee.student_class.name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ item.monthly_fee.session }}
+
+                        </td>
+
+                        <td class="right">
+
+                            {{ item.amount|floatformat:2 }}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="5" class="center">
+
+                            No payment items found.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                <tr class="total-row">
+
+                    <td colspan="4">
+
+                        TOTAL RECEIVED
+
+                    </td>
+
+                    <td class="right">
+
+                        {{ total_amount|floatformat:2 }}
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <!-- TOTAL RECEIVED -->
+
+        <div class="received-box">
+
+            <span>Total Amount Received</span>
+
+            <strong>
+
+                ₹{{ total_amount|floatformat:2 }}
+
+            </strong>
+
+        </div>
+
+        {% if payment.remarks %}
+
+            <div class="remarks">
+
+                <strong>Remarks:</strong>
+
+                {{ payment.remarks }}
+
+            </div>
+
+        {% endif %}
+
+        <!-- SIGNATURES -->
+
+        <section class="signature-section">
+
+            <div class="signature-box">
+
+                <div class="signature-line">
+
+                    Depositor's Signature
+
+                </div>
+
+            </div>
+
+            <div class="signature-box">
+
+                <div class="signature-line">
+
+                    Authorized Signature
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+
+        <footer class="receipt-footer">
+
+            Computer-generated payment receipt.
+            Please retain this receipt for future reference.
+
+        </footer>
+
+    </div>
+
+</main>
+
+</body>
+</html>

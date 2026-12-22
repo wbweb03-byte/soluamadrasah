@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Issue Transfer Certificate</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-5">
+
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-xl p-6 md:p-8">
+
+        <!-- Header -->
+        <div class="text-center mb-8">
+
+            <div class="w-16 h-16 bg-amber-100 text-amber-600
+                        rounded-full flex items-center justify-center
+                        mx-auto mb-4 text-3xl">
+                &#9888;
+            </div>
+
+            <h1 class="text-2xl font-bold text-slate-800">
+                Issue Transfer Certificate
+            </h1>
+
+            <p class="text-sm text-slate-500 mt-2">
+                Review student information before issuing TC.
+            </p>
+
+        </div>
+
+        <!-- Student Information -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+
+            <div class="flex items-center gap-4 mb-5">
+
+                {% if student.img %}
+                <img src="{{ student.img.url }}"
+                     class="w-20 h-20 rounded-full object-cover border-4 border-white shadow">
+                {% endif %}
+
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800">
+                        {{ student.full_name }}
+                    </h2>
+
+                    <p class="text-sm text-slate-500">
+                        Registration: {{ student.registration_no|default:"N/A" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-2 gap-5 text-sm">
+
+                <div>
+                    <p class="text-slate-500">Father's Name</p>
+                    <p class="font-semibold">{{ student.father_name }}</p>
+                </div>
+
+                <div>
+                    <p class="text-slate-500">Class</p>
+                    <p class="font-semibold">{{ student.student_class.name }}</p>
+                </div>
+
+                <div>
+                    <p class="text-slate-500">Class Roll</p>
+                    <p class="font-semibold">{{ student.class_roll }}</p>
+                </div>
+
+                <div>
+                    <p class="text-slate-500">Academic Session</p>
+                    <p class="font-semibold">{{ student.session }}</p>
+                </div>
+
+                <div>
+                    <p class="text-slate-500">Admission Number</p>
+                    <p class="font-semibold">
+                        {{ student.admission_no|default:"N/A" }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-slate-500">Current Status</p>
+                    <p class="font-semibold text-green-600">
+                        {{ student.get_status_display }}
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Warning -->
+        <div class="bg-amber-50 border border-amber-200
+                    rounded-lg p-4 mt-5 text-sm text-amber-800">
+
+            <strong>Important:</strong>
+
+            After issuing the Transfer Certificate, the student's
+            status will be changed to TC. Please verify all
+            information before proceeding.
+
+        </div>
+
+        <!-- Confirmation Form -->
+        <form method="POST" class="mt-6">
+
+            {% csrf_token %}
+
+            <div class="grid grid-cols-2 gap-4">
+
+                <a href="{% url 'student_list' %}"
+                   class="text-center border border-slate-300
+                          rounded-lg py-3 font-semibold
+                          text-slate-700 hover:bg-slate-100">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="bg-red-600 hover:bg-red-700
+                               text-white rounded-lg py-3 font-semibold">
+                    Confirm & Issue TC
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,787 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Fees Report - Class {{ selected_class.name }}
+        - {{ month|date:"F Y" }}
+    </title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e5e7eb;
+            font-family: Arial, sans-serif;
+            color: #111827;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* SCREEN TOOLBAR */
+
+        .print-toolbar {
+            max-width: 210mm;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-print {
+            background: #065f46;
+            color: white;
+        }
+
+        .btn-back {
+            background: white;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        /* A4 PAPER */
+
+        .paper {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 25px;
+            padding: 12mm;
+            background: white;
+            box-shadow: 0 3px 20px rgba(0,0,0,.12);
+        }
+
+        /* MADRASAH HEADER */
+
+        .institution-header {
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #065f46;
+        }
+
+        .institution-logo {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            margin-bottom: 6px;
+        }
+
+        .institution-name {
+            font-size: 23px;
+            color: #064e3b;
+            text-transform: uppercase;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-bottom: 5px;
+        }
+
+        .institution-info {
+            font-size: 11px;
+            color: #475569;
+            margin-top: 3px;
+        }
+
+        /* REPORT TITLE */
+
+        .report-title {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .report-title h2 {
+            font-size: 17px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+        }
+
+        .report-title p {
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        /* REPORT INFORMATION */
+
+        .report-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 12px;
+            background: #f8fafc;
+        }
+
+        .info-item {
+            font-size: 12px;
+        }
+
+        /* SUMMARY */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .summary-box {
+            text-align: center;
+            border: 1px solid #94a3b8;
+            padding: 10px 5px;
+        }
+
+        .summary-box span {
+            display: block;
+            color: #475569;
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+
+        .summary-box strong {
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        /* PAYMENT STATUS SUMMARY */
+
+        .status-summary {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            border: 1px solid #cbd5e1;
+            padding: 9px 12px;
+            margin-bottom: 15px;
+            font-size: 11px;
+        }
+
+        /* REPORT TABLE */
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 11px;
+        }
+
+        .report-table th,
+        .report-table td {
+            border: 1px solid #94a3b8;
+            padding: 8px 6px;
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+        }
+
+        .report-table th {
+            background: #065f46;
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .report-table tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .right {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .student-name {
+            font-weight: 600;
+        }
+
+        .student-reg {
+            font-size: 9px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        .paid {
+            color: #166534;
+        }
+
+        .unpaid {
+            color: #991b1b;
+        }
+
+        .partial {
+            color: #92400e;
+        }
+
+        .free {
+            color: #0369a1;
+        }
+
+        .total-row td {
+            font-weight: 700;
+            background: #ecfdf5;
+            padding: 10px 6px;
+        }
+
+        .report-note {
+            font-size: 10px;
+            color: #475569;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        /* SIGNATURES */
+
+        .signature-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 45px;
+            padding-top: 10px;
+        }
+
+        .signature-box {
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #334155;
+            padding-top: 7px;
+        }
+
+        /* FOOTER */
+
+        .report-footer {
+            border-top: 1px solid #cbd5e1;
+            margin-top: 25px;
+            padding-top: 9px;
+            font-size: 10px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        /* PRINT SETTINGS */
+
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        @media print {
+
+            html, body {
+                margin: 0;
+                padding: 0;
+                background: white;
+                width: auto;
+                height: auto;
+            }
+
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .print-toolbar {
+                display: none !important;
+            }
+
+            .paper {
+                width: 100%;
+                height: auto;
+                min-height: 0;
+                padding: 0;
+                margin: 0;
+                box-shadow: none;
+                overflow: visible;
+            }
+
+            .institution-header,
+            .report-title,
+            .report-info,
+            .summary-grid,
+            .status-summary {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .report-table thead {
+                display: table-header-group;
+            }
+
+            .report-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .signature-section,
+            .report-footer {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .report-table th {
+                background: #065f46 !important;
+                color: white !important;
+            }
+
+        }
+
+        @media screen and (max-width: 850px) {
+
+            .print-toolbar {
+                padding: 0 12px;
+            }
+
+            .paper {
+                margin-left: 0;
+                margin-right: 0;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- SCREEN ONLY TOOLBAR -->
+
+<div class="print-toolbar">
+
+    <div class="toolbar-title">
+        A4 Monthly Fees Report
+    </div>
+
+    <div class="toolbar-actions">
+
+        <a class="btn btn-back"
+           href="{% url 'monthly_fees_report' %}?student_class={{ selected_class.pk }}&amp;month={{ month|date:'Y-m' }}">
+
+            Back to Report
+
+        </a>
+
+        <button type="button"
+                class="btn btn-print"
+                onclick="window.print()">
+
+            Print / Save PDF
+
+        </button>
+
+    </div>
+
+</div>
+
+<!-- A4 REPORT -->
+
+<main class="paper">
+
+    <!-- MADRASAH INFORMATION -->
+
+    <header class="institution-header">
+
+        {% if madrasah.m_logo %}
+
+            <img src="{{ madrasah.m_logo.url }}"
+                 alt="Madrasah Logo"
+                 class="institution-logo">
+
+        {% endif %}
+
+        <h1 class="institution-name">
+
+            {{ madrasah.m_name|default:"Solua Madrasah Darul Quran" }}
+
+        </h1>
+
+        {% if madrasah.m_ests %}
+
+            <div class="institution-info">
+
+                Established: {{ madrasah.m_ests }}
+
+            </div>
+
+        {% endif %}
+
+        {% if madrasah.m_phone %}
+
+            <div class="institution-info">
+
+                Phone: {{ madrasah.m_phone }}
+
+            </div>
+
+        {% endif %}
+
+        {% if madrasah.m_email %}
+
+            <div class="institution-info">
+
+                Email: {{ madrasah.m_email }}
+
+            </div>
+
+        {% endif %}
+
+    </header>
+
+    <!-- REPORT TITLE -->
+
+    <section class="report-title">
+
+        <h2>Monthly Fees Report</h2>
+
+        <p>
+            Student-wise fees collection and outstanding statement
+        </p>
+
+    </section>
+
+    <!-- REPORT INFORMATION -->
+
+    <section class="report-info">
+
+        <div class="info-item">
+
+            <strong>Class:</strong>
+
+            {{ selected_class.name }}
+
+        </div>
+
+        <div class="info-item">
+
+            <strong>Fee Month:</strong>
+
+            {{ month|date:"F Y" }}
+
+        </div>
+
+        <div class="info-item">
+
+            <strong>Print Date:</strong>
+
+            {{ print_date|date:"d/m/Y" }}
+
+        </div>
+
+    </section>
+
+    <!-- FINANCIAL SUMMARY -->
+
+    <section class="summary-grid">
+
+        <div class="summary-box">
+
+            <span>Total Students</span>
+
+            <strong>{{ total_students|default:0 }}</strong>
+
+        </div>
+
+        <div class="summary-box">
+
+            <span>Total Fees</span>
+
+            <strong>
+                ₹{{ total_fees|floatformat:2 }}
+            </strong>
+
+        </div>
+
+        <div class="summary-box">
+
+            <span>Total Paid</span>
+
+            <strong class="paid">
+                ₹{{ total_paid|floatformat:2 }}
+            </strong>
+
+        </div>
+
+        <div class="summary-box">
+
+            <span>Total Due</span>
+
+            <strong class="unpaid">
+                ₹{{ total_due|floatformat:2 }}
+            </strong>
+
+        </div>
+
+    </section>
+
+    <!-- STUDENT STATUS SUMMARY -->
+
+    <section class="status-summary">
+
+        <div>
+            <strong>Paid:</strong>
+            {{ paid_students|default:0 }}
+        </div>
+
+        <div>
+            <strong>Partial:</strong>
+            {{ partial_students|default:0 }}
+        </div>
+
+        <div>
+            <strong>Unpaid:</strong>
+            {{ unpaid_students|default:0 }}
+        </div>
+
+        <div>
+            <strong>Free:</strong>
+            {{ free_students|default:0 }}
+        </div>
+
+    </section>
+
+    <!-- REPORT TABLE -->
+
+    <table class="report-table">
+
+        <colgroup>
+
+            <col style="width:6%">
+            <col style="width:8%">
+            <col style="width:32%">
+            <col style="width:14%">
+            <col style="width:14%">
+            <col style="width:14%">
+            <col style="width:12%">
+
+        </colgroup>
+
+        <thead>
+
+            <tr>
+                <th>SL</th>
+                <th>Roll</th>
+                <th>Student Name</th>
+                <th>Fees (₹)</th>
+                <th>Paid (₹)</th>
+                <th>Due (₹)</th>
+                <th>Status</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for row in rows %}
+
+                <tr>
+
+                    <td class="center">
+
+                        {{ forloop.counter }}
+
+                    </td>
+
+                    <td class="center">
+
+                        {{ row.fee.class_roll|default:"-" }}
+
+                    </td>
+
+                    <td>
+
+                        <div class="student-name">
+
+                            {{ row.student.full_name }}
+
+                        </div>
+
+                        <div class="student-reg">
+
+                            Reg:
+                            {{ row.student.registration_no|default:"-" }}
+
+                        </div>
+
+                    </td>
+
+                    <td class="right">
+
+                        {{ row.fee.amount|floatformat:2 }}
+
+                    </td>
+
+                    <td class="right paid">
+
+                        {{ row.paid_amount|floatformat:2 }}
+
+                    </td>
+
+                    <td class="right {% if row.due_amount > 0 %}unpaid{% else %}paid{% endif %}">
+
+                        {{ row.due_amount|floatformat:2 }}
+
+                    </td>
+
+                    <td class="center {{ row.status }}">
+
+                        {{ row.status|title }}
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="7"
+                        class="center"
+                        style="padding:20px;">
+
+                        No monthly fee records available.
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            <!-- GRAND TOTAL -->
+
+            <tr class="total-row">
+
+                <td colspan="3">
+
+                    GRAND TOTAL
+
+                </td>
+
+                <td class="right">
+
+                    {{ total_fees|floatformat:2 }}
+
+                </td>
+
+                <td class="right paid">
+
+                    {{ total_paid|floatformat:2 }}
+
+                </td>
+
+                <td class="right unpaid">
+
+                    {{ total_due|floatformat:2 }}
+
+                </td>
+
+                <td></td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    <!-- REPORT NOTE -->
+
+    <section class="report-note">
+
+        <p>
+            <strong>Note:</strong>
+            All amounts are in Indian Rupees (INR).
+        </p>
+
+        <p>
+            This statement represents fees charged for
+            {{ month|date:"F Y" }} and payments allocated
+            to that month as of the report generation date.
+        </p>
+
+    </section>
+
+    <!-- SIGNATURE SECTION -->
+
+    <section class="signature-section">
+
+        <div class="signature-box">
+
+            <div class="signature-line">
+                Prepared By
+            </div>
+
+        </div>
+
+        <div class="signature-box">
+
+            <div class="signature-line">
+                Accountant
+            </div>
+
+        </div>
+
+        <div class="signature-box">
+
+            <div class="signature-line">
+                Head of Institution
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="report-footer">
+
+        {{ madrasah.m_name|default:"Solua Madrasah Darul Quran" }}
+
+        <br>
+
+        Computer-generated monthly fees statement.
+
+    </footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>profile print</title>
+    <style>
+        *{
+            box-sizing:border-box;
+        }
+
+        body{
+            background: #e5e7e5;
+            font-family:Arial, sans-serif;
+
+        }
+
+        .a4-page{
+            width:210mm;
+            min-height:297mm;
+            padding:15mm;
+            margin:20px auto;
+            background: white;
+            box-shadow:0 0 10px #999;
+        }
+
+
+        table {
+    width: 100%;
+    border-collapse: collapse;
+    }
+
+    th, td {
+        border: 1px solid black;
+        padding: 3mm;
+        text-align: center;
+    }
+
+    th {
+        width: 40%;
+    }
+        @page{
+            size:A4;
+            margin:15mm;
+
+        }
+
+        @media print{
+            body{
+                margin: 0;
+                background:white;
+
+            }
+
+            .a4-page{
+                width:100%;
+                min-height:auto;
+                margin:0;
+                padding:0;
+                box-shadow:none;
+            }
+
+            .no-print{
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="a4-page">
+
+    <h1>Student Profile</h1>
+
+   <table>
+    <tr>
+        <th>Student Name</th>
+        <td>Rahim Ahmed</td>
+    </tr>
+
+    <tr>
+        <th>Registration</th>
+        <td>8542001</td>
+    </tr>
+
+    <tr>
+        <th>Class</th>
+        <td>10</td>
+    </tr>
+
+    <tr>
+        <th>Roll</th>
+        <td>15</td>
+    </tr>
+</table>
+
+</div>
+
+<button class="no-print" onclick="window.print()">
+    Print Profile
+</button>
+    
+</body>
+</html>

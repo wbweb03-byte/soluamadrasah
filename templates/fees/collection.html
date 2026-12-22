@@ -1,0 +1,1989 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Class-wise Fees Collection</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+
+        :root {
+            --primary: #065f46;
+            --primary-light: #ecfdf5;
+            --background: #f4f7f6;
+            --white: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #16a34a;
+            --red: #dc2626;
+            --orange: #d97706;
+            --blue: #2563eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        input, select, button, textarea {
+            font: inherit;
+        }
+
+        .container {
+            max-width: 1550px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        /* ================= HEADER ================= */
+
+        .page-header {
+            background: linear-gradient(
+                135deg, #064e3b, #047857
+            );
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,.15);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .page-header h1 {
+            font-size: 25px;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            font-size: 13px;
+            color: #d1fae5;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,.15);
+        }
+
+        /* ================= BUTTONS ================= */
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #047857;
+        }
+
+        .btn-blue {
+            background: #eff6ff;
+            color: var(--blue);
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-blue:hover {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid var(--border);
+        }
+
+        .btn-small {
+            padding: 7px 11px;
+            font-size: 12px;
+        }
+
+        .btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        /* ================= FILTER ================= */
+
+        .filter-panel {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .filter-panel h2 {
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 18px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            color: var(--text);
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px rgba(5,150,105,.1);
+        }
+
+        /* ================= MESSAGES ================= */
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            margin-bottom: 15px;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .notice {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            border-radius: 9px;
+            padding: 15px 18px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .warning-panel {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .warning-panel h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .warning-panel ul {
+            margin: 10px 0 15px 20px;
+        }
+
+        /* ================= STAT CARDS ================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .tone-blue {
+            background: #eff6ff;
+            color: var(--blue);
+        }
+
+        .tone-green {
+            background: #dcfce7;
+            color: var(--green);
+        }
+
+        .tone-red {
+            background: #fee2e2;
+            color: var(--red);
+        }
+
+        .tone-orange {
+            background: #fef3c7;
+            color: var(--orange);
+        }
+
+        .stat-card h3 {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .text-green {
+            color: var(--green);
+        }
+
+        .text-red {
+            color: var(--red);
+        }
+
+        .text-orange {
+            color: var(--orange);
+        }
+
+        /* ================= TOOLBAR ================= */
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* ================= TABLE PANEL ================= */
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+        }
+
+        .panel-header p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: var(--muted);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 190px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            padding: 14px;
+            font-size: 11px;
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .locked-row {
+            background: #fffafa;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .student-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .avatar-placeholder {
+            display: grid;
+            place-items: center;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .student-name {
+            font-weight: 600;
+        }
+
+        .student-reg {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .amount {
+            font-weight: 600;
+        }
+
+        .oldest-month {
+            font-size: 11px;
+            color: var(--red);
+            margin-top: 4px;
+        }
+
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* ================= STATUS ================= */
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-partial {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-unpaid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-free {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .status-locked {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        tfoot td {
+            background: #f0fdf4;
+            font-weight: 700;
+            border-top: 2px solid #bbf7d0;
+        }
+
+        /* ================= PAYMENT MODAL ================= */
+
+        .payment-modal {
+            width: min(480px, calc(100% - 24px));
+            max-height: 90vh;
+            margin: auto;
+            border: none;
+            border-radius: 16px;
+            background: white;
+            color: var(--text);
+            box-shadow: 0 20px 70px rgba(0,0,0,.25);
+            overflow-y: auto;
+        }
+
+        .payment-modal::backdrop {
+            background: rgba(15,23,42,.65);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h2 {
+            font-size: 19px;
+        }
+
+        .close-modal {
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .payment-student {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 18px;
+        }
+
+        .payment-student h3 {
+            font-size: 17px;
+            margin-bottom: 5px;
+        }
+
+        .payment-student p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .payment-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .payment-detail {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .payment-detail span {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .payment-detail strong {
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-body .form-group {
+            margin-bottom: 16px;
+        }
+
+        .amount-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .amount-input-group input {
+            flex: 1;
+            min-width: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .remaining-due {
+            background: #fff7ed;
+            color: #9a3412;
+            padding: 11px 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .modal-footer {
+            padding: 18px 22px;
+            border-top: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .modal-footer .btn {
+            flex: 1;
+        }
+
+        /* ================= EMPTY STATE ================= */
+
+        .empty-state {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 55px 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            display: block;
+            font-size: 38px;
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            color: var(--text);
+            margin-bottom: 7px;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1000px) {
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                padding: 12px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 18px;
+            }
+
+            .page-header h1 {
+                font-size: 20px;
+            }
+
+            .header-icon {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .filter-panel {
+                padding: 15px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-value {
+                font-size: 21px;
+            }
+
+            .toolbar-actions {
+                width: 100%;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .modal-body {
+                padding: 15px;
+            }
+
+            .modal-footer {
+                padding: 15px;
+            }
+
+            .payment-detail {
+                padding: 8px;
+            }
+
+            .payment-detail strong {
+                font-size: 14px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="page-header">
+
+        <div class="header-left">
+
+            <div class="header-icon">
+                <i class="fas fa-coins"></i>
+            </div>
+
+            <div>
+
+                <h1>Class-wise Fees Collection</h1>
+
+                <p>
+                    Manage monthly fees, payments and outstanding dues
+                </p>
+
+            </div>
+
+        </div>
+
+        <a href="{% url 'fees_dashboard' %}"
+           class="back-btn">
+
+            <i class="fas fa-arrow-left"></i>
+            Fees Dashboard
+
+        </a>
+
+    </header>
+
+    <!-- ================= MESSAGES ================= -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message {{ message.tags }}"
+                 role="status">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+    <!-- ================= FILTER ================= -->
+
+    <section class="filter-panel">
+
+        <h2>
+
+            <i class="fas fa-filter"></i>
+            Select Class and Month
+
+        </h2>
+
+        <form method="GET"
+              action="{% url 'class_fees_collection' %}">
+
+            <div class="filter-grid">
+
+                <div class="form-group">
+
+                    <label for="student_class">
+                        Select Class
+                    </label>
+
+                    <select name="student_class"
+                            id="student_class"
+                            class="form-control"
+                            required>
+
+                        <option value="">
+                            -- Select Class --
+                        </option>
+
+                        {% for cls in classes %}
+
+                            <option value="{{ cls.pk }}"
+                                {% if selected_class.pk == cls.pk %}
+                                    selected
+                                {% endif %}>
+
+                                {{ cls.name }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="month">
+                        Select Month
+                    </label>
+
+                    <input type="month"
+                           name="month"
+                           id="month"
+                           value="{{ month|date:'Y-m' }}"
+                           class="form-control"
+                           required>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="fas fa-search"></i>
+                    Load Fees
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- ================= PAYMENT RULE ================= -->
+
+    <div class="notice">
+
+        <i class="fas fa-info-circle"></i>
+
+        <strong>Payment Rule:</strong>
+
+        Previous month's outstanding fees must be cleared
+        before collecting the next month's fees.
+        Partial payments are allowed.
+
+    </div>
+
+    {% if selected_class %}
+
+        <!-- ================= SUMMARY ================= -->
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+
+                <div class="stat-icon tone-blue">
+                    <i class="fas fa-wallet"></i>
+                </div>
+
+                <h3>Monthly Fees</h3>
+
+                <div class="stat-value">
+                    ₹{{ total_fees|floatformat:2 }}
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <div class="stat-icon tone-green">
+                    <i class="fas fa-circle-check"></i>
+                </div>
+
+                <h3>Total Paid</h3>
+
+                <div class="stat-value text-green">
+                    ₹{{ total_paid|floatformat:2 }}
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <div class="stat-icon tone-red">
+                    <i class="fas fa-clock"></i>
+                </div>
+
+                <h3>Current Month Due</h3>
+
+                <div class="stat-value text-red">
+                    ₹{{ total_due|floatformat:2 }}
+                </div>
+
+            </article>
+
+            <article class="stat-card">
+
+                <div class="stat-icon tone-orange">
+                    <i class="fas fa-calendar-xmark"></i>
+                </div>
+
+                <h3>Previous Months Due</h3>
+
+                <div class="stat-value text-orange">
+                    ₹{{ total_previous_due|floatformat:2 }}
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- ================= TOOLBAR ================= -->
+
+        <div class="toolbar">
+
+            <div>
+
+                <strong>
+                    Class {{ selected_class.name }}
+                </strong>
+
+                — {{ month|date:"F Y" }}
+
+            </div>
+
+            <div class="toolbar-actions">
+
+                <form method="POST"
+                      action="{% url 'class_fees_collection' %}"
+                      id="generateForm">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="student_class"
+                           value="{{ selected_class.pk }}">
+
+                    <input type="hidden"
+                           name="month"
+                           value="{{ month|date:'Y-m' }}">
+
+                    <input type="hidden"
+                           name="action"
+                           value="generate">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="fas fa-calendar-plus"></i>
+
+                        Generate Monthly Fees
+
+                    </button>
+
+                </form>
+
+                <a href="{% url 'student_fees_setup' %}?student_class={{ selected_class.pk }}&amp;month={{ month|date:'Y-m' }}"
+                   class="btn btn-secondary">
+
+                    <i class="fas fa-sliders"></i>
+                    Fees Setup
+
+                </a>
+
+                <a href="{% url 'monthly_fees_report' %}?student_class={{ selected_class.pk }}&amp;month={{ month|date:'Y-m' }}"
+                   class="btn btn-blue">
+
+                    <i class="fas fa-file-invoice"></i>
+                    Monthly Report
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- ================= NOT CONFIGURED ================= -->
+
+        {% if not_configured %}
+
+            <section class="warning-panel">
+
+                <h3>
+
+                    <i class="fas fa-triangle-exclamation"></i>
+
+                    Fees Not Configured
+                    ({{ not_configured|length }} Students)
+
+                </h3>
+
+                <p>
+
+                    Configure monthly fees for these students
+                    before generating their fee records.
+
+                </p>
+
+                <ul>
+
+                    {% for student in not_configured %}
+
+                        <li>
+
+                            {{ student.full_name }}
+                            — Roll {{ student.class_roll }}
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+                <a href="{% url 'student_fees_setup' %}?student_class={{ selected_class.pk }}&amp;month={{ month|date:'Y-m' }}"
+                   class="btn btn-primary btn-small">
+
+                    Configure Fees
+
+                </a>
+
+            </section>
+
+        {% endif %}
+
+        <!-- ================= NOT GENERATED ================= -->
+
+        {% if not_generated %}
+
+            <section class="warning-panel">
+
+                <h3>
+
+                    <i class="fas fa-calendar-plus"></i>
+
+                    Monthly Fees Not Generated
+                    ({{ not_generated|length }} Students)
+
+                </h3>
+
+                <p>
+
+                    Click Generate Monthly Fees to create
+                    the missing monthly fee records.
+
+                </p>
+
+                <ul>
+
+                    {% for student in not_generated %}
+
+                        <li>
+
+                            {{ student.full_name }}
+                            — Roll {{ student.class_roll }}
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </section>
+
+        {% endif %}
+
+        <!-- ================= COLLECTION TABLE ================= -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h2>
+
+                        <i class="fas fa-users"></i>
+                        Student Fees Collection
+
+                    </h2>
+
+                    <p>
+
+                        {{ rows|length }} fee records
+                        — {{ month|date:"F Y" }}
+
+                    </p>
+
+                </div>
+
+                <div class="search-box">
+
+                    <i class="fas fa-search"></i>
+
+                    <input type="search"
+                           id="studentSearch"
+                           placeholder="Search student or roll..."
+                           aria-label="Search students">
+
+                </div>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>SL</th>
+
+                            <th>Roll</th>
+
+                            <th>Student Name</th>
+
+                            <th>Monthly Fees</th>
+
+                            <th>Paid</th>
+
+                            <th>Current Due</th>
+
+                            <th>Previous Due</th>
+
+                            <th>Status</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in rows %}
+
+                        <tr class="student-row {% if row.is_locked %}locked-row{% endif %}">
+
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td class="roll-number">
+
+                                {{ row.fee.class_roll|default:"-" }}
+
+                            </td>
+
+                            <td>
+
+                                <div class="student-info">
+
+                                    {% if row.student.img %}
+
+                                        <img src="{{ row.student.img.url }}"
+                                             class="student-avatar"
+                                             alt="Student">
+
+                                    {% else %}
+
+                                        <div class="student-avatar avatar-placeholder">
+
+                                            <i class="fas fa-user"></i>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                    <div>
+
+                                        <div class="student-name">
+
+                                            {{ row.student.full_name }}
+
+                                        </div>
+
+                                        <div class="student-reg">
+
+                                            Reg:
+                                            {{ row.student.registration_no|default:"-" }}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td class="amount">
+
+                                ₹{{ row.fee.amount|floatformat:2 }}
+
+                            </td>
+
+                            <td class="amount text-green">
+
+                                ₹{{ row.paid_amount|floatformat:2 }}
+
+                            </td>
+
+                            <td class="amount {% if row.due_amount > 0 %}text-red{% else %}text-green{% endif %}">
+
+                                ₹{{ row.due_amount|floatformat:2 }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="amount {% if row.previous_due > 0 %}text-red{% endif %}">
+
+                                    ₹{{ row.previous_due|floatformat:2 }}
+
+                                </span>
+
+                                {% if row.is_locked and row.oldest_due %}
+
+                                    <div class="oldest-month">
+
+                                        Oldest:
+                                        {{ row.oldest_due.month|date:"M Y" }}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if row.status == "free" %}
+
+                                    <span class="status status-free">
+
+                                        Free
+
+                                    </span>
+
+                                {% elif row.status == "paid" %}
+
+                                    <span class="status status-paid">
+
+                                        <i class="fas fa-check"></i>
+                                        Paid
+
+                                    </span>
+
+                                {% elif row.is_locked %}
+
+                                    <span class="status status-locked">
+
+                                        <i class="fas fa-lock"></i>
+                                        Locked
+
+                                    </span>
+
+                                {% elif row.status == "partial" %}
+
+                                    <span class="status status-partial">
+
+                                        Partial
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status status-unpaid">
+
+                                        Unpaid
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="row-actions">
+
+                                    {% if row.can_collect %}
+
+                                        <button type="button"
+                                                class="btn btn-primary btn-small collect-btn"
+
+                                                data-action="{% url 'collect_fee' row.fee.pk %}"
+
+                                                data-student="{{ row.student.full_name }}"
+
+                                                data-roll="{{ row.fee.class_roll }}"
+
+                                                data-class="{{ row.fee.student_class.name }}"
+
+                                                data-month="{{ row.fee.month|date:'F Y' }}"
+
+                                                data-amount="{{ row.fee.amount|floatformat:'2u' }}"
+
+                                                data-paid="{{ row.paid_amount|floatformat:'2u' }}"
+
+                                                data-due="{{ row.due_amount|floatformat:'2u' }}">
+
+                                            <i class="fas fa-indian-rupee-sign"></i>
+
+                                            Collect
+
+                                        </button>
+
+                                    {% elif row.is_locked and row.oldest_due and row.due_amount > 0 %}
+
+                                        <a href="{% url 'class_fees_collection' %}?student_class={{ row.oldest_due.student_class_id }}&amp;month={{ row.oldest_due.month|date:'Y-m' }}"
+                                           class="btn btn-secondary btn-small">
+
+                                            <i class="fas fa-lock"></i>
+
+                                            Pay Old Due
+
+                                        </a>
+
+                                    {% endif %}
+
+                                    <a href="{% url 'student_fee_history' row.student.pk %}"
+                                       class="btn btn-blue btn-small"
+                                       title="Student Fees History">
+
+                                        <i class="fas fa-history"></i>
+
+                                        History
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="empty-state">
+
+                                <i class="fas fa-file-invoice"></i>
+
+                                No monthly fee records found.
+
+                                <p>
+
+                                    Complete fees setup and click
+                                    Generate Monthly Fees.
+
+                                </p>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                    {% if rows %}
+
+                    <tfoot>
+
+                        <tr>
+
+                            <td colspan="3">
+
+                                Grand Total
+
+                            </td>
+
+                            <td>
+
+                                ₹{{ total_fees|floatformat:2 }}
+
+                            </td>
+
+                            <td class="text-green">
+
+                                ₹{{ total_paid|floatformat:2 }}
+
+                            </td>
+
+                            <td class="text-red">
+
+                                ₹{{ total_due|floatformat:2 }}
+
+                            </td>
+
+                            <td class="text-orange">
+
+                                ₹{{ total_previous_due|floatformat:2 }}
+
+                            </td>
+
+                            <td colspan="2"></td>
+
+                        </tr>
+
+                    </tfoot>
+
+                    {% endif %}
+
+                </table>
+
+            </div>
+
+        </section>
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <i class="fas fa-school"></i>
+
+            <h3>Select Class and Month</h3>
+
+            <p>
+
+                Select a class and month
+                to manage student fees collection.
+
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <footer class="footer">
+
+        Solua Madrasah Darul Quran
+        | Fees Management System
+
+    </footer>
+
+</div>
+
+<!-- =================================================
+     PAYMENT MODAL
+================================================== -->
+
+<dialog class="payment-modal"
+        id="paymentModal"
+        aria-labelledby="paymentModalTitle">
+
+    <div class="modal-header">
+
+        <h2 id="paymentModalTitle">
+
+            <i class="fas fa-wallet"></i>
+            Collect Student Fees
+
+        </h2>
+
+        <button type="button"
+                class="close-modal"
+                id="closeModal"
+                aria-label="Close payment window">
+
+            &times;
+
+        </button>
+
+    </div>
+
+    <form method="POST"
+          id="paymentForm">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="source"
+               value="collection">
+
+        <div class="modal-body">
+
+            <div class="payment-student">
+
+                <h3 id="modalStudentName">Student Name</h3>
+
+                <p id="modalStudentInfo"></p>
+
+                <p id="modalMonth"></p>
+
+            </div>
+
+            <div class="payment-details">
+
+                <div class="payment-detail">
+
+                    <span>Monthly Fees</span>
+
+                    <strong id="modalTotalFees">₹0.00</strong>
+
+                </div>
+
+                <div class="payment-detail">
+
+                    <span>Already Paid</span>
+
+                    <strong class="text-green"
+                            id="modalPaid">
+
+                        ₹0.00
+
+                    </strong>
+
+                </div>
+
+                <div class="payment-detail">
+
+                    <span>Due Amount</span>
+
+                    <strong class="text-red"
+                            id="modalDue">
+
+                        ₹0.00
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <!-- PAYMENT AMOUNT -->
+
+            <div class="form-group">
+
+                <label for="paymentAmount">
+
+                    Payment Amount (₹)
+
+                </label>
+
+                <div class="amount-input-group">
+
+                    <input type="number"
+                           name="amount"
+                           id="paymentAmount"
+                           class="form-control"
+                           min="0.01"
+                           step="0.01"
+                           required>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="fullPaymentBtn">
+
+                        Full Due
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="remaining-due">
+
+                Remaining Due:
+
+                <span id="remainingDue">₹0.00</span>
+
+            </div>
+
+            <!-- PAYMENT METHOD -->
+
+            <div class="form-group">
+
+                <label for="paymentMethod">
+
+                    Payment Method
+
+                </label>
+
+                <select name="payment_method"
+                        id="paymentMethod"
+                        class="form-control"
+                        required>
+
+                    <option value="cash">Cash</option>
+
+                    <option value="upi">UPI</option>
+
+                    <option value="bank">Bank Transfer</option>
+
+                </select>
+
+            </div>
+
+            <!-- REMARKS -->
+
+            <div class="form-group">
+
+                <label for="remarks">
+
+                    Remarks (Optional)
+
+                </label>
+
+                <textarea name="remarks"
+                          id="remarks"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Enter payment remarks..."></textarea>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button type="submit"
+                    name="print_receipt"
+                    value="0"
+                    class="btn btn-primary">
+
+                <i class="fas fa-save"></i>
+                Save Payment
+
+            </button>
+
+            <button type="submit"
+                    name="print_receipt"
+                    value="1"
+                    class="btn btn-blue">
+
+                <i class="fas fa-print"></i>
+                Save &amp; Receipt
+
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<script>
+
+    // ==========================================
+    // CURRENCY FORMATTER
+    // ==========================================
+
+    const currencyFormatter = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    function formatCurrency(value) {
+
+        return currencyFormatter.format(value);
+
+    }
+
+    // ==========================================
+    // PAYMENT MODAL
+    // ==========================================
+
+    const paymentModal = document.getElementById("paymentModal");
+
+    const paymentForm = document.getElementById("paymentForm");
+
+    const paymentAmount = document.getElementById("paymentAmount");
+
+    const remainingDue = document.getElementById("remainingDue");
+
+    const fullPaymentBtn = document.getElementById("fullPaymentBtn");
+
+    let currentDue = 0;
+
+    let paymentSubmitting = false;
+
+    document.querySelectorAll(".collect-btn").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            paymentForm.reset();
+
+            paymentSubmitting = false;
+
+            paymentForm.action = this.dataset.action;
+
+            currentDue = Number(this.dataset.due);
+
+            if (!Number.isFinite(currentDue) || currentDue <= 0) {
+                alert("Invalid due amount.");
+                return;
+            }
+
+            document.getElementById("modalStudentName")
+                .textContent = this.dataset.student;
+
+            document.getElementById("modalStudentInfo")
+                .textContent =
+                    "Class: " + this.dataset.class +
+                    " | Roll: " + this.dataset.roll;
+
+            document.getElementById("modalMonth")
+                .textContent = "Fee Month: " + this.dataset.month;
+
+            document.getElementById("modalTotalFees")
+                .textContent = formatCurrency(
+                    Number(this.dataset.amount)
+                );
+
+            document.getElementById("modalPaid")
+                .textContent = formatCurrency(
+                    Number(this.dataset.paid)
+                );
+
+            document.getElementById("modalDue")
+                .textContent = formatCurrency(currentDue);
+
+            paymentAmount.max = currentDue.toFixed(2);
+
+            paymentAmount.value = currentDue.toFixed(2);
+
+            paymentAmount.setCustomValidity("");
+
+            updateRemainingDue();
+
+            paymentModal.showModal();
+
+            paymentAmount.focus();
+
+            paymentAmount.select();
+
+        });
+
+    });
+
+    // ==========================================
+    // REMAINING DUE CALCULATION
+    // ==========================================
+
+    function updateRemainingDue() {
+
+        const enteredAmount = Number(paymentAmount.value);
+
+        const duePaise = Math.round(currentDue * 100);
+
+        const enteredPaise = Math.round(enteredAmount * 100);
+
+        const remainingPaise = duePaise - enteredPaise;
+
+        if (!Number.isFinite(enteredAmount) ||
+            enteredAmount < 0 ||
+            enteredPaise > duePaise) {
+
+            paymentAmount.setCustomValidity(
+                "Payment amount cannot exceed the outstanding due."
+            );
+
+            remainingDue.textContent = "Invalid Amount";
+
+            return;
+
+        }
+
+        paymentAmount.setCustomValidity("");
+
+        remainingDue.textContent = formatCurrency(
+            remainingPaise / 100
+        );
+
+    }
+
+    paymentAmount.addEventListener(
+        "input",
+        updateRemainingDue
+    );
+
+    fullPaymentBtn.addEventListener("click", function () {
+
+        paymentAmount.value = currentDue.toFixed(2);
+
+        updateRemainingDue();
+
+    });
+
+    // ==========================================
+    // CLOSE MODAL
+    // ==========================================
+
+    document.getElementById("closeModal")
+        .addEventListener("click", function () {
+
+            paymentModal.close();
+
+        });
+
+    // ==========================================
+    // PAYMENT SUBMISSION
+    // ==========================================
+
+    paymentForm.addEventListener("submit", function (event) {
+
+        if (paymentSubmitting) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        updateRemainingDue();
+
+        if (!this.checkValidity()) {
+
+            event.preventDefault();
+
+            this.reportValidity();
+
+            return;
+
+        }
+
+        const amount = Number(paymentAmount.value);
+
+        const confirmed = confirm(
+            "Confirm payment of " +
+            formatCurrency(amount) +
+            "?"
+        );
+
+        if (!confirmed) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        paymentSubmitting = true;
+
+        // Do not disable the submit buttons here.
+        // Their print_receipt value must reach Django.
+
+    });
+
+    // ==========================================
+    // STUDENT SEARCH
+    // ==========================================
+
+    const studentSearch = document.getElementById("studentSearch");
+
+    if (studentSearch) {
+
+        studentSearch.addEventListener("input", function () {
+
+            const query = this.value.toLowerCase().trim();
+
+            document.querySelectorAll(".student-row")
+                .forEach(row => {
+
+                    const name = row.querySelector(".student-name")
+                        .textContent.toLowerCase();
+
+                    const roll = row.querySelector(".roll-number")
+                        .textContent.toLowerCase();
+
+                    const reg = row.querySelector(".student-reg")
+                        .textContent.toLowerCase();
+
+                    const match =
+                        name.includes(query) ||
+                        roll.includes(query) ||
+                        reg.includes(query);
+
+                    row.style.display = match ? "" : "none";
+
+                });
+
+        });
+
+    }
+
+    // ==========================================
+    // GENERATE CONFIRMATION
+    // ==========================================
+
+    const generateForm = document.getElementById("generateForm");
+
+    if (generateForm) {
+
+        generateForm.addEventListener("submit", function (event) {
+
+            const confirmed = confirm(
+                "Generate missing monthly fee records " +
+                "up to the selected month?"
+            );
+
+            if (!confirmed) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            const button = this.querySelector(
+                'button[type="submit"]'
+            );
+
+            button.disabled = true;
+
+            button.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> Generating...';
+
+        });
+
+    }
+
+</script>
+
+</body>
+
+</html>

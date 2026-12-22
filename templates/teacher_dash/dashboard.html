@@ -1,47 +1,189 @@
-{% extends "student_dash/base.html" %}
 
-{% load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
 
-{% block title %}
-Teacher Dashboard
-{% endblock %}
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-{% block extra_css%}
+    <title>Teacher Dashboard</title>
 
-    <link rel="stylesheet" href="{% static 'css/teacher_dash/dashboard.css'%}">
-{%endblock%}
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
 
-{% block content%}
-    <main class="main">
-        <div class="heading">
-            <h3 id="Htitle"></h3>
+<body class="bg-slate-100">
+
+<header class="bg-emerald-900 text-white p-5">
+
+    <div class="max-w-6xl mx-auto flex flex-wrap
+                justify-between items-center gap-4">
+
+        <h1 class="text-xl font-bold">
+            Teacher Portal
+        </h1>
+
+        <div class="flex items-center gap-4">
+
+            <a href="{% url 'change_password' %}">
+                Change Password
+            </a>
+
+            <form method="POST"
+                  action="{% url 'logout' %}">
+
+                {% csrf_token %}
+
+                <button class="bg-red-600 px-4 py-2 rounded-lg">
+                    Logout
+                </button>
+
+            </form>
+
         </div>
-    <div class="dashboard-container">
-        
-    <div class="card">
-        
-        <h3 class="title">Punching</h3>
 
-        <p>Record teachers' check-in and check-out times quickly and accurately.</p>
-        <button>Pucnh</button>
     </div>
 
-    <div class="card">
-        <h3 class="title">Student Marks</h3>
-        <p>Update examination marks and maintain academic records.</p>
-        <a href="{% url 'student_admit'%}"><button>marksheet</button></a>
+</header>
+
+<main class="max-w-6xl mx-auto p-5 space-y-6">
+
+    <div class="bg-white p-6 rounded-xl shadow
+                flex items-center gap-5">
+
+        {% if teacher.img %}
+
+            <img src="{{ teacher.img.url }}"
+                 class="w-24 h-24 rounded-full object-cover"
+                 alt="Teacher Photo">
+
+        {% endif %}
+
+        <div>
+
+            <p class="text-slate-500">Welcome back,</p>
+
+            <h2 class="text-2xl font-bold">
+                {{ teacher.name }}
+            </h2>
+
+            <p>{{ teacher.position }}</p>
+
+            <p>{{ teacher.qualification }}</p>
+
+        </div>
+
     </div>
 
-    <div class="card">
-        <h3 class="title">Attendance</h3>
-        <p>Track and manage daily student attendance with ease.</p>
-        <button>Attendance</button>
+    <div class="grid sm:grid-cols-2 gap-5">
+
+        <div class="bg-white rounded-xl shadow p-6">
+
+            <p class="text-slate-500">Assigned Classes</p>
+
+            <h2 class="text-3xl font-bold text-emerald-700">
+                {{ total_classes }}
+            </h2>
+
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+
+            <p class="text-slate-500">Assigned Periods</p>
+
+            <h2 class="text-3xl font-bold text-blue-700">
+                {{ total_periods }}
+            </h2>
+
+        </div>
+
     </div>
-</div>
+
+    <div class="bg-white rounded-xl shadow p-6">
+
+        <h2 class="font-bold text-xl mb-4">
+            My Teaching Routine
+        </h2>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left">
+
+                <thead class="bg-slate-100">
+
+                    <tr>
+                        <th class="p-3">Class</th>
+                        <th class="p-3">Subject</th>
+                        <th class="p-3">Period</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for routine in routines %}
+
+                        <tr class="border-b">
+
+                            <td class="p-3">
+                                {{ routine.student_class }}
+                            </td>
+
+                            <td class="p-3">
+                                {{ routine.subject.name }}
+                            </td>
+
+                            <td class="p-3">
+                                {{ routine.period }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="3" class="p-4">
+                                No assigned routine.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6">
+
+        <h2 class="text-xl font-bold mb-4">
+            Latest Notices
+        </h2>
+
+        {% for notice in notices %}
+
+            <div class="border-b py-3">
+
+                <h3 class="font-semibold">
+                    {{ notice.title }}
+                </h3>
+
+                <p>{{ notice.desc }}</p>
+
+            </div>
+
+        {% empty %}
+
+            <p>No notices available.</p>
+
+        {% endfor %}
+
+    </div>
 
 </main>
 
-
-<script src=" {% static 'css/teacher_dash/dashboard.js'%}" ></script>
-
-{%endblock%}
+</body>
+</html>

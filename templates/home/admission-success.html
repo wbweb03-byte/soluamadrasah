@@ -1,0 +1,1418 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}আবেদনপত্র | সলুয়া মাদ্রাসা{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+
+<style>
+
+    /* ==========================================
+       01. GLOBAL STYLE
+    ========================================== */
+
+    .receipt-page {
+        --rc-blue: #1e3a8a;
+        --rc-dark: #172554;
+        --rc-gold: #fbbf24;
+        --rc-border: #cbd5e1;
+
+        background: #f1f5f9;
+        padding: 35px 16px 50px;
+        font-family: "Noto Sans Bengali", sans-serif;
+        color: #1e293b;
+        line-height: 1.7;
+    }
+
+    .receipt-page * {
+        box-sizing: border-box;
+    }
+
+    .rc-wrap {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    /* ==========================================
+       02. SUCCESS MESSAGE
+    ========================================== */
+
+    .rc-success {
+        background: #ffffff;
+        border: 1px solid #bbf7d0;
+        border-radius: 16px;
+        padding: 28px 20px;
+        text-align: center;
+        margin-bottom: 22px;
+    }
+
+    .rc-success-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 65px;
+        height: 65px;
+        background: #dcfce7;
+        color: #15803d;
+        border-radius: 50%;
+        font-size: 30px;
+        margin: 0 auto 15px;
+    }
+
+    .rc-success h1 {
+        font-size: clamp(22px, 4vw, 28px);
+        color: #166534;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .rc-success p {
+        font-size: 14px;
+        color: #475569;
+        margin: 10px 0 0;
+    }
+
+    /* ==========================================
+       03. ACTION BUTTONS
+    ========================================== */
+
+    .rc-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .rc-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border: 1px solid var(--rc-blue);
+        border-radius: 9px;
+        background: var(--rc-blue);
+        color: white;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .rc-btn:hover {
+        background: var(--rc-dark);
+        color: white;
+    }
+
+    .rc-btn-outline {
+        background: white;
+        color: var(--rc-blue);
+    }
+
+    .rc-btn-gold {
+        background: var(--rc-gold);
+        color: var(--rc-dark);
+        border-color: var(--rc-gold);
+    }
+
+    .rc-btn-gold:hover {
+        background: #f59e0b;
+        color: var(--rc-dark);
+    }
+
+    /* ==========================================
+       04. APPLICATION PAPER
+    ========================================== */
+
+    .rc-paper {
+        background: #ffffff;
+        border: 1px solid var(--rc-border);
+        padding: 32px;
+        box-shadow: 0 8px 30px #0f172a0d;
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    /* ==========================================
+       05. INSTITUTION HEADER
+    ========================================== */
+
+    .rc-institution {
+        text-align: center;
+        padding-bottom: 16px;
+        border-bottom: 3px double var(--rc-dark);
+    }
+
+    .rc-institution-icon {
+        font-size: 38px;
+        color: var(--rc-blue);
+        margin-bottom: 8px;
+    }
+
+    .rc-institution h2 {
+        color: var(--rc-dark);
+        font-size: clamp(23px, 4vw, 32px);
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .rc-institution-en {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #334155;
+    }
+
+    .rc-institution-address {
+        font-size: 12px;
+        color: #475569;
+        margin-top: 7px;
+    }
+
+    /* ==========================================
+       06. DOCUMENT TITLE
+    ========================================== */
+
+    .rc-document-title {
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .rc-document-title h3 {
+        display: inline-block;
+        border: 1px solid var(--rc-dark);
+        background: #eff6ff;
+        color: var(--rc-dark);
+        padding: 7px 24px;
+        font-size: 21px;
+        font-weight: 800;
+        border-radius: 4px;
+    }
+
+    .rc-document-title p {
+        font-size: 14px;
+        margin-top: 7px;
+    }
+
+    /* ==========================================
+       07. APPLICATION INFORMATION
+    ========================================== */
+
+    .rc-reference {
+        border: 1px solid var(--rc-border);
+        background: #f8fafc;
+        border-radius: 6px;
+        padding: 14px;
+        margin-bottom: 20px;
+    }
+
+    .rc-reference-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .rc-reference-number {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--rc-dark);
+        overflow-wrap: anywhere;
+        user-select: all;
+    }
+
+    .rc-reference-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--rc-border);
+    }
+
+    .rc-reference-value {
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .rc-status {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .rc-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .rc-approved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .rc-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* ==========================================
+       08. INFORMATION TABLES
+    ========================================== */
+
+    .rc-section {
+        margin-bottom: 18px;
+    }
+
+    .rc-section-title {
+        background: #eaf0fa;
+        color: var(--rc-dark);
+        border-left: 4px solid var(--rc-blue);
+        padding: 7px 12px;
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .rc-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    .rc-table th,
+    .rc-table td {
+        border: 1px solid var(--rc-border);
+        padding: 9px 12px;
+        text-align: left;
+        vertical-align: top;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .rc-table th {
+        width: 37%;
+        background: #f8fafc;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .rc-table td {
+        color: #0f172a;
+        font-weight: 500;
+    }
+
+    /* ==========================================
+       09. DECLARATION
+    ========================================== */
+
+    .rc-declaration {
+        padding: 12px;
+        border: 1px solid var(--rc-border);
+        border-radius: 5px;
+        font-size: 12px;
+        color: #475569;
+        text-align: justify;
+    }
+
+    /* ==========================================
+       10. SIGNATURE AREA
+    ========================================== */
+
+    .rc-signatures {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 65px;
+        margin: 45px 10px 20px;
+    }
+
+    .rc-signature {
+        text-align: center;
+    }
+
+    .rc-signature-line {
+        border-top: 1px solid #334155;
+        margin-bottom: 7px;
+    }
+
+    .rc-signature p {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .rc-signature small {
+        font-size: 11px;
+        color: #64748b;
+    }
+
+    /* ==========================================
+       11. DOCUMENT FOOTER
+    ========================================== */
+
+    .rc-document-footer {
+        border-top: 1px dashed var(--rc-border);
+        padding-top: 12px;
+        text-align: center;
+        font-size: 11px;
+        color: #475569;
+    }
+
+    .rc-important {
+        font-weight: 700;
+        color: #92400e;
+        margin-bottom: 5px;
+    }
+
+    /* ==========================================
+       12. HELP SECTION
+    ========================================== */
+
+    .rc-help {
+        margin-top: 22px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        padding: 20px;
+        border-radius: 12px;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .rc-help h3 {
+        color: var(--rc-dark);
+        font-size: 16px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .rc-help ol {
+        padding-left: 22px;
+        list-style: decimal;
+    }
+
+    .rc-help li {
+        margin-bottom: 5px;
+    }
+
+    .rc-copy-message {
+        text-align: center;
+        font-size: 13px;
+        color: #166534;
+        margin-bottom: 12px;
+    }
+
+    /* ==========================================
+       13. MOBILE RESPONSIVE
+    ========================================== */
+
+    @media (max-width: 600px) {
+
+        .receipt-page {
+            padding: 20px 10px 30px;
+        }
+
+        .rc-paper {
+            padding: 16px;
+        }
+
+        .rc-actions {
+            gap: 8px;
+        }
+
+        .rc-btn {
+            flex: 1 1 140px;
+            padding: 11px 10px;
+            font-size: 13px;
+        }
+
+        .rc-table th,
+        .rc-table td {
+            padding: 7px;
+            font-size: 12px;
+        }
+
+        .rc-table th {
+            width: 40%;
+        }
+
+        .rc-reference-number {
+            font-size: 12px;
+        }
+
+        .rc-signatures {
+            gap: 25px;
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        .rc-document-title h3 {
+            font-size: 18px;
+            padding: 7px 14px;
+        }
+
+    }
+
+    /* ==========================================
+       14. A4 PRINT SETTINGS
+    ========================================== */
+
+    @page { size: A4 portrait; margin: 10mm; }
+
+    @media print {
+        html, body {
+            display: block !important; width: auto !important;
+            height: auto !important; min-height: 0 !important;
+            margin: 0 !important; padding: 0 !important;
+            overflow: visible !important; background: white !important;
+        }
+        /* Remove unrelated layout, including on Ctrl+P in modern browsers. */
+        body:has(#printApplication) > :not(:has(#printApplication)):not(#printApplication),
+        body :has(#printApplication) > :not(:has(#printApplication)):not(#printApplication),
+        .rc-print-hidden, .rc-no-print { display: none !important; }
+        body :has(#printApplication), .rc-print-ancestor, .receipt-page, .rc-wrap {
+            display: block !important; position: static !important;
+            width: auto !important; max-width: none !important;
+            height: auto !important; min-height: 0 !important; max-height: none !important;
+            margin: 0 !important; padding: 0 !important;
+            overflow: visible !important; transform: none !important;
+            background: white !important; border: 0 !important; box-shadow: none !important;
+        }
+        #printApplication {
+            display: block !important; position: static !important;
+            width: 100% !important; max-width: none !important;
+            margin: 0 !important; padding: 0 !important;
+            border: 0 !important; box-shadow: none !important;
+            background: white !important; color: black !important;
+            font-size: 10pt !important; line-height: 1.25 !important;
+            print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        }
+        #printApplication p, #printApplication h2, #printApplication h3 { margin: 0; }
+        .rc-institution { padding-bottom: 2mm; }
+        .rc-institution-icon { display: none; }
+        .rc-institution h2 { font-size: 17pt; line-height: 1.2; }
+        .rc-institution-en { font-size: 9pt; }
+        .rc-institution-address { font-size: 8.5pt; margin-top: 1mm !important; }
+        .rc-document-title { margin: 2mm 0; }
+        .rc-document-title h3 { font-size: 13pt; padding: 1mm 4mm; }
+        .rc-document-title p { font-size: 9pt; margin-top: 1mm !important; }
+        .rc-reference { padding: 1.5mm 2mm; margin-bottom: 2mm; }
+        .rc-reference-label { font-size: 8pt; }
+        .rc-reference-number { font-size: 10pt; }
+        .rc-reference-grid { gap: 2mm; margin-top: 1mm; padding-top: 1mm; }
+        .rc-reference-value, .rc-status { font-size: 9pt; }
+        .rc-status { padding: 0 2mm; }
+        .rc-section { margin-bottom: 1.8mm; }
+        #printApplication .rc-section-title {
+            font-size: 10pt; padding: .8mm 2mm; margin: 0 0 .8mm;
+            break-after: avoid;
+        }
+        .rc-table th, .rc-table td {
+            font-size: 9pt; line-height: 1.25; padding: .8mm 2mm;
+            overflow-wrap: anywhere;
+        }
+        .rc-table th { width: 37%; }
+        .rc-table tr { break-inside: avoid; }
+        .rc-declaration { font-size: 8.5pt; padding: 1.5mm 2mm; break-inside: avoid; }
+        .rc-signatures { margin: 9mm 3mm 2mm; gap: 18mm; break-inside: avoid; }
+        .rc-signature-line { margin-bottom: 1mm; }
+        .rc-signature p, .rc-signature small { font-size: 8.5pt; }
+        .rc-document-footer { padding-top: 1.5mm; font-size: 8pt; break-inside: avoid; }
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="receipt-page" lang="bn">
+
+    <div class="rc-wrap">
+
+        <!-- ==================================
+             01. SUCCESS MESSAGE
+        =================================== -->
+
+        <section class="rc-success rc-no-print">
+
+            <div class="rc-success-icon">
+
+                <i class="fas fa-check"></i>
+
+            </div>
+
+            {% if admin_print %}<h1>আবেদনপত্র প্রিন্ট প্রিভিউ</h1>{% else %}<h1>আপনার আবেদন সফলভাবে জমা হয়েছে</h1>{% endif %}
+
+            <p>
+                অনুগ্রহ করে আবেদনপত্রটি প্রিন্ট অথবা
+                PDF হিসেবে সংরক্ষণ করুন।
+            </p>
+
+            <p>
+                পরবর্তী যোগাযোগের জন্য আবেদন নম্বরটি
+                যত্নসহকারে রাখুন।
+            </p>
+
+        </section>
+
+
+        <!-- ==================================
+             02. ACTION BUTTONS
+        =================================== -->
+
+        <div class="rc-actions rc-no-print">
+
+            <button type="button"
+                    class="rc-btn"
+                    id="rcPrintButton">
+
+                <i class="fas fa-print"></i>
+
+                আবেদনপত্র প্রিন্ট করুন
+
+            </button>
+
+            <button type="button"
+                    class="rc-btn rc-btn-gold"
+                    id="rcPdfButton">
+
+                <i class="fas fa-file-pdf"></i>
+
+                PDF সংরক্ষণ করুন
+
+            </button>
+
+            <button type="button"
+                    class="rc-btn rc-btn-outline"
+                    id="rcCopyButton">
+
+                <i class="fas fa-copy"></i>
+
+                আবেদন নম্বর কপি
+
+            </button>
+
+        </div>
+
+        <p class="rc-copy-message rc-no-print"
+           id="rcCopyMessage"
+           role="status"
+           aria-live="polite"></p>
+
+
+        <!-- ==================================
+             03. PRINTABLE APPLICATION PAPER
+        =================================== -->
+
+        <article class="rc-paper"
+                 id="printApplication">
+
+            <!-- INSTITUTION HEADER -->
+
+            <header class="rc-institution">
+
+                <div class="rc-institution-icon">
+
+                    <i class="fas fa-graduation-cap"></i>
+
+                </div>
+
+                <h2>সলুয়া মাদ্রাসা দারুল কুরআন</h2>
+
+                <div class="rc-institution-en">
+
+                    SOLUA MADRASHA DARUL QURAN
+
+                </div>
+
+                <p class="rc-institution-address">
+
+                    স্থাপিত: ১৯৭৭
+
+                    <br>
+
+                    গ্রাম: সলুয়া, ডাকঘর: বারুইপাড়া,
+
+                    থানা: হরিহরপাড়া,
+
+                    জেলা: মুর্শিদাবাদ, পশ্চিমবঙ্গ।
+
+                    <br>
+
+                    পিন: ৭৪২১৬৫
+
+                </p>
+
+            </header>
+
+
+            <!-- DOCUMENT TITLE -->
+
+            <div class="rc-document-title">
+
+                <h3>অনলাইন ভর্তি আবেদনপত্র</h3>
+
+                <p>
+
+                    শিক্ষাবর্ষ:
+
+                    <strong>{{ application.session }}</strong>
+
+                </p>
+
+            </div>
+
+
+            <!-- APPLICATION REFERENCE -->
+
+            <div class="rc-reference">
+
+                <div class="rc-reference-label">
+
+                    আবেদন নম্বর / Application Number
+
+                </div>
+
+                <div class="rc-reference-number"
+                     id="rcApplicationNumber">
+
+                    {{ application.application_no }}
+
+                </div>
+
+                <div class="rc-reference-grid">
+
+                    <div>
+
+                        <div class="rc-reference-label">
+
+                            আবেদনের তারিখ
+
+                        </div>
+
+                        <div class="rc-reference-value">
+
+                            {{ application.created_at|date:"d-m-Y" }}
+
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <div class="rc-reference-label">
+
+                            আবেদনের বর্তমান অবস্থা
+
+                        </div>
+
+                        {% if application.status == "approved" %}
+
+                            <span class="rc-status rc-approved">
+
+                                অনুমোদিত
+
+                            </span>
+
+                        {% elif application.status == "rejected" %}
+
+                            <span class="rc-status rc-rejected">
+
+                                প্রত্যাখ্যাত
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="rc-status rc-pending">
+
+                                যাচাইয়ের অপেক্ষায়
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 04. PROGRAMME INFORMATION
+            =================================== -->
+
+            <section class="rc-section">
+
+                <h3 class="rc-section-title">
+
+                    ০১. শিক্ষা বিভাগ ও শ্রেণি
+
+                </h3>
+
+                <table class="rc-table">
+
+                    <tbody>
+
+                        <tr>
+
+                            <th scope="row">শিক্ষা বিভাগ</th>
+
+                            <td>
+
+                                {{ application.get_programme_display }}
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">ভর্তির শ্রেণি</th>
+
+                            <td>
+
+                                {{ application.get_admission_class_display }}
+
+                                {% if application.programme == "madrasah" %}
+                                    {% if application.admission_class == "5" %} — আদনা (V)
+                                    {% elif application.admission_class == "6" %} — উলা (VI)
+                                    {% elif application.admission_class == "7" %} — সানিয়া (VII)
+                                    {% elif application.admission_class == "8" %} — সালেসা (VIII)
+                                    {% elif application.admission_class == "9" %} — রাবেয়া (IX)
+                                    {% elif application.admission_class == "10" %} — খামেসা (X)
+                                    {% else %} — শ্রেণি যাচাই প্রয়োজন
+                                    {% endif %}
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- ==================================
+                 05. STUDENT INFORMATION
+            =================================== -->
+
+            <section class="rc-section">
+
+                <h3 class="rc-section-title">
+
+                    ০২. শিক্ষার্থীর ব্যক্তিগত তথ্য
+
+                </h3>
+
+                <table class="rc-table">
+
+                    <tbody>
+
+                        <tr>
+
+                            <th scope="row">
+
+                                শিক্ষার্থীর সম্পূর্ণ নাম
+
+                            </th>
+
+                            <td>{{ application.full_name }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">জন্মতারিখ</th>
+
+                            <td>
+
+                                {{ application.date_of_birth|date:"d-m-Y" }}
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">লিঙ্গ</th>
+
+                            <td>
+
+                                {{ application.get_gender_display }}
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- ==================================
+                 06. GUARDIAN INFORMATION
+            =================================== -->
+
+            <section class="rc-section">
+
+                <h3 class="rc-section-title">
+
+                    ০৩. অভিভাবকের তথ্য
+
+                </h3>
+
+                <table class="rc-table">
+
+                    <tbody>
+
+                        <tr>
+
+                            <th scope="row">পিতার নাম</th>
+
+                            <td>{{ application.father_name }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">মাতার নাম</th>
+
+                            <td>{{ application.mother_name }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">মোবাইল নম্বর</th>
+
+                            <td>{{ application.contact }}</td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- ==================================
+                 07. ADDRESS INFORMATION
+            =================================== -->
+
+            <section class="rc-section">
+
+                <h3 class="rc-section-title">
+
+                    ০৪. বর্তমান ঠিকানা
+
+                </h3>
+
+                <table class="rc-table">
+
+                    <tbody>
+
+                        <tr>
+
+                            <th scope="row">গ্রাম</th>
+
+                            <td>{{ application.village }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">ডাকঘর</th>
+
+                            <td>{{ application.post_office }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">থানা</th>
+
+                            <td>{{ application.police_station }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">জেলা</th>
+
+                            <td>{{ application.district }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">রাজ্য</th>
+
+                            <td>{{ application.state }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">পিন কোড</th>
+
+                            <td>{{ application.pin }}</td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- ==================================
+                 08. PREVIOUS EDUCATION
+            =================================== -->
+
+            <section class="rc-section">
+
+                <h3 class="rc-section-title">
+
+                    ০৫. পূর্ববর্তী শিক্ষার তথ্য
+
+                </h3>
+
+                <table class="rc-table">
+
+                    <tbody>
+
+                        <tr>
+
+                            <th scope="row">
+
+                                পূর্ববর্তী শিক্ষা প্রতিষ্ঠান
+
+                            </th>
+
+                            <td>
+
+                                {{ application.previous_school|default:"প্রযোজ্য নয়" }}
+
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th scope="row">পূর্ববর্তী শ্রেণি</th>
+
+                            <td>
+
+                                {{ application.previous_class|default:"প্রযোজ্য নয়" }}
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+
+            <!-- ==================================
+                 09. GUARDIAN DECLARATION
+            =================================== -->
+
+            <section class="rc-section">
+
+                <h3 class="rc-section-title">
+
+                    ০৬. অভিভাবকের ঘোষণা
+
+                </h3>
+
+                <div class="rc-declaration">
+
+                    আমি ঘোষণা করছি যে, এই আবেদনপত্রে
+                    প্রদত্ত সমস্ত তথ্য আমার জানা মতে
+                    সঠিক। মাদ্রাসা কর্তৃপক্ষের ভর্তি
+                    সংক্রান্ত নিয়মাবলি মেনে চলতে
+                    সম্মত আছি।
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 10. SIGNATURES
+            =================================== -->
+
+            <div class="rc-signatures">
+
+                <div class="rc-signature">
+
+                    <div class="rc-signature-line"></div>
+
+                    <p>অভিভাবকের স্বাক্ষর</p>
+
+                    <small>তারিখ: ....................</small>
+
+                </div>
+
+                <div class="rc-signature">
+
+                    <div class="rc-signature-line"></div>
+
+                    <p>কর্তৃপক্ষের স্বাক্ষর ও সিল</p>
+
+                    <small>শুধুমাত্র কার্যালয়ের ব্যবহারের জন্য</small>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 11. DOCUMENT FOOTER
+            =================================== -->
+
+            <footer class="rc-document-footer">
+
+                <p class="rc-important">
+
+                    বিশেষ দ্রষ্টব্য: এই আবেদনপত্রটি
+                    ভর্তির চূড়ান্ত প্রমাণপত্র নয়।
+
+                </p>
+
+                <p>
+
+                    মাদ্রাসা কর্তৃপক্ষের যাচাই ও
+                    অনুমোদন সাপেক্ষে ভর্তি সম্পন্ন হবে।
+
+                </p>
+
+                <p>
+
+                    কম্পিউটার দ্বারা প্রস্তুতকৃত
+                    অনলাইন আবেদনপত্র।
+
+                </p>
+
+            </footer>
+
+        </article>
+
+
+        <!-- ==================================
+             12. PRINT INSTRUCTIONS
+        =================================== -->
+
+        <section class="rc-help rc-no-print">
+
+            <h3>
+
+                <i class="fas fa-info-circle"></i>
+
+                পরবর্তী করণীয়
+
+            </h3>
+
+            <ol>
+
+                <li>
+
+                    আবেদনপত্রটি A4 কাগজে প্রিন্ট করুন।
+
+                </li>
+
+                <li>
+
+                    PDF সংরক্ষণ করতে Print Window থেকে
+                    Save as PDF নির্বাচন করুন।
+
+                </li>
+
+                <li>
+
+                    আবেদন নম্বরটি ভবিষ্যতের জন্য
+                    সংরক্ষণ করুন।
+
+                </li>
+
+                <li>
+
+                    প্রয়োজন অনুযায়ী অভিভাবকের
+                    স্বাক্ষর করুন।
+
+                </li>
+
+                <li>
+
+                    ভর্তি সংক্রান্ত পরবর্তী নির্দেশের
+                    জন্য মাদ্রাসার কার্যালয়ে
+                    যোগাযোগ করুন।
+
+                </li>
+
+            </ol>
+
+            <div class="rc-actions"
+                 style="margin-top:18px; margin-bottom:0;">
+
+                <a href="{% if admin_print %}{% url 'admission_details' application.application_no %}{% else %}{% url 'blogs' %}{% endif %}"
+                   class="rc-btn rc-btn-outline">
+
+                    <i class="fas fa-home"></i>
+
+                    {% if admin_print %}আবেদনে ফিরে যান{% else %}প্রচ্ছদে ফিরে যান{% endif %}
+
+                </a>
+
+                <a href="{% url 'contact' %}"
+                   class="rc-btn">
+
+                    <i class="fas fa-phone-alt"></i>
+
+                    যোগাযোগ করুন
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+{{ block.super }}
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+        const paper = document.getElementById(
+            "printApplication"
+        );
+
+        const printButton = document.getElementById(
+            "rcPrintButton"
+        );
+
+        const pdfButton = document.getElementById(
+            "rcPdfButton"
+        );
+
+        const copyButton = document.getElementById(
+            "rcCopyButton"
+        );
+
+        const applicationNumber = document.getElementById(
+            "rcApplicationNumber"
+        );
+
+        const copyMessage = document.getElementById(
+            "rcCopyMessage"
+        );
+
+        if (!paper) {
+            return;
+        }
+
+        /* ======================================
+           01. PREPARE PRINT LAYOUT
+        ====================================== */
+
+        function preparePrint() {
+
+            document.body.classList.add(
+                "rc-printing"
+            );
+
+            let current = paper;
+
+            while (
+                current &&
+                current !== document.body
+            ) {
+
+                const parent = current.parentElement;
+
+                if (!parent) {
+                    break;
+                }
+
+                Array.from(parent.children)
+                    .forEach(function (sibling) {
+
+                        if (sibling !== current) {
+
+                            sibling.classList.add(
+                                "rc-print-hidden"
+                            );
+
+                        }
+
+                    });
+
+                parent.classList.add(
+                    "rc-print-ancestor"
+                );
+
+                current = parent;
+
+            }
+
+        }
+
+        /* ======================================
+           02. RESTORE NORMAL PAGE
+        ====================================== */
+
+        function restorePage() {
+
+            document.body.classList.remove(
+                "rc-printing"
+            );
+
+            document.querySelectorAll(
+                ".rc-print-hidden, .rc-print-ancestor"
+            ).forEach(function (element) {
+
+                element.classList.remove(
+                    "rc-print-hidden",
+                    "rc-print-ancestor"
+                );
+
+            });
+
+        }
+
+        window.addEventListener(
+            "beforeprint",
+            preparePrint
+        );
+
+        window.addEventListener(
+            "afterprint",
+            restorePage
+        );
+
+        /* ======================================
+           03. PRINT APPLICATION
+        ====================================== */
+
+        async function printApplication() {
+
+            if (document.fonts && document.fonts.ready) {
+
+                await document.fonts.ready;
+
+            }
+
+            window.print();
+
+        }
+
+        printButton.addEventListener(
+            "click",
+            printApplication
+        );
+
+        /* ======================================
+           04. SAVE AS PDF
+        ====================================== */
+
+        pdfButton.addEventListener(
+            "click",
+            function () {
+
+                copyMessage.textContent =
+                    "Print Window থেকে Save as PDF নির্বাচন করুন।";
+
+                printApplication();
+
+            }
+        );
+
+        /* ======================================
+           05. COPY APPLICATION NUMBER
+        ====================================== */
+
+        copyButton.addEventListener(
+            "click",
+            async function () {
+
+                const number =
+                    applicationNumber.textContent.trim();
+
+                try {
+
+                    await navigator.clipboard.writeText(
+                        number
+                    );
+
+                    copyMessage.textContent =
+                        "আবেদন নম্বর সফলভাবে কপি হয়েছে।";
+
+                    copyButton.innerHTML =
+                        '<i class="fas fa-check"></i> কপি হয়েছে';
+
+                    setTimeout(function () {
+
+                        copyButton.innerHTML =
+                            '<i class="fas fa-copy"></i> আবেদন নম্বর কপি';
+
+                        copyMessage.textContent = "";
+
+                    }, 3000);
+
+                } catch (error) {
+
+                    const selection =
+                        window.getSelection();
+
+                    const range =
+                        document.createRange();
+
+                    range.selectNodeContents(
+                        applicationNumber
+                    );
+
+                    selection.removeAllRanges();
+
+                    selection.addRange(range);
+
+                    copyMessage.textContent =
+                        "আবেদন নম্বরটি নির্বাচন করা হয়েছে। অনুগ্রহ করে কপি করুন।";
+
+                }
+
+            }
+        );
+
+    });
+
+</script>
+
+{% endblock %}

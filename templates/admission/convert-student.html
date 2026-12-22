@@ -1,0 +1,179 @@
+{% extends "admin/base.html" %}
+{% block title %}Convert Application to Student{% endblock %}
+{% block content %}
+<style>
+.cv-page{--blue:#1e40af;--ink:#172554;--line:#dbe3ef;color:#1e293b;font-family:Inter,system-ui,sans-serif;max-width:1200px;margin:auto;padding:24px 16px;box-sizing:border-box}
+.cv-page *{box-sizing:border-box}.cv-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}.cv-head h1{font-size:26px;font-weight:800;margin:0;color:var(--ink)}.cv-muted{font-size:13px;color:#64748b;margin:5px 0}.cv-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border:1px solid #cbd5e1;border-radius:9px;background:white;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}.cv-primary{background:var(--blue);color:white;border-color:var(--blue)}.cv-btn:disabled{opacity:.55;cursor:wait}.cv-banner{background:linear-gradient(115deg,#172554,#1e40af);color:white;border-radius:16px;padding:22px;margin-bottom:20px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.cv-banner h2{font-size:22px;font-weight:800;margin:8px 0}.cv-banner p{margin:4px 0;font-size:13px;overflow-wrap:anywhere}.cv-tag{display:inline-block;background:#dcfce7;color:#166534;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700}.cv-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}.cv-card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:16px;min-width:0}.cv-card h2{font-size:17px;color:var(--ink);font-weight:800;margin:0 0 5px}.cv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.cv-field{min-width:0}.cv-field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.cv-required{color:#b91c1c}.cv-field input:not([type=checkbox]),.cv-field select,.cv-field textarea{display:block;width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font:inherit;font-size:14px}.cv-field input:focus,.cv-field select:focus{outline:2px solid #93c5fd;outline-offset:1px}.cv-field :disabled{background:#f1f5f9!important;color:#475569!important;opacity:1;cursor:not-allowed}.cv-field .errorlist,.cv-errors{color:#991b1b;font-size:13px;margin:6px 0;list-style:none;padding:0}.cv-errors,.cv-alert{padding:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:9px;margin-bottom:16px;color:#991b1b}.cv-note{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:9px;padding:12px;font-size:13px;margin-top:12px}.cv-photo{width:112px;height:132px;border:1px dashed #94a3b8;border-radius:10px;display:grid;place-items:center;background:#f8fafc;overflow:hidden;margin:14px auto;color:#64748b;font-size:12px;text-align:center}.cv-photo img{width:100%;height:100%;object-fit:contain}.cv-photo [hidden]{display:none}.cv-summary{display:grid;gap:12px;margin-top:15px}.cv-summary div{border-bottom:1px solid #e2e8f0;padding-bottom:9px;overflow-wrap:anywhere}.cv-summary small{display:block;color:#64748b;font-size:12px}.cv-summary strong{font-size:14px}.cv-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}.cv-check{display:flex;align-items:flex-start;gap:9px;font-size:13px;margin:14px 0}.cv-check input{margin-top:3px}.cv-side{position:sticky;top:16px}.cv-message{padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;background:#f8fafc}.cv-field .helptext{font-size:12px;color:#64748b}.cv-wide{grid-column:1/-1}@media(max-width:900px){.cv-layout{grid-template-columns:1fr}.cv-side{position:static;grid-row:1}.cv-side .cv-card{margin-bottom:0}}@media(max-width:540px){.cv-grid{grid-template-columns:1fr}.cv-page{padding:14px 8px}.cv-card{padding:15px}.cv-actions .cv-btn{flex:1}.cv-head h1{font-size:21px}}
+</style>
+<div class="cv-page">
+<header class="cv-head"><div><h1>Convert Application to Student</h1><p class="cv-muted">Online Admission / Student Conversion</p></div><a class="cv-btn" href="{% url 'admission_details' application.application_no %}">← Back to Application</a></header>
+{% for message in messages %}<div class="cv-message" role="status">{{ message }}</div>{% endfor %}
+<div class="cv-banner"><div><span class="cv-tag">{{ application.get_status_display }}</span><h2>{{ application.full_name }}</h2><p>Application No: {{ application.application_no }}</p></div><div><p>{{ application.get_programme_display }}</p><p>Session: {{ application.session }}</p><p>Applied: {{ application.created_at|date:"d M Y" }}</p></div></div>
+{% if not mapped_class %}<div class="cv-alert" role="alert">Invalid class mapping. Verify the original application before conversion.</div>{% endif %}
+<form method="post" enctype="multipart/form-data" action="{% url 'admission_convert_student' application.application_no %}" id="cvForm">
+{% csrf_token %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+{% if form.errors %}<div class="cv-errors" role="alert"><strong>Please correct the errors below.</strong>{{ form.non_field_errors }}</div>{% endif %}
+<div class="cv-layout"><div>
+<section class="cv-card"><h2>01. Personal Information</h2><p class="cv-muted">Verify the applicant details and upload a student photograph.</p><div class="cv-grid">
+<div class="cv-field">
+{{ form.full_name.label_tag }}{% if form.full_name.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.full_name }}
+{{ form.full_name.errors }}
+{% if form.full_name.help_text %}<div class="helptext">{{ form.full_name.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field cv-wide">
+{{ form.img.label_tag }}{% if form.img.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.img }}
+{{ form.img.errors }}
+{% if form.img.help_text %}<div class="helptext">{{ form.img.help_text }}</div>{% endif %}
+<p class="cv-muted" id="cvPhotoHint">Select an image. Preview appears in the summary.</p>
+</div>
+<div class="cv-field">
+{{ form.date_of_birth.label_tag }}{% if form.date_of_birth.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.date_of_birth }}
+{{ form.date_of_birth.errors }}
+{% if form.date_of_birth.help_text %}<div class="helptext">{{ form.date_of_birth.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.gender.label_tag }}{% if form.gender.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.gender }}
+{{ form.gender.errors }}
+{% if form.gender.help_text %}<div class="helptext">{{ form.gender.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.blood_group.label_tag }}{% if form.blood_group.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.blood_group }}
+{{ form.blood_group.errors }}
+{% if form.blood_group.help_text %}<div class="helptext">{{ form.blood_group.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.religion.label_tag }}{% if form.religion.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.religion }}
+{{ form.religion.errors }}
+{% if form.religion.help_text %}<div class="helptext">{{ form.religion.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.adhaar_number.label_tag }}{% if form.adhaar_number.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.adhaar_number }}
+{{ form.adhaar_number.errors }}
+{% if form.adhaar_number.help_text %}<div class="helptext">{{ form.adhaar_number.help_text }}</div>{% endif %}
+</div>
+</div></section>
+<section class="cv-card"><h2>02. Guardian Information</h2><p class="cv-muted">Complete the guardian identification details.</p><div class="cv-grid">
+<div class="cv-field">
+{{ form.father_name.label_tag }}{% if form.father_name.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.father_name }}
+{{ form.father_name.errors }}
+{% if form.father_name.help_text %}<div class="helptext">{{ form.father_name.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.mother_name.label_tag }}{% if form.mother_name.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.mother_name }}
+{{ form.mother_name.errors }}
+{% if form.mother_name.help_text %}<div class="helptext">{{ form.mother_name.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.contact.label_tag }}{% if form.contact.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.contact }}
+{{ form.contact.errors }}
+{% if form.contact.help_text %}<div class="helptext">{{ form.contact.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.father_adhaar.label_tag }}{% if form.father_adhaar.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.father_adhaar }}
+{{ form.father_adhaar.errors }}
+{% if form.father_adhaar.help_text %}<div class="helptext">{{ form.father_adhaar.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.father_voter.label_tag }}{% if form.father_voter.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.father_voter }}
+{{ form.father_voter.errors }}
+{% if form.father_voter.help_text %}<div class="helptext">{{ form.father_voter.help_text }}</div>{% endif %}
+</div>
+</div></section>
+<section class="cv-card"><h2>03. Address Information</h2><p class="cv-muted">Verify the current residential address.</p><div class="cv-grid">
+<div class="cv-field">
+{{ form.village.label_tag }}{% if form.village.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.village }}
+{{ form.village.errors }}
+{% if form.village.help_text %}<div class="helptext">{{ form.village.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.post_office.label_tag }}{% if form.post_office.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.post_office }}
+{{ form.post_office.errors }}
+{% if form.post_office.help_text %}<div class="helptext">{{ form.post_office.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.police_station.label_tag }}{% if form.police_station.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.police_station }}
+{{ form.police_station.errors }}
+{% if form.police_station.help_text %}<div class="helptext">{{ form.police_station.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.district.label_tag }}{% if form.district.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.district }}
+{{ form.district.errors }}
+{% if form.district.help_text %}<div class="helptext">{{ form.district.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.state.label_tag }}{% if form.state.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.state }}
+{{ form.state.errors }}
+{% if form.state.help_text %}<div class="helptext">{{ form.state.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.pin.label_tag }}{% if form.pin.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.pin }}
+{{ form.pin.errors }}
+{% if form.pin.help_text %}<div class="helptext">{{ form.pin.help_text }}</div>{% endif %}
+</div>
+</div></section>
+<section class="cv-card"><h2>04. Academic Information</h2><p class="cv-muted">Programme, class and session are locked by the application.</p><div class="cv-grid">
+<div class="cv-field">
+{{ form.programme.label_tag }}{% if form.programme.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.programme }}
+{{ form.programme.errors }}
+{% if form.programme.help_text %}<div class="helptext">{{ form.programme.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.student_class.label_tag }}{% if form.student_class.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.student_class }}
+{{ form.student_class.errors }}
+{% if form.student_class.help_text %}<div class="helptext">{{ form.student_class.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.class_roll.label_tag }}{% if form.class_roll.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.class_roll }}
+{{ form.class_roll.errors }}
+{% if form.class_roll.help_text %}<div class="helptext">{{ form.class_roll.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.previous_class.label_tag }}{% if form.previous_class.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.previous_class }}
+{{ form.previous_class.errors }}
+{% if form.previous_class.help_text %}<div class="helptext">{{ form.previous_class.help_text }}</div>{% endif %}
+</div>
+<div class="cv-field">
+{{ form.session.label_tag }}{% if form.session.field.required %}<span class="cv-required" aria-hidden="true">*</span>{% endif %}
+{{ form.session }}
+{{ form.session.errors }}
+{% if form.session.help_text %}<div class="helptext">{{ form.session.help_text }}</div>{% endif %}
+</div>
+</div></section>
+<section class="cv-card"><h2>05. Final Verification</h2><div class="cv-note">This action creates a Draft Student only. Admission and registration numbers will be assigned according to the existing registration workflow.</div><label class="cv-check"><input type="checkbox" id="cvConfirm" required> I have verified the application, class and supporting documents.</label><div class="cv-actions"><a class="cv-btn" href="{% url 'admission_details' application.application_no %}">Cancel</a><button class="cv-btn cv-primary" id="cvSubmit" type="submit" {% if not mapped_class or application.status != 'approved' or application.student_id %}disabled{% endif %}>Create Draft Student</button></div></section>
+</div><aside class="cv-side"><section class="cv-card"><h2>Student Summary</h2><div class="cv-photo"><span id="cvPlaceholder">Student photo</span><img id="cvPreview" alt="Selected student photograph" hidden></div><div class="cv-summary"><div><small>Student name</small><strong id="cvName">{{ application.full_name }}</strong></div><div><small>Programme</small><strong>{{ application.get_programme_display }}</strong></div><div><small>Class</small><strong>{{ mapped_class.name|default:"Verification required" }}</strong></div><div><small>Session</small><strong>{{ application.session }}</strong></div><div><small>New student status</small><strong>Draft</strong></div></div><div class="cv-note">Review any applications submitted before the class mapping changed. Do not convert an incorrectly mapped application.</div></section></aside></div></form></div>
+<script>
+(function(){
+ const form=document.getElementById('cvForm'); if(!form)return;
+ const photo=form.elements.namedItem('img'), name=form.elements.namedItem('full_name'), preview=document.getElementById('cvPreview'), placeholder=document.getElementById('cvPlaceholder'), hint=document.getElementById('cvPhotoHint'), submit=document.getElementById('cvSubmit');
+ const initiallyDisabled=submit.disabled; let objectUrl=null; let submitting=false;
+ if(name)name.addEventListener('input',()=>{document.getElementById('cvName').textContent=name.value.trim()||'Student name';});
+ if(photo)photo.addEventListener('change',()=>{if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}preview.hidden=true;preview.removeAttribute('src');placeholder.hidden=false;const file=photo.files[0];if(!file)return;objectUrl=URL.createObjectURL(file);preview.onload=()=>{preview.hidden=false;placeholder.hidden=true;hint.textContent='Photograph selected.';};preview.onerror=()=>{preview.hidden=true;placeholder.hidden=false;hint.textContent='Preview unavailable. Verify the selected image.';};preview.src=objectUrl;});
+ form.addEventListener('submit',event=>{if(submitting||initiallyDisabled){event.preventDefault();return;}if(!window.confirm('Create this student as a Draft Student?')){event.preventDefault();return;}submitting=true;submit.disabled=true;submit.textContent='Creating Draft Student…';});
+ window.addEventListener('pageshow',()=>{submitting=false;submit.disabled=initiallyDisabled;submit.textContent='Create Draft Student';});
+ window.addEventListener('pagehide',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
+})();
+</script>
+{% endblock %}

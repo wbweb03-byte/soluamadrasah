@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>priting System</title>
+    <style>
+        @page{
+            size:A4;
+            margin:10mm 15mm 20mm;
+        }
+        @media print{
+            body {
+            margin: 0;
+        }
+                    body *{
+                visibility:hidden;
+    
+            }
+
+            h1{
+                text-align:center;
+
+            }
+
+            .print-area,
+            .print-area *{
+                visibility: visible;
+            }
+
+            .print-area{
+                position: absolute;
+                top:0;
+                left:0;
+                width: 100%;
+
+            }
+
+        }
+      
+    </style>
+</head>
+<body>
+   
+<nav>School Management System</nav>
+
+<div id="student-details" >
+    <h1>Student Details</h1>
+    <p>Name: Rahim</p>
+    <p>Class: 10</p>
+    <p>Roll: 15</p>
+</div>
+
+<button onclick="printSection('student-details')">
+    Print Student Details
+</button>
+
+<div id="fees-details" >
+    <h1>Fees Details</h1>
+    <p>Total Fees: 5000</p>
+    <p>Paid: 3000</p>
+    <p>Due: 2000</p>
+</div>
+
+<button onclick="printSection('fees-details')">
+    Print Fees Details
+</button>
+
+<div id="marksheet" >
+    <h1> Marksheet</h1>
+    <p>Total marks: 190</p>
+    <p>Eng.: 90</p>
+    <p>Bng.: 100</p>
+</div>
+
+<button onclick="printSection('marksheet')">
+    Print Marksheet
+</button>
+
+<select id="orientation" class="no-print">
+    <option value="portrait">Portrait</option>
+    <option value="landscape">Landscape</option>
+</select>
+
+<button onclick="printDocument()" class="no-print">
+    Print Document
+</button>
+
+<style id="print-style"></style>
+
+
+<script>
+    function printSection(sectionId){
+        const section = document.getElementById(sectionId);
+        section.classList.add("print-area");
+
+        window.print();
+
+        section.classList.remove("print-area");
+
+    }
+
+
+    function printDocument() {
+
+    const orientation = document.getElementById("orientation").value;
+
+    const printStyle = document.getElementById("print-style");
+
+    printStyle.textContent = `
+        @page {
+            size: A4 ${orientation};
+            margin: 15mm;
+        }
+    `;
+
+    window.print();
+}
+
+</script>
+</body>
+</html>

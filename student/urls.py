@@ -3,12 +3,34 @@ from . import views
 
 urlpatterns = [
 
+
+
     #dashboard
     path('dashboard/',views.dashboard, name='dashboard'),
     path('pre_dash/',views.pre_dash, name='pre_dash'),
     # login
    
     path('',views.blog_view, name='blogs' ),
+    path('about/', views.about_view, name='about'),
+    path('contact/', views.contact_view, name='contact'),
+    
+# ======================================================
+# ONLINE ADMISSION URLS
+# ======================================================
+
+path(
+    'admission/',
+    views.online_admission_view,
+    name='online_admission'
+),
+
+path(
+    'admission/success/<uuid:application_no>/',
+    views.admission_success_view,
+    name='admission_success'
+),
+
+
     #blog
     path('blog_add/',views.blog_add, name='blog_add' ),
     path('blog_list/',views.blog_list, name='blog_list' ),
@@ -105,5 +127,194 @@ urlpatterns = [
     path('marksheet/<int:student_id>/', views.add_marks, name='mark_add'),
     path("id-card/<int:student_id>/", views.student_id_card,name="student_id_card"),
     path("id-card/bulk/",views.bulk_student_id_cards,name="bulk_student_id_cards"),
+
+
+
+    # Authentication
+
+path(
+    "login/",
+    views.user_login,
+    name="login_view"
+),
+
+path(
+    "logout/",
+    views.user_logout,
+    name="logout"
+),
+
+path(
+    "dashboard/",
+    views.dashboard,
+    name="dashboard"
+),
+
+path(
+    "student_dash/",
+    views.student_dash,
+    name="student_dash"
+),
+
+path(
+    "teacher_dash/",
+    views.teacher_dash,
+    name="teacher_dash"
+),
+
+path(
+    "accounts/create/",
+    views.create_account,
+    name="create_account"
+),
+
+path(
+    "accounts/change-password/",
+    views.change_password,
+    name="change_password"
+),
+
+
+# tc section 
+
+# Transfer Certificate
+
+path(
+    "tc/",
+    views.tc_list,
+    name="tc_list"
+),
+
+path(
+    "tc/issue/<int:student_id>/",
+    views.tc_issue,
+    name="tc_issue"
+),
+
+path(
+    "tc/print/<int:tc_id>/",
+    views.tc_print,
+    name="tc_print"
+),
+
+
+# ======================================================
+# FEES MANAGEMENT URLS
+# ======================================================
+
+path(
+    "fees/dashboard/",
+    views.fees_dashboard,
+    name="fees_dashboard"
+),
+
+path(
+    "fees/setup/",
+    views.student_fees_setup,
+    name="student_fees_setup"
+),
+
+path(
+    "fees/collection/",
+    views.class_fees_collection,
+    name="class_fees_collection"
+),
+
+path(
+    "fees/collect/<int:fee_id>/",
+    views.collect_fee,
+    name="collect_fee"
+),
+
+path(
+    "fees/report/",
+    views.monthly_fees_report,
+    name="monthly_fees_report"
+),
+
+path(
+    "fees/report/print/",
+    views.monthly_fees_report_print,
+    name="monthly_fees_report_print"
+),
+
+path(
+    "fees/student/<int:student_id>/",
+    views.student_fee_history,
+    name="student_fee_history"
+),
+
+path(
+    "fees/receipt/<int:payment_id>/",
+    views.fee_receipt,
+    name="fee_receipt"
+),
+
+path('academics/', views.academics_view, name='academics'),
+
+
+
+
+# ======================================================
+# ADMIN ONLINE ADMISSION MANAGEMENT
+# ======================================================
+
+path(
+
+    'dashboard/admissions/',
+
+    views.admission_dashboard,
+
+    name='admission_dashboard'
+
+),
+
+path(
+
+    'dashboard/admissions/<uuid:application_no>/',
+
+    views.admission_details,
+
+    name='admission_details'
+
+),
+
+path(
+
+    'dashboard/admissions/<uuid:application_no>/status/',
+
+    views.admission_status_update,
+
+    name='admission_status_update'
+
+),
+
+path(
+
+    'dashboard/admissions/<uuid:application_no>/print/',
+
+    views.admission_admin_print,
+
+    name='admission_admin_print'
+
+),
+
+
+# Admission Settings
+
+path(
+    'dashboard/admissions/settings/',
+    views.admission_settings_view,
+    name='admission_settings'
+),
+
+
+# Convert Approved Application to Student
+
+path(
+    'dashboard/admissions/<uuid:application_no>/convert/',
+    views.admission_convert_student,
+    name='admission_convert_student'
+),
 
 ]

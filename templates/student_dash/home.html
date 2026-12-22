@@ -1,105 +1,182 @@
 
-{% extends 'student_dash/base.html' %}
-{%load static %}
-{% block title %}
-Home
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/student_dash/home.css' %}">
-{% endblock %}
-{% block content %}
+    <title>Student Dashboard</title>
 
-    <div id="container">
-            <div id="card">
-                    <div class="content1">
-                        <div class="img">
-                            <img src="stu.jfif" alt="">
-                        </div>
-                    </div>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
 
-                <div class="content3">
-                        <div class="content2">
-                            <div class="title">Personal Information</div>
-                            <div class="info">
-                                <span>Name</span>
-                                <span>Md. Abdullah</span>
-                                <span>Date of Birth</span>
-                                <span>15 Jan 2018</span>
-                                <span>Gender</span>
-                                <span>Male</span>
+<body class="bg-slate-100">
 
-                                <span>Mobile</span>
-                                <span>9876543210</span>
-                            
-                            </div>
-                        </div>
+<header class="bg-emerald-900 text-white p-5">
 
-                <div class="content2">
-                    <div class="title">Academic Information</div>
-                    <div class="info">
-                       <span>Admission No</span>
-                         <span>SMDQ-2026-No-0001</span>
-                          <span>Registration No</span>
-                            <span>STU1977-0001</span>
-                            <span>Class</span>
-                            <span>Class II</span>
-                            <span>Roll No</span>
-                            <span>15</span>
+    <div class="max-w-6xl mx-auto flex flex-wrap
+                justify-between items-center gap-4">
 
+        <h1 class="text-xl font-bold">
+            Student Portal
+        </h1>
 
-                    </div>
-                </div>
+        <div class="flex gap-4 items-center">
 
-                <div class="content2">
-                    <div class="title">Guardian & Address</div>
-                    <div class="info">
-                        <span>Blood Group</span>
-                        <span>B+</span>
+            <a href="{% url 'change_password' %}"
+               class="text-sm">
+                Change Password
+            </a>
 
-                        <span>Father's Name</span>
-                        <span>Md. Rahim</span>
+            <form method="POST"
+                  action="{% url 'logout' %}">
 
-                        <span>Mother's Name</span>
-                        <span>Mrs. Salma</span>
+                {% csrf_token %}
 
-                        <span>Mobile</span>
-                        <span>9876543210</span>
+                <button class="bg-red-600 px-4 py-2 rounded-lg">
+                    Logout
+                </button>
 
-                        <span>Village</span>
-                        <span>Rampur</span>
+            </form>
 
-                        <span>Post Office</span>
-                        <span>Rampur</span>
+        </div>
 
-                        <span>Police Station</span>
-                        <span>Harishchandrapur</span>
+    </div>
 
-                        <span>District</span>
-                        <span>Malda</span>
+</header>
 
-                        <span>State</span>
-                        <span>West Bengal</span>
+<main class="max-w-6xl mx-auto p-5 space-y-6">
 
-                        <span>PIN Code</span>
-                        <span>732125</span>
-                    </div>
+    <div class="bg-white p-6 rounded-xl shadow
+                flex items-center gap-5">
 
-                    
-                </div>
+        {% if student.img %}
 
-                    
-                    <div id="button-box">
-                        <button id="application">Print Application</button>
-                        <button id="repoert">Report card</button>
-                        <button id="admit">Admit card</button>
-                    </div>
+            <img src="{{ student.img.url }}"
+                 class="w-24 h-24 rounded-full object-cover"
+                 alt="Student Photo">
+
+        {% endif %}
+
+        <div>
+
+            <p class="text-slate-500">Welcome back,</p>
+
+            <h2 class="text-2xl font-bold">
+                {{ student.full_name }}
+            </h2>
+
+            <p>Class: {{ student.student_class }}</p>
+
+            <p>Roll: {{ student.class_roll }}</p>
+
+        </div>
+
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-slate-500">Registration No.</p>
+            <h3 class="font-bold text-lg">
+                {{ student.registration_no }}
+            </h3>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-slate-500">Admission No.</p>
+            <h3 class="font-bold text-lg">
+                {{ student.admission_no }}
+            </h3>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-5">
+            <p class="text-slate-500">Academic Session</p>
+            <h3 class="font-bold text-lg">
+                {{ student.session }}
+            </h3>
+        </div>
+
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6">
+
+        <h2 class="font-bold text-xl mb-4">
+            My Class Routine
+        </h2>
+
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-left">
+
+                <thead class="bg-slate-100">
+                    <tr>
+                        <th class="p-3">Period</th>
+                        <th class="p-3">Subject</th>
+                        <th class="p-3">Teacher</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for routine in routines %}
+
+                        <tr class="border-b">
+                            <td class="p-3">{{ routine.period }}</td>
+                            <td class="p-3">{{ routine.subject.name }}</td>
+                            <td class="p-3">{{ routine.teacher.name }}</td>
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="3" class="p-4">
+                                No routine available.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6">
+
+        <h2 class="text-xl font-bold mb-4">
+            Latest Notices
+        </h2>
+
+        {% for notice in notices %}
+
+            <div class="border-b py-3">
+
+                <h3 class="font-semibold">
+                    {{ notice.title }}
+                </h3>
+
+                <p class="text-sm text-slate-500">
+                    {{ notice.date }}
+                </p>
+
+                <p class="mt-2">{{ notice.desc }}</p>
+
             </div>
 
-            
-        </div>
-    
-      
-    
+        {% empty %}
 
-  {% endblock %}
+            <p>No notices available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+</body>
+</html>

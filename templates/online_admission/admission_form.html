@@ -1,0 +1,1053 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Admission | Solua Madrasah</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px #00000010;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #064e3b;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        .header h1 {
+            margin: 8px 0;
+            font-size: 25px;
+        }
+
+        .header p {
+            margin: 7px 0;
+            font-size: 14px;
+        }
+
+        .header h2 {
+            font-size: 19px;
+            margin-bottom: 0;
+        }
+
+        form {
+            padding: 25px;
+        }
+
+        .section {
+            margin-bottom: 28px;
+        }
+
+        .section-title {
+            background: #ecfdf5;
+            color: #065f46;
+            border-left: 4px solid #059669;
+            padding: 12px;
+            font-size: 17px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #059669;
+            box-shadow: 0 0 0 3px #05966915;
+        }
+
+        .photo-section {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .photo-box {
+            width: 110px;
+            height: 135px;
+            border: 2px dashed #94a3b8;
+            border-radius: 7px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: #f8fafc;
+            flex-shrink: 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .help-text {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .declaration {
+            padding: 15px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .declaration input {
+            width: auto;
+            margin-right: 7px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .submit-btn {
+            background: #059669;
+            color: white;
+        }
+
+        .preview-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .print-btn {
+            background: #0f172a;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        /* Printable A4 Application */
+
+        #print-area {
+            display: none;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 12mm;
+            margin: 25px auto;
+            background: white;
+            color: black;
+            box-shadow: 0 3px 15px #00000020;
+            font-size: 12px;
+        }
+
+        .print-header {
+            text-align: center;
+            border-bottom: 2px solid black;
+            padding-bottom: 12px;
+        }
+
+        .print-header h1 {
+            font-size: 23px;
+            margin: 5px 0;
+        }
+
+        .print-header p {
+            margin: 5px 0;
+        }
+
+        .print-heading {
+            text-align: center;
+            font-size: 18px;
+            text-decoration: underline;
+            margin: 18px 0;
+        }
+
+        .print-photo {
+            width: 85px;
+            height: 105px;
+            border: 1px solid black;
+            object-fit: cover;
+            float: right;
+            margin: 0 0 10px 15px;
+        }
+
+        .print-section-title {
+            font-size: 13px;
+            background: #eeeeee;
+            padding: 7px;
+            border: 1px solid #aaa;
+            margin: 13px 0 7px;
+            break-after: avoid;
+        }
+
+        .print-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 20px;
+        }
+
+        .print-field {
+            padding: 8px 0;
+            border-bottom: 1px dotted #aaa;
+            overflow-wrap: anywhere;
+        }
+
+        .signature {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 45px;
+        }
+
+        .signature div {
+            text-align: center;
+            border-top: 1px solid black;
+            width: 140px;
+            padding-top: 7px;
+        }
+
+        .office-use {
+            border: 1px solid #aaa;
+            padding: 12px;
+            margin-top: 20px;
+            line-height: 2.3;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            form {
+                padding: 15px;
+            }
+
+            #print-area {
+                width: 100%;
+                min-height: auto;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .photo-section {
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .print-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        @media print {
+            body {
+                background: white;
+                margin: 0;
+            }
+
+            .container {
+                display: none !important;
+            }
+
+            #print-area {
+                display: block !important;
+                width: 100%;
+                min-height: auto;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .print-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .signature, .office-use {
+                break-inside: avoid;
+            }
+
+            .print-section-title {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <p>Under IPC Trust | Estd. 1977</p>
+        <h1>SOLUA MADRASAH DARUL QURAN</h1>
+        <p>Islamic & General Education</p>
+        <h2>ONLINE ADMISSION FORM</h2>
+    </header>
+
+    <form id="admissionForm"
+          method="POST"
+          enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <!-- 1. Personal Information -->
+
+        <section class="section">
+
+            <h3 class="section-title">
+                01. Personal Information
+            </h3>
+
+            <div class="photo-section">
+
+                <div class="photo-box">
+                    <span id="photoText">Student Photo</span>
+                    <img id="photoPreview" hidden alt="Student photo">
+                </div>
+
+                <div class="form-group">
+                    <label for="img">
+                        Upload Student Photo *
+                    </label>
+
+                    <input type="file"
+                           name="img"
+                           id="img"
+                           accept="image/jpeg,image/png"
+                           required>
+
+                    <span class="help-text">
+                        JPG or PNG | Maximum 2 MB
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text"
+                           name="full_name"
+                           maxlength="200"
+                           placeholder="Enter full name"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date of Birth *</label>
+                    <input type="date"
+                           name="date_of_birth"
+                           id="dob"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender *</label>
+                    <select name="gender" required>
+                        <option value="">Select gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Blood Group</label>
+                    <select name="blood_group">
+                        <option value="">Select blood group</option>
+                        <option>A+</option>
+                        <option>A-</option>
+                        <option>B+</option>
+                        <option>B-</option>
+                        <option>AB+</option>
+                        <option>AB-</option>
+                        <option>O+</option>
+                        <option>O-</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Religion *</label>
+                    <input type="text"
+                           name="religion"
+                           value="Islam"
+                           maxlength="30"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Student Aadhaar Number *</label>
+                    <input type="text"
+                           name="adhaar_number"
+                           maxlength="12"
+                           minlength="12"
+                           inputmode="numeric"
+                           pattern="[0-9]{12}"
+                           placeholder="12 digit Aadhaar"
+                           required>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 2. Guardian Information -->
+
+        <section class="section">
+
+            <h3 class="section-title">
+                02. Guardian Information
+            </h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Father's Name *</label>
+                    <input type="text"
+                           name="father_name"
+                           maxlength="200"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mother's Name *</label>
+                    <input type="text"
+                           name="mother_name"
+                           maxlength="200"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel"
+                           name="contact"
+                           maxlength="10"
+                           pattern="[0-9]{10}"
+                           placeholder="10 digit mobile">
+                </div>
+
+                <div class="form-group">
+                    <label>Father's Aadhaar Number *</label>
+                    <input type="text"
+                           name="father_adhaar"
+                           maxlength="12"
+                           inputmode="numeric"
+                           pattern="[0-9]{12}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Father's Voter ID</label>
+                    <input type="text"
+                           name="father_voter"
+                           maxlength="100">
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. Address Information -->
+
+        <section class="section">
+
+            <h3 class="section-title">
+                03. Address Information
+            </h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Village *</label>
+                    <input type="text"
+                           name="village"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Post Office *</label>
+                    <input type="text"
+                           name="post_office"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Police Station *</label>
+                    <input type="text"
+                           name="police_station"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>District *</label>
+                    <input type="text"
+                           name="district"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>State *</label>
+                    <input type="text"
+                           name="state"
+                           value="West Bengal"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>PIN Code *</label>
+                    <input type="text"
+                           name="pin"
+                           maxlength="6"
+                           inputmode="numeric"
+                           pattern="[0-9]{6}"
+                           required>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. Academic Information -->
+
+        <section class="section">
+
+            <h3 class="section-title">
+                04. Academic Information
+            </h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Admission Class *</label>
+
+                    <select name="student_class" required>
+                        <option value="">Select class</option>
+
+                        {% for cls in classes %}
+                        <option value="{{ cls.id }}">
+                            {{ cls }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Previous Class</label>
+                    <input type="text"
+                           name="previous_class"
+                           maxlength="10">
+                </div>
+
+                <div class="form-group">
+                    <label>Academic Session *</label>
+                    <select name="session" required>
+                        <option value="2026-27">2026-27</option>
+                        <option value="2027-28">2027-28</option>
+                    </select>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Declaration -->
+
+        <div class="declaration">
+            <label>
+                <input type="checkbox"
+                       id="declaration"
+                       required>
+
+                I hereby declare that all the information
+                provided above is correct to the best of
+                my knowledge.
+            </label>
+        </div>
+
+        <div class="buttons">
+
+            <button type="button"
+                    class="preview-btn"
+                    id="previewBtn">
+                Preview Application
+            </button>
+
+            <button type="button"
+                    class="print-btn"
+                    id="printBtn">
+                Print Application
+            </button>
+
+            <button type="reset" class="reset-btn">
+                Reset
+            </button>
+
+            <button type="submit" class="submit-btn">
+                Submit Application
+            </button>
+
+        </div>
+
+    </form>
+</div>
+
+
+<!-- A4 PRINTABLE APPLICATION -->
+
+<div id="print-area">
+
+    <div class="print-header">
+        <p>Under IPC Trust | Estd. 1977</p>
+        <h1>SOLUA MADRASAH DARUL QURAN</h1>
+        <p>Islamic & General Education</p>
+    </div>
+
+    <h2 class="print-heading">ADMISSION APPLICATION</h2>
+
+    <img id="printPhoto" class="print-photo"
+         alt="Student photo">
+
+    <div>
+        <p><strong>Student Name:</strong>
+            <span id="printName"></span>
+        </p>
+
+        <p><strong>Admission Class:</strong>
+            <span id="printClass"></span>
+        </p>
+
+        <p><strong>Session:</strong>
+            <span id="printSession"></span>
+        </p>
+    </div>
+
+    <div style="clear: both;"></div>
+
+    <div id="printDetails"></div>
+
+    <div style="margin-top: 18px; line-height: 1.6;">
+        <strong>Declaration:</strong>
+        I hereby declare that all the information
+        provided in this application is correct.
+    </div>
+
+    <div class="signature">
+        <div>Guardian's Signature</div>
+        <div>Authority Signature</div>
+    </div>
+
+    <div class="office-use">
+        <strong>FOR OFFICE USE ONLY</strong>
+        <br>
+        Admission No: ______________________
+        <br>
+        Registration No: ___________________
+        <br>
+        Class Roll: __________
+        Admission Date: ______________
+        <br>
+        Status: ___________________________
+    </div>
+
+    <p style="text-align:center; font-size:10px;">
+        Application only — Not proof of confirmed admission.
+    </p>
+
+    <div class="buttons no-print">
+        <button class="print-btn" id="finalPrintBtn">
+            Print / Save PDF
+        </button>
+
+        <button class="reset-btn" id="closePreviewBtn">
+            Close Preview
+        </button>
+    </div>
+
+</div>
+
+
+<script>
+
+    const form = document.getElementById("admissionForm");
+
+    const imageInput = document.getElementById("img");
+    const photoPreview = document.getElementById("photoPreview");
+    const photoText = document.getElementById("photoText");
+
+    const printArea = document.getElementById("print-area");
+    const printDetails = document.getElementById("printDetails");
+
+    const previewBtn = document.getElementById("previewBtn");
+    const printBtn = document.getElementById("printBtn");
+
+    let photoURL = "";
+
+    // Prevent future date of birth
+
+    const today = new Date();
+
+    document.getElementById("dob").max =
+        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+
+    // 1. Student Photo Preview
+
+    imageInput.addEventListener("change", () => {
+
+        const file = imageInput.files[0];
+
+        imageInput.setCustomValidity("");
+
+        if (photoURL) {
+            URL.revokeObjectURL(photoURL);
+        }
+
+        photoURL = "";
+        photoPreview.hidden = true;
+        photoText.hidden = false;
+        printArea.style.display = "none";
+
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png"];
+
+        if (!allowedTypes.includes(file.type)) {
+
+            alert("Please select a JPG or PNG image.");
+
+            imageInput.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+
+            alert("Image size must be less than 2 MB.");
+
+            imageInput.value = "";
+            return;
+        }
+
+        photoURL = URL.createObjectURL(file);
+
+        photoPreview.src = photoURL;
+        photoPreview.hidden = false;
+        photoText.hidden = true;
+
+    });
+
+
+    // 2. Create Printable Application
+
+    function generatePreview() {
+
+        if (!form.reportValidity()) {
+            return false;
+        }
+
+        const formData = new FormData(form);
+
+        const classSelect = form.elements["student_class"];
+
+        const className =
+            classSelect.options[classSelect.selectedIndex].text;
+
+        document.getElementById("printName").textContent =
+            formData.get("full_name");
+
+        document.getElementById("printClass").textContent =
+            className;
+
+        document.getElementById("printSession").textContent =
+            formData.get("session");
+
+        document.getElementById("printPhoto").src =
+            photoURL;
+
+
+        const sections = [
+
+            {
+                title: "01. Personal Information",
+
+                fields: {
+                    full_name: "Full Name",
+                    date_of_birth: "Date of Birth",
+                    gender: "Gender",
+                    blood_group: "Blood Group",
+                    religion: "Religion",
+                    adhaar_number: "Aadhaar Number"
+                }
+            },
+
+            {
+                title: "02. Guardian Information",
+
+                fields: {
+                    father_name: "Father's Name",
+                    mother_name: "Mother's Name",
+                    contact: "Mobile Number",
+                    father_adhaar: "Father's Aadhaar",
+                    father_voter: "Father's Voter ID"
+                }
+            },
+
+            {
+                title: "03. Address Information",
+
+                fields: {
+                    village: "Village",
+                    post_office: "Post Office",
+                    police_station: "Police Station",
+                    district: "District",
+                    state: "State",
+                    pin: "PIN Code"
+                }
+            },
+
+            {
+                title: "04. Academic Information",
+
+                fields: {
+                    student_class: "Admission Class",
+                    previous_class: "Previous Class",
+                    session: "Academic Session"
+                }
+            }
+
+        ];
+
+
+        printDetails.innerHTML = "";
+
+        sections.forEach(section => {
+
+            const heading = document.createElement("h3");
+
+            heading.className = "print-section-title";
+            heading.textContent = section.title;
+
+            printDetails.appendChild(heading);
+
+            const grid = document.createElement("div");
+
+            grid.className = "print-grid";
+
+            Object.entries(section.fields).forEach(([key, label]) => {
+
+                let value = formData.get(key) || "N/A";
+
+                if (key === "student_class") {
+                    value = className;
+                }
+
+                // Mask sensitive Aadhaar numbers
+
+                if (
+                    key === "adhaar_number" ||
+                    key === "father_adhaar"
+                ) {
+                    value = "XXXX XXXX " + value.slice(-4);
+                }
+
+                if (key === "father_voter" && value !== "N/A") {
+                    value = "XXXX " + value.slice(-4);
+                }
+
+                const field = document.createElement("div");
+
+                field.className = "print-field";
+
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+
+                const span = document.createElement("span");
+
+                span.textContent = value;
+
+                field.append(strong, span);
+
+                grid.appendChild(field);
+
+            });
+
+            printDetails.appendChild(grid);
+
+        });
+
+        printArea.style.display = "block";
+
+        return true;
+    }
+
+
+    // 3. Preview Button
+
+    previewBtn.addEventListener("click", () => {
+
+        if (generatePreview()) {
+
+            printArea.scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+    });
+
+
+    // 4. Print Button
+
+    async function printApplication() {
+
+        if (generatePreview()) {
+
+            const photo = document.getElementById("printPhoto");
+
+            try {
+                await photo.decode();
+            } catch (error) {
+                alert("Unable to load student photo.");
+                return;
+            }
+
+            window.print();
+        }
+
+    }
+
+    printBtn.addEventListener("click", printApplication);
+
+    document.getElementById("finalPrintBtn")
+        .addEventListener("click", printApplication);
+
+
+    // 5. Close Preview
+
+    document.getElementById("closePreviewBtn")
+        .addEventListener("click", () => {
+
+            printArea.style.display = "none";
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        });
+
+
+    // Hide outdated preview after editing
+
+    form.addEventListener("input", () => {
+        printArea.style.display = "none";
+    });
+
+
+    // 6. Reset Form
+
+    form.addEventListener("reset", () => {
+
+        photoPreview.removeAttribute("src");
+        photoPreview.hidden = true;
+        photoText.hidden = false;
+
+        printArea.style.display = "none";
+        printDetails.innerHTML = "";
+
+        if (photoURL) {
+            URL.revokeObjectURL(photoURL);
+        }
+
+        photoURL = "";
+
+    });
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2113 @@
+
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Online Admission Management{% endblock %}
+
+{% block content %}
+
+<style>
+    /* ==========================================
+       01. GLOBAL STYLE
+    ========================================== */
+
+    .adm-page {
+        --adm-blue: #2563eb;
+        --adm-dark: #172554;
+        --adm-green: #15803d;
+        --adm-orange: #d97706;
+        --adm-red: #dc2626;
+        --adm-border: #e2e8f0;
+        --adm-muted: #64748b;
+
+        width: 100%;
+        padding: 24px;
+        color: #1e293b;
+        font-family: inherit;
+        line-height: 1.6;
+    }
+
+    .adm-page * {
+        box-sizing: border-box;
+    }
+
+    /* ==========================================
+       02. PAGE HEADER
+    ========================================== */
+
+    .adm-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .adm-header h1 {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--adm-dark);
+        margin: 0;
+    }
+
+    .adm-header p {
+        font-size: 13px;
+        color: var(--adm-muted);
+        margin: 5px 0 0;
+    }
+
+    .adm-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .adm-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: var(--adm-blue);
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .adm-btn:hover {
+        background: #1d4ed8;
+        color: white;
+    }
+
+    .adm-btn-outline {
+        background: white;
+        color: #475569;
+        border-color: var(--adm-border);
+    }
+
+    .adm-btn-outline:hover {
+        background: #f1f5f9;
+        color: #1e293b;
+    }
+
+    /* ==========================================
+       03. STATISTICS CARDS
+    ========================================== */
+
+    .adm-stats {
+        display: grid;
+        grid-template-columns: repeat(
+            4, minmax(0, 1fr)
+        );
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .adm-stat {
+        background: white;
+        border: 1px solid var(--adm-border);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        text-decoration: none;
+        color: inherit;
+        box-shadow: 0 3px 12px #0f172a05;
+        transition: 0.2s;
+    }
+
+    .adm-stat:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px #0f172a0c;
+    }
+
+    .adm-stat-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        font-size: 22px;
+    }
+
+    .adm-icon-blue {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .adm-icon-orange {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .adm-icon-green {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .adm-icon-red {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .adm-stat-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--adm-muted);
+    }
+
+    .adm-stat-value {
+        font-size: 29px;
+        font-weight: 800;
+        color: var(--adm-dark);
+        line-height: 1.3;
+        margin-top: 4px;
+    }
+
+    /* ==========================================
+       04. PROGRAMME SUMMARY
+    ========================================== */
+
+    .adm-programmes {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .adm-programme {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 18px 20px;
+        background: white;
+        border: 1px solid var(--adm-border);
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .adm-programme:hover {
+        border-color: #93c5fd;
+    }
+
+    .adm-programme-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .adm-programme-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 19px;
+    }
+
+    .adm-programme-coaching .adm-programme-icon {
+        background: #fffbeb;
+        color: #b45309;
+    }
+
+    .adm-programme h3 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .adm-programme p {
+        font-size: 12px;
+        color: var(--adm-muted);
+        margin: 3px 0 0;
+    }
+
+    .adm-programme-count {
+        font-size: 27px;
+        font-weight: 800;
+        color: var(--adm-dark);
+    }
+
+    /* ==========================================
+       05. COMMON CARD
+    ========================================== */
+
+    .adm-card {
+        background: white;
+        border: 1px solid var(--adm-border);
+        border-radius: 12px;
+        margin-bottom: 22px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px #0f172a05;
+    }
+
+    .adm-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--adm-border);
+    }
+
+    .adm-card-header h2 {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--adm-dark);
+        margin: 0;
+    }
+
+    .adm-card-header h2 i {
+        margin-right: 7px;
+        color: var(--adm-blue);
+    }
+
+    .adm-result-count {
+        font-size: 12px;
+        color: var(--adm-muted);
+    }
+
+    /* ==========================================
+       06. SEARCH AND FILTER
+    ========================================== */
+
+    .adm-filter-body {
+        padding: 20px;
+    }
+
+    .adm-filter-grid {
+        display: grid;
+        grid-template-columns:
+            minmax(200px, 2fr)
+            repeat(3, minmax(120px, 1fr));
+        gap: 15px;
+        align-items: end;
+    }
+
+    .adm-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 6px;
+    }
+
+    .adm-input {
+        width: 100%;
+        height: 42px;
+        padding: 9px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: white;
+        color: #1e293b;
+        font-size: 13px;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .adm-input:focus {
+        border-color: var(--adm-blue);
+        box-shadow: 0 0 0 3px #2563eb15;
+    }
+
+    .adm-search-wrap {
+        position: relative;
+    }
+
+    .adm-search-wrap i {
+        position: absolute;
+        left: 13px;
+        top: 14px;
+        font-size: 13px;
+        color: #94a3b8;
+    }
+
+    .adm-search-wrap input {
+        padding-left: 36px;
+    }
+
+    .adm-filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    /* ==========================================
+       07. STATUS TABS
+    ========================================== */
+
+    .adm-tabs {
+        display: flex;
+        gap: 5px;
+        padding: 12px 20px 0;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--adm-border);
+    }
+
+    .adm-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 15px;
+        border-bottom: 3px solid transparent;
+        color: var(--adm-muted);
+        text-decoration: none;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .adm-tab:hover {
+        color: var(--adm-blue);
+    }
+
+    .adm-tab.active {
+        border-bottom-color: var(--adm-blue);
+        color: var(--adm-blue);
+    }
+
+    .adm-tab-count {
+        background: #f1f5f9;
+        color: #475569;
+        padding: 1px 7px;
+        border-radius: 6px;
+        font-size: 11px;
+    }
+
+    /* ==========================================
+       08. APPLICATION TABLE
+    ========================================== */
+
+    .adm-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .adm-table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .adm-table thead {
+        background: #f8fafc;
+    }
+
+    .adm-table th {
+        padding: 13px 15px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        color: #64748b;
+        border-bottom: 1px solid var(--adm-border);
+        white-space: nowrap;
+    }
+
+    .adm-table td {
+        padding: 15px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .adm-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .adm-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .adm-sl {
+        color: var(--adm-muted);
+        font-weight: 600;
+    }
+
+    /* ==========================================
+       09. STUDENT INFORMATION
+    ========================================== */
+
+    .adm-student {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 190px;
+    }
+
+    .adm-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #1e40af;
+        font-size: 16px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .adm-student-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--adm-dark);
+        overflow-wrap: anywhere;
+    }
+
+    .adm-student-name a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .adm-student-name a:hover {
+        color: var(--adm-blue);
+    }
+
+    .adm-student-father {
+        font-size: 11px;
+        color: var(--adm-muted);
+        margin-top: 3px;
+    }
+
+    .adm-reference {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f1f5f9;
+        color: #475569;
+        padding: 5px 8px;
+        border: none;
+        border-radius: 5px;
+        font-size: 11px;
+        font-family: monospace;
+        cursor: pointer;
+    }
+
+    .adm-reference:hover {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    /* ==========================================
+       10. PROGRAMME LABELS
+    ========================================== */
+
+    .adm-programme-label {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .adm-madrasah-label {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .adm-coaching-label {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .adm-class-name {
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+
+    /* ==========================================
+       11. STATUS BADGES
+    ========================================== */
+
+    .adm-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .adm-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .adm-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .adm-approved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .adm-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .adm-linked {
+        display: block;
+        color: #15803d;
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+    /* ==========================================
+       12. TABLE ACTIONS
+    ========================================== */
+
+    .adm-row-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .adm-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid #dbeafe;
+        border-radius: 7px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 13px;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .adm-icon-btn:hover {
+        background: #2563eb;
+        color: white;
+    }
+
+    .adm-print-btn {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #e2e8f0;
+    }
+
+    .adm-print-btn:hover {
+        background: #475569;
+        color: white;
+    }
+
+    /* ==========================================
+       13. EMPTY STATE
+    ========================================== */
+
+    .adm-empty {
+        padding: 65px 20px !important;
+        text-align: center;
+    }
+
+    .adm-empty-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        color: #94a3b8;
+        font-size: 28px;
+        margin: 0 auto 15px;
+    }
+
+    .adm-empty h3 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #334155;
+    }
+
+    .adm-empty p {
+        font-size: 13px;
+        color: var(--adm-muted);
+        margin: 8px 0 15px;
+    }
+
+    /* ==========================================
+       14. PAGINATION
+    ========================================== */
+
+    .adm-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 17px 20px;
+        border-top: 1px solid var(--adm-border);
+    }
+
+    .adm-pagination-info {
+        font-size: 12px;
+        color: var(--adm-muted);
+    }
+
+    .adm-page-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .adm-page-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid var(--adm-border);
+        border-radius: 6px;
+        color: #475569;
+        font-size: 12px;
+        text-decoration: none;
+        background: white;
+    }
+
+    .adm-page-link:hover {
+        border-color: var(--adm-blue);
+        color: var(--adm-blue);
+    }
+
+    .adm-page-link.current {
+        background: var(--adm-blue);
+        border-color: var(--adm-blue);
+        color: white;
+    }
+
+    .adm-page-link.disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    /* ==========================================
+       15. MESSAGES
+    ========================================== */
+
+    .adm-message {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        font-size: 13px;
+    }
+
+    .adm-message.success {
+        background: #dcfce7;
+        border-color: #bbf7d0;
+        color: #166534;
+    }
+
+    .adm-message.error {
+        background: #fee2e2;
+        border-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .adm-message.warning {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #92400e;
+    }
+
+    /* ==========================================
+       16. COPY NOTIFICATION
+    ========================================== */
+
+    .adm-toast {
+        position: fixed;
+        right: 25px;
+        bottom: 25px;
+        z-index: 9999;
+        padding: 13px 20px;
+        background: #172554;
+        color: white;
+        border-radius: 10px;
+        font-size: 13px;
+        box-shadow: 0 8px 25px #00000020;
+        opacity: 0;
+        transform: translateY(15px);
+        pointer-events: none;
+        transition: 0.25s;
+    }
+
+    .adm-toast.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ==========================================
+       17. RESPONSIVE DESIGN
+    ========================================== */
+
+    @media (max-width: 1200px) {
+
+        .adm-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .adm-filter-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .adm-page {
+            padding: 12px;
+        }
+
+        .adm-header h1 {
+            font-size: 21px;
+        }
+
+        .adm-stats {
+            gap: 10px;
+        }
+
+        .adm-stat {
+            padding: 13px;
+            gap: 9px;
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .adm-stat-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 17px;
+        }
+
+        .adm-stat-value {
+            font-size: 24px;
+        }
+
+        .adm-stat-label {
+            font-size: 11px;
+        }
+
+        .adm-programmes {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .adm-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .adm-card-header,
+        .adm-filter-body {
+            padding: 15px;
+        }
+
+        .adm-pagination {
+            justify-content: center;
+        }
+
+        .adm-header-actions {
+            width: 100%;
+        }
+
+        .adm-header-actions .adm-btn {
+            flex: 1;
+        }
+
+        .adm-toast {
+            right: 12px;
+            left: 12px;
+            bottom: 15px;
+            text-align: center;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .adm-page * {
+            transition: none !important;
+        }
+
+    }
+
+    .adm-awaiting { color: #64748b; }
+    .adm-convert-btn { background: #2563eb; color: white; border-color: #2563eb; }
+    .adm-convert-btn:hover { background: #1e40af; }
+    .adm-student-btn { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .adm-student-btn:hover { background: #166534; color: white; }
+    .adm-row-actions { flex-wrap: wrap; min-width: 116px; }
+</style>
+
+
+<div class="adm-page">
+
+    <!-- ======================================
+         01. PAGE HEADER
+    ======================================= -->
+
+    <header class="adm-header">
+
+        <div>
+
+            <h1>
+
+                <i class="fas fa-user-graduate"></i>
+
+                Online Admission Management
+
+            </h1>
+
+            <p>
+                Manage Madrasah and School Coaching
+                admission applications.
+            </p>
+
+        </div>
+
+        <div class="adm-header-actions">
+
+            <a href="{% url 'admission_dashboard' %}"
+               class="adm-btn adm-btn-outline">
+
+                <i class="fas fa-sync-alt"></i>
+
+                Refresh
+
+            </a>
+
+            <a href="{% url 'online_admission' %}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="adm-btn">
+
+                <i class="fas fa-external-link-alt"></i>
+
+                Public Admission
+
+            </a>
+
+            <a href="{% url 'admission_settings' %}"
+                class="adm-btn">
+
+                    <i class="fas fa-cog"></i>
+
+                    Admission Settings
+
+                </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- ======================================
+         02. DJANGO MESSAGES
+    ======================================= -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="adm-message {{ message.tags }}"
+                 role="status">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- ======================================
+         03. STATISTICS CARDS
+    ======================================= -->
+
+    <section class="adm-stats">
+
+        <!-- TOTAL -->
+
+        <a href="{% url 'admission_dashboard' %}"
+           class="adm-stat">
+
+            <div class="adm-stat-icon adm-icon-blue">
+
+                <i class="fas fa-file-alt"></i>
+
+            </div>
+
+            <div>
+
+                <div class="adm-stat-label">
+
+                    Total Applications
+
+                </div>
+
+                <div class="adm-stat-value">
+
+                    {{ stats.total|default:"0" }}
+
+                </div>
+
+            </div>
+
+        </a>
+
+
+        <!-- PENDING -->
+
+        <a href="{% url 'admission_dashboard' %}?status=pending"
+           class="adm-stat">
+
+            <div class="adm-stat-icon adm-icon-orange">
+
+                <i class="fas fa-clock"></i>
+
+            </div>
+
+            <div>
+
+                <div class="adm-stat-label">
+
+                    Pending Applications
+
+                </div>
+
+                <div class="adm-stat-value">
+
+                    {{ stats.pending|default:"0" }}
+
+                </div>
+
+            </div>
+
+        </a>
+
+
+        <!-- APPROVED -->
+
+        <a href="{% url 'admission_dashboard' %}?status=approved"
+           class="adm-stat">
+
+            <div class="adm-stat-icon adm-icon-green">
+
+                <i class="fas fa-check-circle"></i>
+
+            </div>
+
+            <div>
+
+                <div class="adm-stat-label">
+
+                    Approved Applications
+
+                </div>
+
+                <div class="adm-stat-value">
+
+                    {{ stats.approved|default:"0" }}
+
+                </div>
+
+            </div>
+
+        </a>
+
+
+        <!-- REJECTED -->
+
+        <a href="{% url 'admission_dashboard' %}?status=rejected"
+           class="adm-stat">
+
+            <div class="adm-stat-icon adm-icon-red">
+
+                <i class="fas fa-times-circle"></i>
+
+            </div>
+
+            <div>
+
+                <div class="adm-stat-label">
+
+                    Rejected Applications
+
+                </div>
+
+                <div class="adm-stat-value">
+
+                    {{ stats.rejected|default:"0" }}
+
+                </div>
+
+            </div>
+
+        </a>
+
+    </section>
+
+
+    <!-- ======================================
+         04. PROGRAMME SUMMARY
+    ======================================= -->
+
+    <section class="adm-programmes">
+
+        <a href="{% url 'admission_dashboard' %}?programme=madrasah"
+           class="adm-programme">
+
+            <div class="adm-programme-left">
+
+                <div class="adm-programme-icon">
+
+                    <i class="fas fa-book-open"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>Madrasah Education</h3>
+
+                    <p>Class V – X | Adna to Khamesa</p>
+
+                </div>
+
+            </div>
+
+            <div class="adm-programme-count">
+
+                {{ stats.madrasah|default:"0" }}
+
+            </div>
+
+        </a>
+
+
+        <a href="{% url 'admission_dashboard' %}?programme=coaching"
+           class="adm-programme adm-programme-coaching">
+
+            <div class="adm-programme-left">
+
+                <div class="adm-programme-icon">
+
+                    <i class="fas fa-graduation-cap"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>School Coaching</h3>
+
+                    <p>Class I – IV | School Syllabus</p>
+
+                </div>
+
+            </div>
+
+            <div class="adm-programme-count">
+
+                {{ stats.coaching|default:"0" }}
+
+            </div>
+
+        </a>
+
+    </section>
+
+
+    <!-- ======================================
+         05. SEARCH AND FILTER
+    ======================================= -->
+
+    <section class="adm-card">
+
+        <div class="adm-card-header">
+
+            <h2>
+
+                <i class="fas fa-filter"></i>
+
+                Search & Filter
+
+            </h2>
+
+        </div>
+
+        <div class="adm-filter-body">
+
+            <form method="GET"
+                  action="{% url 'admission_dashboard' %}"
+                  id="admFilterForm">
+
+                <div class="adm-filter-grid">
+
+                    <!-- SEARCH -->
+
+                    <div class="adm-field">
+
+                        <label for="admSearch">
+
+                            Search Application
+
+                        </label>
+
+                        <div class="adm-search-wrap">
+
+                            <i class="fas fa-search"></i>
+
+                            <input type="search"
+                                   id="admSearch"
+                                   name="search"
+                                   class="adm-input"
+                                   value="{{ search }}"
+                                   placeholder="Name, mobile, application no.">
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PROGRAMME -->
+
+                    <div class="adm-field">
+
+                        <label for="admProgramme">
+
+                            Programme
+
+                        </label>
+
+                        <select name="programme"
+                                id="admProgramme"
+                                class="adm-input">
+
+                            <option value="">
+
+                                All Programmes
+
+                            </option>
+
+                            <option value="madrasah"
+                                {% if selected_programme == "madrasah" %}
+                                    selected
+                                {% endif %}>
+
+                                Madrasah Education
+
+                            </option>
+
+                            <option value="coaching"
+                                {% if selected_programme == "coaching" %}
+                                    selected
+                                {% endif %}>
+
+                                School Coaching
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    <div class="adm-field">
+
+                        <label for="admStatus">
+
+                            Application Status
+
+                        </label>
+
+                        <select name="status"
+                                id="admStatus"
+                                class="adm-input">
+
+                            <option value="">
+
+                                All Status
+
+                            </option>
+
+                            <option value="pending"
+                                {% if selected_status == "pending" %}
+                                    selected
+                                {% endif %}>
+
+                                Pending
+
+                            </option>
+
+                            <option value="approved"
+                                {% if selected_status == "approved" %}
+                                    selected
+                                {% endif %}>
+
+                                Approved
+
+                            </option>
+
+                            <option value="rejected"
+                                {% if selected_status == "rejected" %}
+                                    selected
+                                {% endif %}>
+
+                                Rejected
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- SESSION -->
+
+                    <div class="adm-field">
+
+                        <label for="admSession">
+
+                            Academic Session
+
+                        </label>
+
+                        <select name="session"
+                                id="admSession"
+                                class="adm-input">
+
+                            <option value="">
+
+                                All Sessions
+
+                            </option>
+
+                            {% for session in sessions %}
+
+                                <option value="{{ session }}"
+                                    {% if selected_session == session %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ session }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="adm-filter-actions">
+
+                    <button type="submit"
+                            class="adm-btn">
+
+                        <i class="fas fa-search"></i>
+
+                        Search Applications
+
+                    </button>
+
+                    <a href="{% url 'admission_dashboard' %}"
+                       class="adm-btn adm-btn-outline">
+
+                        <i class="fas fa-redo"></i>
+
+                        Reset Filter
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         06. APPLICATION LIST
+    ======================================= -->
+
+    <section class="adm-card">
+
+        <div class="adm-card-header">
+
+            <h2>
+
+                <i class="fas fa-list-alt"></i>
+
+                Admission Applications
+
+            </h2>
+
+            <span class="adm-result-count">
+
+                {{ page_obj.paginator.count }}
+
+                application{{ page_obj.paginator.count|pluralize }}
+                found
+
+            </span>
+
+        </div>
+
+
+        <!-- STATUS TABS -->
+
+        <nav class="adm-tabs"
+             aria-label="Application status filters">
+
+            <a href="{% url 'admission_dashboard' %}"
+               class="adm-tab
+               {% if not selected_status %}active{% endif %}">
+
+                All Applications
+
+                <span class="adm-tab-count">
+
+                    {{ stats.total|default:"0" }}
+
+                </span>
+
+            </a>
+
+            <a href="{% url 'admission_dashboard' %}?status=pending"
+               class="adm-tab
+               {% if selected_status == 'pending' %}active{% endif %}">
+
+                Pending
+
+                <span class="adm-tab-count">
+
+                    {{ stats.pending|default:"0" }}
+
+                </span>
+
+            </a>
+
+            <a href="{% url 'admission_dashboard' %}?status=approved"
+               class="adm-tab
+               {% if selected_status == 'approved' %}active{% endif %}">
+
+                Approved
+
+                <span class="adm-tab-count">
+
+                    {{ stats.approved|default:"0" }}
+
+                </span>
+
+            </a>
+
+            <a href="{% url 'admission_dashboard' %}?status=rejected"
+               class="adm-tab
+               {% if selected_status == 'rejected' %}active{% endif %}">
+
+                Rejected
+
+                <span class="adm-tab-count">
+
+                    {{ stats.rejected|default:"0" }}
+
+                </span>
+
+            </a>
+
+        </nav>
+
+
+        <!-- APPLICATION TABLE -->
+
+        <div class="adm-table-wrap">
+
+            <table class="adm-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">SL</th>
+
+                        <th scope="col">Application No.</th>
+
+                        <th scope="col">Student Information</th>
+
+                        <th scope="col">Programme & Class</th>
+
+                        <th scope="col">Contact</th>
+
+                        <th scope="col">Session</th>
+
+                        <th scope="col">Applied Date</th>
+
+                        <th scope="col">Status</th>
+
+                        <th scope="col">Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for application in applications %}
+
+                        <tr>
+
+                            <!-- SERIAL NUMBER -->
+
+                            <td class="adm-sl">
+
+                                {{ page_obj.start_index|add:forloop.counter0 }}
+
+                            </td>
+
+
+                            <!-- APPLICATION NUMBER -->
+
+                            <td>
+
+                                <button type="button"
+                                        class="adm-reference"
+                                        data-copy="{{ application.application_no }}"
+                                        title="Copy full application number"
+                                        aria-label="Copy application number">
+
+                                    {{ application.application_no|stringformat:"s"|slice:":8"|upper }}
+
+                                    <i class="fas fa-copy"></i>
+
+                                </button>
+
+                            </td>
+
+
+                            <!-- STUDENT INFORMATION -->
+
+                            <td>
+
+                                <div class="adm-student">
+
+                                    <div class="adm-avatar">
+
+                                        {{ application.full_name|slice:":1"|upper }}
+
+                                    </div>
+
+                                    <div>
+
+                                        <div class="adm-student-name">
+
+                                            <a href="{% url 'admission_details' application.application_no %}">
+
+                                                {{ application.full_name }}
+
+                                            </a>
+
+                                        </div>
+
+                                        <div class="adm-student-father">
+
+                                            Father:
+                                            {{ application.father_name }}
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- PROGRAMME AND CLASS -->
+
+                            <td>
+
+                                {% if application.programme == "madrasah" %}
+
+                                    <span class="adm-programme-label
+                                                 adm-madrasah-label">
+
+                                        Madrasah
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="adm-programme-label
+                                                 adm-coaching-label">
+
+                                        Coaching
+
+                                    </span>
+
+                                {% endif %}
+
+                                <div class="adm-class-name">
+
+                                    Class {{ application.admission_class }}
+
+                                    {% if application.programme == "madrasah" %}
+
+                                        {% if application.admission_class == "5" %}
+
+                                            — Adna
+
+                                        {% elif application.admission_class == "6" %}
+
+                                            — Ula
+
+                                        {% elif application.admission_class == "7" %}
+
+                                            — Sania
+
+                                        {% elif application.admission_class == "8" %}
+
+                                            — Salesha
+
+                                        {% elif application.admission_class == "9" %}
+
+                                            — Rabea
+
+                                        {% elif application.admission_class == "10" %}
+
+                                            — Khamesa
+
+                                        {% else %}
+                                            — Class verification required
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- CONTACT -->
+
+                            <td>
+
+                                <div style="white-space:nowrap;">
+
+                                    <i class="fas fa-phone-alt"
+                                       style="font-size:10px;color:#64748b;"></i>
+
+                                    {{ application.contact }}
+
+                                </div>
+
+                                <small style="color:#64748b;">
+
+                                    {{ application.village }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- SESSION -->
+
+                            <td>
+
+                                {{ application.session }}
+
+                            </td>
+
+
+                            <!-- DATE -->
+
+                            <td>
+
+                                <div style="white-space:nowrap;">
+
+                                    {{ application.created_at|date:"d M Y" }}
+
+                                </div>
+
+                                <small style="color:#64748b;">
+
+                                    {{ application.created_at|date:"h:i A" }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                {% if application.status == "pending" %}
+
+                                    <span class="adm-status adm-pending">
+
+                                        <span class="adm-status-dot"></span>
+
+                                        Pending
+
+                                    </span>
+
+                                {% elif application.status == "approved" %}
+
+                                    <span class="adm-status adm-approved">
+
+                                        <span class="adm-status-dot"></span>
+
+                                        Approved
+
+                                    </span>
+
+                                {% elif application.status == "rejected" %}
+
+                                    <span class="adm-status adm-rejected">
+
+                                        <span class="adm-status-dot"></span>
+
+                                        Rejected
+
+                                    </span>
+
+                                {% endif %}
+
+                                {% if application.student_id %}
+
+                                    <span class="adm-linked">
+
+                                        <i class="fas fa-user-check"></i>
+
+                                        Converted — Student Linked
+
+                                    </span>
+
+                                {% elif application.status == "approved" %}
+                                    <span class="adm-linked adm-awaiting">Awaiting Conversion</span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTION BUTTONS -->
+
+                            <td>
+
+                                <div class="adm-row-actions">
+
+                                    <a href="{% url 'admission_details' application.application_no %}"
+                                       class="adm-icon-btn"
+                                       title="View application"
+                                       aria-label="View application">
+
+                                        <i class="fas fa-eye"></i>
+
+                                    </a>
+
+                                    <a href="{% url 'admission_admin_print' application.application_no %}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="adm-icon-btn adm-print-btn"
+                                       title="Print application"
+                                       aria-label="Print application">
+
+                                        <i class="fas fa-print"></i>
+
+                                    </a>
+
+                                    {% if application.status == "approved" %}
+                                        {% if application.student_id %}
+                                            <a href="{% url 'student_details' application.student_id %}"
+                                               class="adm-icon-btn adm-student-btn" title="View Student" aria-label="View Student">
+                                                <i class="fas fa-user-check"></i>
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'admission_convert_student' application.application_no %}"
+                                               class="adm-icon-btn adm-convert-btn" title="Convert to Student" aria-label="Convert to Student">
+                                                <i class="fas fa-user-plus"></i>
+                                            </a>
+                                        {% endif %}
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                    {% empty %}
+
+
+                        <!-- EMPTY TABLE -->
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="adm-empty">
+
+                                <div class="adm-empty-icon">
+
+                                    <i class="fas fa-folder-open"></i>
+
+                                </div>
+
+                                <h3>No Applications Found</h3>
+
+                                <p>
+
+                                    No admission applications
+                                    match your current filters.
+
+                                </p>
+
+                                <a href="{% url 'admission_dashboard' %}"
+                                   class="adm-btn adm-btn-outline">
+
+                                    <i class="fas fa-redo"></i>
+
+                                    Clear Filters
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- ==================================
+             07. PAGINATION
+        =================================== -->
+
+        {% if page_obj.paginator.count %}
+
+            <div class="adm-pagination">
+
+                <div class="adm-pagination-info">
+
+                    Showing
+
+                    <strong>{{ page_obj.start_index }}</strong>
+
+                    to
+
+                    <strong>{{ page_obj.end_index }}</strong>
+
+                    of
+
+                    <strong>{{ page_obj.paginator.count }}</strong>
+
+                    applications
+
+                </div>
+
+                <nav class="adm-page-links"
+                     aria-label="Application pages">
+
+                    {% if page_obj.has_previous %}
+
+                        <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page=1"
+                           class="adm-page-link"
+                           title="First page">
+
+                            <i class="fas fa-angle-double-left"></i>
+
+                        </a>
+
+                        <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+                           class="adm-page-link">
+
+                            <i class="fas fa-angle-left"></i>
+
+                            &nbsp; Prev
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="adm-page-link disabled">
+
+                            <i class="fas fa-angle-left"></i>
+
+                            &nbsp; Prev
+
+                        </span>
+
+                    {% endif %}
+
+
+                    <span class="adm-page-link current"
+                          aria-current="page">
+
+                        {{ page_obj.number }}
+
+                        /
+
+                        {{ page_obj.paginator.num_pages }}
+
+                    </span>
+
+
+                    {% if page_obj.has_next %}
+
+                        <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+                           class="adm-page-link">
+
+                            Next &nbsp;
+
+                            <i class="fas fa-angle-right"></i>
+
+                        </a>
+
+                        <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.paginator.num_pages }}"
+                           class="adm-page-link"
+                           title="Last page">
+
+                            <i class="fas fa-angle-double-right"></i>
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="adm-page-link disabled">
+
+                            Next &nbsp;
+
+                            <i class="fas fa-angle-right"></i>
+
+                        </span>
+
+                    {% endif %}
+
+                </nav>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- COPY NOTIFICATION -->
+
+    <div class="adm-toast"
+         id="admToast"
+         role="status"
+         aria-live="polite">
+
+    </div>
+
+</div>
+
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+        const toast = document.getElementById(
+            "admToast"
+        );
+
+        let toastTimer;
+
+        /* ======================================
+           01. TOAST NOTIFICATION
+        ====================================== */
+
+        function showToast(message) {
+
+            clearTimeout(toastTimer);
+
+            toast.textContent = message;
+
+            toast.classList.add("show");
+
+            toastTimer = setTimeout(function () {
+
+                toast.classList.remove("show");
+
+            }, 3000);
+
+        }
+
+
+        /* ======================================
+           02. COPY APPLICATION NUMBER
+        ====================================== */
+
+        async function copyApplicationNumber(value) {
+
+            try {
+
+                await navigator.clipboard.writeText(
+                    value
+                );
+
+                showToast(
+                    "Application number copied successfully."
+                );
+
+            } catch (error) {
+
+                const input = document.createElement(
+                    "textarea"
+                );
+
+                input.value = value;
+
+                input.style.position = "fixed";
+
+                input.style.opacity = "0";
+
+                document.body.appendChild(input);
+
+                input.select();
+
+                let copied = false;
+
+                try {
+
+                    copied = document.execCommand("copy");
+
+                } catch (copyError) {
+
+                    copied = false;
+
+                }
+
+                input.remove();
+
+                if (copied) {
+
+                    showToast(
+                        "Application number copied successfully."
+                    );
+
+                } else {
+
+                    window.prompt(
+                        "Copy application number:",
+                        value
+                    );
+
+                }
+
+            }
+
+        }
+
+
+        document.querySelectorAll(
+            ".adm-reference[data-copy]"
+        ).forEach(function (button) {
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    copyApplicationNumber(
+                        button.dataset.copy
+                    );
+
+                }
+            );
+
+        });
+
+
+        /* ======================================
+           03. AUTOMATIC FILTER SUBMISSION
+        ====================================== */
+
+        const filterForm = document.getElementById(
+            "admFilterForm"
+        );
+
+        const filterFields = [
+
+            "admProgramme",
+
+            "admStatus",
+
+            "admSession"
+
+        ];
+
+        filterFields.forEach(function (fieldId) {
+
+            const field = document.getElementById(
+                fieldId
+            );
+
+            if (field && filterForm) {
+
+                field.addEventListener(
+                    "change",
+                    function () {
+
+                        filterForm.requestSubmit();
+
+                    }
+                );
+
+            }
+
+        });
+
+    });
+
+</script>
+
+{% endblock %}

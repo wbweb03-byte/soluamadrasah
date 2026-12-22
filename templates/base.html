@@ -1,168 +1,1269 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
     <title>{% block title %}Solua Madrasah | School Website{% endblock %}</title>
-    <!-- Tailwind CSS v4 + Google Fonts + Font Awesome -->
-        <link rel="stylesheet" href="{% static 'css/output.css' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- ==================== CSS ==================== -->
+
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
     <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #172554;
+            --secondary: #f59e0b;
+            --secondary-dark: #d97706;
+            --background: #f8fafc;
+            --white: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --footer: #0f172a;
+        }
+
         * {
-            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
         }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
         body {
-            background: #fefaf5;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
+
+        body.menu-open {
+            overflow: hidden;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--secondary);
+            outline-offset: 4px;
+        }
+
+        .site-container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
         .transition-smooth {
+            transition: all 0.25s ease;
+        }
+
+        /* ==================== TOP BAR ==================== */
+
+        .top-bar {
+            background: var(--primary-dark);
+            color: #dbeafe;
+            font-size: 12px;
+        }
+
+        .top-bar-inner {
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .top-contact {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .top-bar i {
+            color: var(--secondary);
+            margin-right: 5px;
+        }
+
+        .top-bar a {
+            color: inherit;
+        }
+
+        .top-bar a:hover {
+            color: var(--secondary);
+        }
+
+        /* ==================== HEADER ==================== */
+
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--primary);
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+        }
+
+        .navbar {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--white);
+            flex-shrink: 0;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .brand-name {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .brand-subtitle {
+            display: block;
+            color: #bfdbfe;
+            font-size: 10px;
+            letter-spacing: 0.6px;
+            margin-top: 3px;
+        }
+
+        /* ==================== DESKTOP MENU ==================== */
+
+        .desktop-nav {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .desktop-nav .nav-link {
+            position: relative;
+            padding: 12px 0;
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: color 0.2s ease;
+        }
+
+        .desktop-nav .nav-link:hover,
+        .desktop-nav .nav-active {
+            color: #fbbf24;
+        }
+
+        .desktop-nav .nav-active::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+
+        .admission-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: 8px;
+            background: var(--secondary);
+            color: var(--primary-dark);
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
             transition: all 0.2s ease;
         }
-        /* Custom active link style */
-        .nav-active {
-            color: #fbbf24;
+
+        .admission-btn:hover {
+            background: #fbbf24;
+            transform: translateY(-1px);
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--white);
+            font-size: 20px;
+        }
+
+        /* ==================== MOBILE SIDEBAR ==================== */
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mobile-sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 320px;
+            max-width: 90vw;
+            z-index: 210;
+            background: var(--white);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            visibility: hidden;
+            transition: transform 0.3s ease, visibility 0.3s;
+            box-shadow: -10px 0 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .mobile-sidebar.active {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .sidebar-header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .sidebar-close {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: var(--white);
+            font-size: 20px;
+        }
+
+        .mobile-nav {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 20px;
+        }
+
+        .mobile-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            transition: all 0.2s ease;
+        }
+
+        .mobile-nav .nav-link i {
+            width: 20px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .mobile-nav .nav-link:hover,
+        .mobile-nav .nav-active {
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .mobile-nav .nav-active i {
+            color: var(--primary);
+        }
+
+        .mobile-nav .admission-btn {
+            margin-top: 15px;
+            padding: 14px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+
+        .site-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .default-content {
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .default-content h1 {
+            font-size: clamp(26px, 5vw, 40px);
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .default-content p {
+            color: var(--muted);
+        }
+
+        /* ==================== FOOTER ==================== */
+
+        .site-footer {
+            background: var(--footer);
+            color: var(--white);
+            margin-top: 48px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+            gap: 40px;
+            padding-top: 55px;
+            padding-bottom: 40px;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .footer-brand i {
+            color: var(--secondary);
+            font-size: 28px;
+        }
+
+        .footer-description {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.9;
+        }
+
+        .footer-heading {
+            font-size: 16px;
+            font-weight: 700;
+            border-left: 3px solid var(--secondary);
+            padding-left: 12px;
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-links a,
+        .footer-links span {
+            color: #cbd5e1;
+            font-size: 13px;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+        }
+
+        .footer-links i {
+            font-size: 10px;
+            margin-right: 7px;
+            color: var(--secondary);
+        }
+
+        .social-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .social-links a {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            background: #1e293b;
+            color: #cbd5e1;
+            transition: all 0.2s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            border-color: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-item i {
+            color: var(--secondary);
+            width: 18px;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        .contact-item a {
+            color: inherit;
+        }
+
+        .contact-item a:hover {
+            color: var(--secondary);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #1e293b;
+            padding: 22px 0;
+        }
+
+        .footer-bottom-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .developer-name {
+            color: var(--secondary);
             font-weight: 600;
         }
+
+        /* ==================== BACK TO TOP ==================== */
+
+        .back-to-top {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            bottom: max(22px, env(safe-area-inset-bottom));
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: var(--white);
+            box-shadow: 0 5px 20px rgba(30, 58, 138, 0.25);
+            z-index: 90;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(15px);
+            transition: all 0.25s ease;
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            background: var(--primary-dark);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+
+        @media (max-width: 1024px) {
+            .desktop-nav {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: grid;
+                place-items: center;
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .site-container {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .top-bar {
+                display: none;
+            }
+
+            .navbar {
+                min-height: 68px;
+                gap: 12px;
+            }
+
+            .brand-logo {
+                width: 40px;
+                height: 40px;
+                font-size: 19px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .brand-subtitle {
+                font-size: 9px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding-top: 35px;
+                padding-bottom: 30px;
+            }
+
+            .footer-bottom-inner {
+                flex-direction: column;
+                text-align: center;
+                gap: 6px;
+            }
+
+            .back-to-top {
+                right: 15px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            .mobile-sidebar,
+            .menu-overlay,
+            .back-to-top,
+            .admission-btn {
+                transition: none;
+            }
+        }
     </style>
+
     {% block extra_head %}{% endblock %}
+
 </head>
-<body class="flex flex-col min-h-screen">
 
-    <!-- ==================== HEADER / NAVBAR ==================== -->
-    <input type="checkbox" id="nav-toggle" class="peer hidden">
+<body>
 
-    <header class="sticky top-0 z-50 bg-blue-900 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 md:px-6">
-            <div class="h-16 flex items-center justify-between">
-                <!-- Logo + Brand -->
-                <div class="flex items-center gap-3">
-                    <div class="h-10 w-10 bg-white rounded-full flex items-center justify-center shadow-md">
-                        <i class="fas fa-quran text-blue-800 text-xl"></i>
-                    </div>
-                    <span class="text-white font-bold text-lg md:text-xl tracking-tight">Solua Madrasah</span>
+    <!-- ==================== TOP BAR ==================== -->
+{% comment %} 
+    <div class="top-bar">
+        <div class="site-container top-bar-inner">
+
+            <div class="top-contact">
+
+                <span>
+                    <i class="fa-solid fa-location-dot"></i>
+                    Hariharpara, Murshidabad, West Bengal
+                </span>
+
+                <a href="mailto:saluamadrasha@edu.in">
+                    <i class="fa-solid fa-envelope"></i>
+                    saluamadrasha@edu.in
+                </a>
+
+            </div>
+
+            <a href="{% url 'login_view' %}">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                Portal Login
+            </a>
+
+        </div>
+    </div> {% endcomment %}
+
+
+    <!-- ==================== HEADER ==================== -->
+
+    <header class="site-header">
+
+        <div class="site-container navbar">
+
+            <!-- Logo and School Name -->
+
+            <a href="{% url 'blogs' %}" class="brand">
+
+                <div class="brand-logo">
+                    <i class="fa-solid fa-book-quran"></i>
                 </div>
 
-                <!-- Desktop Menu (Home, About, Academics, Blog, Contact, Admission) -->
-                <nav class="hidden md:flex gap-6 items-center">
-                    <a href="/" class="text-white/90 hover:text-amber-300 font-medium transition">Home</a>
-                    <a href="#" class="text-white/90 hover:text-amber-300 font-medium transition">About</a>
-                    <a href="{% url 'login_view' %}" class="text-white/90 hover:text-amber-300 font-medium transition">Academics</a>
-                    <a href="/blog" class="text-white/90 hover:text-amber-300 font-medium transition">Blog</a>
-                    <a href="/contact" class="text-white/90 hover:text-amber-300 font-medium transition">Contact</a>
-                    <a href="/admission" class="bg-amber-500 text-white px-5 py-1.5 rounded-full text-sm font-semibold hover:bg-amber-600 transition shadow">Admission</a>
-                </nav>
+                <div>
+                    <span class="brand-name">
+                        Solua Madrasah
+                    </span>
 
-                <!-- Hamburger (Mobile) -->
-                <label for="nav-toggle" class="md:hidden cursor-pointer text-white text-2xl">
-                    <i class="fas fa-bars"></i>
-                </label>
-            </div>
+                    <span class="brand-subtitle">
+                        EDUCATION • FAITH • EXCELLENCE
+                    </span>
+                </div>
+
+            </a>
+
+
+            <!-- Desktop Navigation -->
+
+            <nav class="desktop-nav" aria-label="Main navigation">
+
+                <a href="{% url 'blogs' %}" class="nav-link">
+                    Home
+                </a>
+
+                <a href="{% url 'about' %}" class="nav-link">
+                    About
+                </a>
+
+                <a href="{% url 'login_view' %}" class="nav-link">
+                    Academics
+                </a>
+
+                <a href="{% url 'academics' %}" class="nav-link">
+                    Blog
+                </a>
+
+                <a href="{% url 'contact' %}" class="nav-link">
+                    Contact
+                </a>
+
+                <a href="/admission/" class="admission-btn">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    Online Admission
+                </a>
+
+            </nav>
+
+
+            <!-- Mobile Menu Button -->
+
+            <button
+                type="button"
+                class="menu-toggle"
+                id="menuToggle"
+                aria-label="Open navigation menu"
+                aria-controls="mobileSidebar"
+                aria-expanded="false"
+            >
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
         </div>
+
     </header>
 
-    <!-- Mobile Sidebar Menu -->
-    <label for="nav-toggle" class="fixed inset-0 bg-black/60 z-40 opacity-0 invisible peer-checked:opacity-100 peer-checked:visible transition-all duration-300"></label>
-    <aside class="fixed top-0 right-0 h-full w-80 bg-white z-50 translate-x-full peer-checked:translate-x-0 transition-transform duration-300 shadow-2xl">
-        <div class="flex justify-between items-center p-5 border-b bg-blue-900 text-white">
-            <span class="font-bold text-xl">Menu</span>
-            <label for="nav-toggle" class="cursor-pointer text-2xl">&times;</label>
+
+    <!-- ==================== MOBILE MENU OVERLAY ==================== -->
+
+    <div
+        class="menu-overlay"
+        id="menuOverlay"
+        aria-hidden="true"
+    ></div>
+
+
+    <!-- ==================== MOBILE SIDEBAR ==================== -->
+
+    <aside
+        class="mobile-sidebar"
+        id="mobileSidebar"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobileMenuTitle"
+        aria-hidden="true"
+        inert
+    >
+
+        <div class="sidebar-header">
+
+            <h2 id="mobileMenuTitle">
+                <i class="fa-solid fa-book-quran"></i>
+                Solua Madrasah
+            </h2>
+
+            <button
+                type="button"
+                class="sidebar-close"
+                id="menuClose"
+                aria-label="Close navigation menu"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
         </div>
-        <nav class="flex flex-col p-5 gap-4">
-            <a href="/" class="py-2 border-b border-gray-100 font-medium hover:text-blue-700">Home</a>
-            <a href="/about" class="py-2 border-b border-gray-100 font-medium hover:text-blue-700">About</a>
-            <a href="{% url 'dashboard' %}" class="py-2 border-b border-gray-100 font-medium hover:text-blue-700">Academics</a>
-            <a href="/blog" class="py-2 border-b border-gray-100 font-medium hover:text-blue-700">Blog</a>
-            <a href="/contact" class="py-2 border-b border-gray-100 font-medium hover:text-blue-700">Contact</a>
-            <a href="/admission" class="bg-amber-500 text-white text-center py-2 rounded-full font-semibold mt-2">Admission 2026</a>
+
+
+        <nav class="mobile-nav" aria-label="Mobile navigation">
+
+            <a href="{% url 'blogs' %}" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                Home
+            </a>
+
+            <a href="{% url 'about' %}" class="nav-link">
+                <i class="fa-solid fa-circle-info"></i>
+                About Us
+            </a>
+
+            <a href="{% url 'login_view' %}" class="nav-link">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Academics
+            </a>
+
+            <a href="{% url 'academics' %}" class="nav-link">
+                <i class="fa-solid fa-newspaper"></i>
+                Blog
+            </a>
+
+            <a href="/contact/" class="nav-link">
+                <i class="fa-solid fa-address-book"></i>
+                Contact
+            </a>
+
+            <a href="/admission/" class="admission-btn">
+                <i class="fa-solid fa-user-plus"></i>
+                Online Admission
+            </a>
+
         </nav>
+
+
+        <div class="sidebar-footer">
+            Salua Madrasha Darul Quran
+            <br>
+            Education & Islamic Values
+        </div>
+
     </aside>
 
-    <!-- ==================== MAIN CONTENT BLOCK ==================== -->
-    <main class="flex-grow">
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+
+    <main class="site-main" id="mainContent">
+
         {% block content %}
-        <!-- Default content (can be overridden) -->
-        <div class="max-w-7xl mx-auto px-4 py-12">
-            <div class="text-center">
-                <h1 class="text-4xl font-bold text-gray-800">Welcome to Solua Madrasah</h1>
-                <p class="text-gray-600 mt-4">Extend this template by overriding the 'content' block.</p>
-            </div>
+
+        <div class="site-container default-content">
+
+            <h1>Welcome to Solua Madrasah</h1>
+
+            <p>
+                Empowering young minds with Islamic values
+                and modern education.
+            </p>
+
         </div>
+
         {% endblock %}
+
     </main>
 
+
     <!-- ==================== FOOTER ==================== -->
-    <footer class="bg-gray-900 text-white pt-12 pb-6 mt-12">
-        <div class="max-w-7xl mx-auto px-5 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <!-- About Column -->
+
+    <footer class="site-footer" id="siteFooter">
+
+        <div class="site-container footer-grid">
+
+            <!-- About School -->
+
             <div>
-                <div class="flex items-center gap-2 mb-4">
-                    <i class="fas fa-quran text-amber-400 text-2xl"></i>
-                    <span class="text-lg font-bold">Solua Madrasah</span>
+
+                <div class="footer-brand">
+                    <i class="fa-solid fa-book-quran"></i>
+                    <span>Solua Madrasah</span>
                 </div>
-                <p class="text-gray-400 text-sm">Empowering young minds with Islamic values and modern education. Excellence since 1985.</p>
-                <div class="flex gap-4 mt-5 text-xl">
-                    <a href="#" class="hover:text-amber-400 transition"><i class="fab fa-facebook"></i></a>
-                    <a href="#" class="hover:text-amber-400 transition"><i class="fab fa-youtube"></i></a>
-                    <a href="#" class="hover:text-amber-400 transition"><i class="fab fa-whatsapp"></i></a>
-                    <a href="#" class="hover:text-amber-400 transition"><i class="fab fa-instagram"></i></a>
+
+                <p class="footer-description">
+                    Empowering young minds with Islamic values
+                    and modern education. Excellence since 1985.
+                </p>
+
+                <div class="social-links">
+
+                    <a href="#" aria-label="Facebook">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+
+                    <a href="#" aria-label="YouTube">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+
+                    <a href="#" aria-label="WhatsApp">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+
+                    <a href="#" aria-label="Instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+
                 </div>
+
             </div>
+
+
             <!-- Quick Links -->
+
             <div>
-                <h4 class="font-bold text-lg mb-4 border-l-4 border-amber-500 pl-3">Quick Links</h4>
-                <ul class="space-y-2 text-gray-300 text-sm">
-                    <li><a href="/" class="hover:text-amber-400 transition">Home</a></li>
-                    <li><a href="/about" class="hover:text-amber-400 transition">About Us</a></li>
-                    <li><a href="/academics" class="hover:text-amber-400 transition">Academics</a></li>
-                    <li><a href="/blog" class="hover:text-amber-400 transition">Blog</a></li>
-                    <li><a href="/contact" class="hover:text-amber-400 transition">Contact</a></li>
-                    <li><a href="/admission" class="hover:text-amber-400 transition">Admission</a></li>
+
+                <h4 class="footer-heading">Quick Links</h4>
+
+                <ul class="footer-links">
+
+                    <li>
+                        <a href="{% url 'blogs' %}">
+                            <i class="fa-solid fa-angle-right"></i>
+                            Home
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="/about/">
+                            <i class="fa-solid fa-angle-right"></i>
+                            About Us
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'login_view' %}">
+                            <i class="fa-solid fa-angle-right"></i>
+                            Academics
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'blogs' %}">
+                            <i class="fa-solid fa-angle-right"></i>
+                            Blog & News
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="/contact/">
+                            <i class="fa-solid fa-angle-right"></i>
+                            Contact Us
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="/admission/">
+                            <i class="fa-solid fa-angle-right"></i>
+                            Online Admission
+                        </a>
+                    </li>
+
                 </ul>
+
             </div>
+
+
             <!-- Resources -->
+
             <div>
-                <h4 class="font-bold text-lg mb-4 border-l-4 border-amber-500 pl-3">Resources</h4>
-                <ul class="space-y-2 text-gray-300 text-sm">
-                    <li><a href="#" class="hover:text-amber-400 transition">Student Portal</a></li>
-                    <li><a href="#" class="hover:text-amber-400 transition">E-Library</a></li>
-                    <li><a href="#" class="hover:text-amber-400 transition">Results</a></li>
-                    <li><a href="#" class="hover:text-amber-400 transition">Academic Calendar</a></li>
-                    <li><a href="#" class="hover:text-amber-400 transition">Fee Payment</a></li>
+
+                <h4 class="footer-heading">Resources</h4>
+
+                <ul class="footer-links">
+
+                    <li>
+                        <a href="{% url 'login_view' %}">
+                            <i class="fa-solid fa-angle-right"></i>
+                            Student Portal
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'login_view' %}">
+                            <i class="fa-solid fa-angle-right"></i>
+                            Teacher Portal
+                        </a>
+                    </li>
+
+                    <li>
+                        <span>
+                            <i class="fa-solid fa-angle-right"></i>
+                            E-Library
+                        </span>
+                    </li>
+
+                    <li>
+                        <span>
+                            <i class="fa-solid fa-angle-right"></i>
+                            Examination Results
+                        </span>
+                    </li>
+
+                    <li>
+                        <span>
+                            <i class="fa-solid fa-angle-right"></i>
+                            Academic Calendar
+                        </span>
+                    </li>
+
+                    <li>
+                        <span>
+                            <i class="fa-solid fa-angle-right"></i>
+                            Online Fee Payment
+                        </span>
+                    </li>
+
                 </ul>
+
             </div>
-            <!-- Contact Info -->
+
+
+            <!-- Contact Information -->
+
             <div>
-                <h4 class="font-bold text-lg mb-4 border-l-4 border-amber-500 pl-3">Contact Info</h4>
-                <div class="space-y-3 text-gray-300 text-sm">
-                    <p><i class="fas fa-map-marker-alt text-amber-400 w-5"></i> Salua, Hariharpara, Murshidabad, WB - 742148</p>
-                    <p><i class="fas fa-phone-alt text-amber-400 w-5"></i> +91 6291XXXX65</p>
-                    <p><i class="fas fa-envelope text-amber-400 w-5"></i> saluamadrasha@edu.in</p>
+
+                <h4 class="footer-heading">Contact Us</h4>
+
+                <div class="contact-item">
+
+                    <i class="fa-solid fa-location-dot"></i>
+
+                    <span>
+                        Salua, Hariharpara,<br>
+                        Murshidabad, West Bengal<br>
+                        PIN - 742148, India
+                    </span>
+
                 </div>
+
+                <div class="contact-item">
+
+                    <i class="fa-solid fa-phone"></i>
+
+                    <span>+91 6291XXXX65</span>
+
+                </div>
+
+                <div class="contact-item">
+
+                    <i class="fa-solid fa-envelope"></i>
+
+                    <a href="mailto:saluamadrasha@edu.in">
+                        saluamadrasha@edu.in
+                    </a>
+
+                </div>
+
             </div>
+
         </div>
-        <div class="border-t border-gray-800 mt-10 pt-6 text-center text-gray-400 text-sm">
-            <p>© 2026 Salua Madrasha Darul Quran. All Rights Reserved. Designed with <i class="fas fa-heart text-red-500"></i> by ISMAIL SK</p>
+
+
+        <!-- Copyright -->
+
+        <div class="footer-bottom">
+
+            <div class="site-container footer-bottom-inner">
+
+                <p>
+                    &copy; {% now "Y" %}
+                    Salua Madrasha Darul Quran.
+                    All Rights Reserved.
+                </p>
+
+                <p>
+                    Designed & Developed by
+                    <span class="developer-name">ISMAIL SK</span>
+                </p>
+
+            </div>
+
         </div>
+
     </footer>
 
-    <!-- Optional: mobile menu close when clicking a link -->
+
+    <!-- ==================== BACK TO TOP ==================== -->
+
+    <button
+        type="button"
+        class="back-to-top"
+        id="backToTop"
+        aria-label="Back to top"
+        title="Back to top"
+    >
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+
     <script>
-        document.querySelectorAll('#nav-toggle + aside nav a, #nav-toggle + aside button').forEach(link => {
-            link.addEventListener('click', () => {
-                document.getElementById('nav-toggle').checked = false;
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const menuToggle = document.getElementById("menuToggle");
+            const menuClose = document.getElementById("menuClose");
+            const mobileSidebar = document.getElementById("mobileSidebar");
+            const menuOverlay = document.getElementById("menuOverlay");
+            const backToTop = document.getElementById("backToTop");
+
+
+            // ==================== MOBILE MENU ====================
+
+            function openMenu() {
+
+                mobileSidebar.classList.add("active");
+                menuOverlay.classList.add("active");
+                document.body.classList.add("menu-open");
+
+                mobileSidebar.inert = false;
+
+                menuToggle.setAttribute("aria-expanded", "true");
+                mobileSidebar.setAttribute("aria-hidden", "false");
+
+                menuClose.focus();
+
+            }
+
+
+            function closeMenu() {
+
+                const wasOpen = mobileSidebar.classList.contains("active");
+
+                mobileSidebar.classList.remove("active");
+                menuOverlay.classList.remove("active");
+                document.body.classList.remove("menu-open");
+
+                menuToggle.setAttribute("aria-expanded", "false");
+
+                if (wasOpen && window.innerWidth <= 1024) {
+                    menuToggle.focus();
+                }
+
+                mobileSidebar.setAttribute("aria-hidden", "true");
+                mobileSidebar.inert = true;
+
+            }
+
+
+            menuToggle.addEventListener("click", openMenu);
+
+            menuClose.addEventListener("click", closeMenu);
+
+            menuOverlay.addEventListener("click", closeMenu);
+
+
+            // Close menu when clicking navigation link
+
+            mobileSidebar.querySelectorAll("nav a").forEach(function (link) {
+
+                link.addEventListener("click", closeMenu);
+
             });
+
+
+            // Keyboard accessibility
+
+            document.addEventListener("keydown", function (event) {
+
+                if (!mobileSidebar.classList.contains("active")) {
+                    return;
+                }
+
+                if (event.key === "Escape") {
+                    closeMenu();
+                }
+
+                if (event.key === "Tab") {
+
+                    const focusable = mobileSidebar.querySelectorAll(
+                        "a[href], button:not([disabled])"
+                    );
+
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+
+                    if (event.shiftKey && document.activeElement === first) {
+
+                        event.preventDefault();
+                        last.focus();
+
+                    } else if (!event.shiftKey && document.activeElement === last) {
+
+                        event.preventDefault();
+                        first.focus();
+
+                    }
+
+                }
+
+            });
+
+
+            // Close mobile menu on desktop resize
+
+            window.addEventListener("resize", function () {
+
+                if (window.innerWidth > 1024) {
+                    closeMenu();
+                }
+
+            });
+
+
+            // ==================== ACTIVE NAVIGATION ====================
+
+            function normalizePath(path) {
+
+                return path.replace(/\/+$/, "") || "/";
+
+            }
+
+            const currentPath = normalizePath(window.location.pathname);
+
+            document.querySelectorAll(
+                ".desktop-nav, .mobile-nav"
+            ).forEach(function (nav) {
+
+                const links = nav.querySelectorAll(".nav-link");
+
+                const activeLink = Array.from(links).find(function (link) {
+
+                    const linkPath = normalizePath(
+                        new URL(link.href, window.location.origin).pathname
+                    );
+
+                    return currentPath === linkPath;
+
+                });
+
+                if (activeLink) {
+
+                    activeLink.classList.add("nav-active");
+                    activeLink.setAttribute("aria-current", "page");
+
+                }
+
+            });
+
+
+            // ==================== BACK TO TOP ====================
+
+            function updateBackToTop() {
+
+                backToTop.classList.toggle(
+                    "show",
+                    window.scrollY > 300
+                );
+
+            }
+
+            window.addEventListener(
+                "scroll",
+                updateBackToTop,
+                { passive: true }
+            );
+
+            updateBackToTop();
+
+            backToTop.addEventListener("click", function () {
+
+                const reduceMotion = window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                ).matches;
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: reduceMotion ? "auto" : "smooth"
+                });
+
+            });
+
         });
     </script>
 
-   
-    {% block scripts %} <script>
-        window.history.pushState(null, "", window.location.href);
 
-        window.addEventListener("popstate", function () {
-            window.location.replace("{% url 'dashboard' %}");
-        });
-    </script>
-    {% endblock %}
+    <!-- ==================== CHILD TEMPLATE JS ==================== -->
+
+    {% block scripts %}{% endblock %}
+
 </body>
 </html>
